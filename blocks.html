@@ -62,16 +62,18 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .program-block.cat-flow{border-left-color:var(--red);background:linear-gradient(90deg,#da36330d,var(--bg2) 40%)}
 .program-block.cat-data{border-left-color:var(--cyan);background:linear-gradient(90deg,#39d2c00d,var(--bg2) 40%)}
 .program-block:hover{border-color:var(--dim)}
-.program-block .block-header{display:flex;align-items:center;gap:6px;padding:6px 10px 0 10px}
+.program-block .block-header{display:flex;align-items:center;gap:6px;padding:5px 0 0 10px;min-height:0}
 .program-block .block-header .title{font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;flex:1;min-width:0}
 .program-block .block-header .title .tag{font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600;text-transform:uppercase}
 .program-block .block-header .title .byte-info{font-size:10px;color:var(--dim);font-weight:400}
 .program-block .block-header .title .rwx-warn{font-size:9px;padding:1px 5px;border-radius:3px;background:#9e6a0333;color:var(--warn)}
-.program-block .block-header .move-btns{display:flex;gap:2px}
-.program-block .block-header .move-btns button{background:var(--bg3);border:1px solid var(--border);color:var(--dim);cursor:pointer;font-size:11px;padding:2px 6px;border-radius:3px;line-height:1}
-.program-block .block-header .move-btns button:hover{color:var(--text);background:var(--blue);border-color:var(--blue)}
-.program-block .del-btn{background:var(--red);color:#fff;border:none;font-size:11px;padding:4px 10px;cursor:pointer;line-height:1;font-family:inherit;font-weight:600;border-radius:0 6px 0 0;text-align:center}
-.program-block .del-btn:hover{background:#da3633;color:#fff}
+.program-block .corner-actions{display:flex;flex-direction:column;margin-left:auto;flex-shrink:0}
+.program-block .corner-actions button{background:var(--bg3);border:1px solid var(--border);color:var(--dim);cursor:pointer;font-size:11px;padding:2px 8px;line-height:1.2;text-align:center}
+.program-block .corner-actions button:first-child{border-radius:0 6px 0 0}
+.program-block .corner-actions button:last-child{border-radius:0 0 6px 0}
+.program-block .corner-actions button.del-btn{background:var(--red);color:#fff;font-weight:600;border-color:var(--red)}
+.program-block .corner-actions button.del-btn:hover{background:#da3633}
+.program-block .corner-actions button:hover:not(.del-btn){color:var(--text);background:var(--blue);border-color:var(--blue)}
 .program-block .block-body{padding:4px 10px 8px 10px;display:flex;flex-direction:column;gap:4px}
 .program-block .params{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .program-block .params label{font-size:10px;color:var(--dim);min-width:fit-content}
@@ -653,17 +655,17 @@ function render() {
       const rwxWarning = def.needsRWX ? ' <span class="rwx-warn">RWX</span>' : '';
       return `<div class="program-block ${catClass}" data-id="${block.id}">
         <div class="block-header">
-          <div class="move-btns">
-            <button onclick="moveBlock(${block.id},-1)" title="Move up">&#9650;</button>
-            <button onclick="moveBlock(${block.id},1)" title="Move down">&#9660;</button>
-          </div>
           <div class="title">
             <span class="block-num">${i+1}.</span>
             <span class="tag" style="background:${tc.bg};color:${tc.fg}">${def.tag}</span>
             ${def.name}${rwxWarning}
             <span class="byte-info">${byteInfo}</span>
           </div>
-          <button class="del-btn" onclick="removeBlock(${block.id})" title="Delete">&#10005;</button>
+          <div class="corner-actions">
+            <button onclick="moveBlock(${block.id},-1)" title="Move up">&#9650;</button>
+            <button onclick="moveBlock(${block.id},1)" title="Move down">&#9660;</button>
+            <button class="del-btn" onclick="removeBlock(${block.id})" title="Delete">&#10005;</button>
+          </div>
         </div>
         <div class="block-body">
           <div class="params">${paramsHtml}</div>
