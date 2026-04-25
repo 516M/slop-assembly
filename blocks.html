@@ -76,10 +76,10 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .program-block .params select{cursor:pointer}
 .program-block .asm-preview{font-size:10px;color:var(--dim);margin-top:4px;white-space:pre-wrap;line-height:1.4}
 .program-block .actions{display:flex;flex-direction:column;gap:2px}
-.program-block .actions button{background:none;border:1px solid transparent;color:var(--dim);cursor:pointer;font-size:14px;padding:2px 6px;border-radius:3px;line-height:1}
-.program-block .actions button:hover{background:var(--bg3)}
-.program-block .actions button.del{color:#f8514988}
-.program-block .actions button.del:hover{color:#fff;background:var(--red)}
+.program-block .actions button{background:none;border:1px solid transparent;color:var(--dim);cursor:pointer;font-size:12px;padding:1px 4px;border-radius:2px;line-height:1}
+.program-block .actions button:hover{color:var(--text);background:var(--bg3)}
+.program-block .del-btn{position:absolute;top:6px;right:6px;background:var(--red);color:#fff;border:none;border-radius:3px;font-size:12px;padding:2px 6px;cursor:pointer;line-height:1;font-family:inherit;font-weight:600}
+.program-block .del-btn:hover{background:#da3633;color:#fff}
 
 #output{width:380px;min-width:380px;overflow-y:auto;background:var(--bg2);display:flex;flex-direction:column}
 .output-section{padding:8px 12px;border-bottom:1px solid var(--border)}
@@ -651,6 +651,7 @@ function render() {
       }[def.tagClass] || '';
       const rwxWarning = def.needsRWX ? ' <span class="rwx-warn">RWX</span>' : '';
       return `<div class="program-block ${catClass}" data-id="${block.id}">
+        <button class="del-btn" onclick="removeBlock(${block.id})" title="Delete">&#10005;</button>
         <div class="num">${i+1}</div>
         <div class="body">
           <div class="title">
@@ -664,7 +665,6 @@ function render() {
         <div class="actions">
           <button onclick="moveBlock(${block.id},-1)" title="Move up">&#9650;</button>
           <button onclick="moveBlock(${block.id},1)" title="Move down">&#9660;</button>
-          <button class="del" onclick="removeBlock(${block.id})" title="Delete">&#10005;</button>
         </div>
       </div>`;
     }).join('');
