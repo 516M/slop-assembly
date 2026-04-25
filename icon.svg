@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="wrench" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a0a0a0"/>
+      <stop offset="40%" stop-color="#808080"/>
+      <stop offset="70%" stop-color="#686868"/>
+      <stop offset="100%" stop-color="#585858"/>
+    </linearGradient>
+    <linearGradient id="wrenchEdge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b0b0b0"/>
+      <stop offset="100%" stop-color="#787878"/>
+    </linearGradient>
+    <linearGradient id="slop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8B5E3C"/>
+      <stop offset="50%" stop-color="#6B3E1C"/>
+      <stop offset="100%" stop-color="#4A2508"/>
+    </linearGradient>
+    <linearGradient id="slopHighlight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B8784E"/>
+      <stop offset="100%" stop-color="#8B5E3C"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="2" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+    <filter id="drip" x="-20%" y="-10%" width="140%" height="130%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.5"/>
+    </filter>
+    <radialGradient id="puddle" cx="0.5" cy="0.3" r="0.7">
+      <stop offset="0%" stop-color="#8B5E3C" stop-opacity="0.9"/>
+      <stop offset="60%" stop-color="#5C3310" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#3A1A05" stop-opacity="0.7"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="256" height="256" rx="32" fill="#1a1a2e"/>
+
+  <!-- Brown spill puddle under the wrench -->
+  <ellipse cx="148" cy="210" rx="55" ry="18" fill="url(#puddle)" opacity="0.8"/>
+  <ellipse cx="140" cy="208" rx="35" ry="10" fill="#8B5E3C" opacity="0.3"/>
+
+  <!-- Main wrench body - diagonal orientation -->
+  <g filter="url(#shadow)" transform="rotate(-35, 128, 128)">
+    <!-- Wrench shaft -->
+    <rect x="118" y="78" width="20" height="110" rx="4" fill="url(#wrench)" stroke="#505050" stroke-width="1"/>
+
+    <!-- Wrench head (open-end) -->
+    <path d="
+      M 98,78
+      L 98,48
+      L 108,38
+      L 114,38
+      L 114,58
+      L 128,62
+      L 128,78
+      L 114,78
+      L 114,68
+      L 114,58
+      L 108,62
+      L 108,78
+      Z
+    " fill="url(#wrench)" stroke="#505050" stroke-width="1" stroke-linejoin="round"/>
+    <path d="
+      M 140,78
+      L 140,48
+      L 148,38
+      L 158,38
+      L 160,48
+      L 160,78
+      L 148,78
+      L 148,68
+      L 148,58
+      L 142,62
+      L 142,78
+      Z
+    " fill="url(#wrench)" stroke="#505050" stroke-width="1" stroke-linejoin="round"/>
+
+    <!-- Head highlight -->
+    <path d="M 100,50 L 108,40 L 112,40 L 112,55 Z" fill="#b8b8b8" opacity="0.4"/>
+    <path d="M 142,50 L 148,40 L 156,40 L 158,50 Z" fill="#b8b8b8" opacity="0.4"/>
+
+    <!-- Shaft highlight -->
+    <rect x="120" y="80" width="6" height="106" rx="2" fill="url(#wrenchEdge)" opacity="0.3"/>
+  </g>
+
+  <!-- Brown spill running down the wrench shaft -->
+  <g filter="url(#drip)">
+    <!-- Drip running along the shaft -->
+    <path d="
+      M 175,148
+      Q 177,165 174,178
+      Q 172,190 176,200
+      Q 178,210 180,215
+      Q 177,210 175,200
+      Q 173,190 175,178
+      Q 177,165 175,148
+      Z
+    " fill="url(#slop)" opacity="0.9"/>
+
+    <!-- Secondary drip streak -->
+    <path d="
+      M 169,155
+      Q 170,168 168,180
+      Q 167,190 169,198
+      Q 167,190 168,180
+      Q 170,168 169,155
+      Z
+    " fill="url(#slopHighlight)" opacity="0.7"/>
+
+    <!-- Drip droplet at bottom of shaft -->
+    <path d="
+      M 180,213
+      Q 185,218 182,224
+      Q 179,228 176,224
+      Q 173,218 178,213
+      Q 179,212 180,213
+      Z
+    " fill="url(#slop)" opacity="0.95"/>
+    <ellipse cx="179" cy="218" rx="3" ry="2" fill="#B8784E" opacity="0.4"/>
+
+    <!-- Smaller drip off the wrench head -->
+    <path d="
+      M 152,118
+      Q 155,128 153,138
+      Q 156,145 158,150
+      Q 155,145 154,138
+      Q 155,128 152,118
+      Z
+    " fill="url(#slop)" opacity="0.75"/>
+
+    <!-- Spatter near head -->
+    <ellipse cx="148" cy="115" rx="5" ry="3" fill="#6B3E1C" opacity="0.6" transform="rotate(-35, 148, 115)"/>
+    <circle cx="160" cy="140" r="2.5" fill="#8B5E3C" opacity="0.6"/>
+  </g>
+
+  <!-- Small spatter dots around the puddle -->
+  <circle cx="120" cy="215" r="3" fill="#6B3E1C" opacity="0.5"/>
+  <circle cx="170" cy="218" r="2" fill="#5C3310" opacity="0.4"/>
+  <circle cx="155" cy="220" r="2.5" fill="#8B5E3C" opacity="0.45"/>
+  <circle cx="135" cy="222" r="1.5" fill="#4A2508" opacity="0.35"/>
+
+  <!-- Subtle inner border -->
+  <rect width="256" height="256" rx="32" fill="none" stroke="#ffffff08" stroke-width="1"/>
+</svg>
