@@ -31,7 +31,13 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .panel{display:flex;flex-direction:column;overflow:hidden}
 
 #palette{width:220px;min-width:220px;border-right:1px solid var(--border);overflow-y:auto;background:var(--bg2)}
-#palette h3{padding:8px 12px 4px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim)}
+#palette h3{padding:6px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);border-left:3px solid var(--dim);background:var(--bg3);margin:0}
+#palette h3.cat-sys{border-left-color:var(--blue);color:var(--blue)}
+#palette h3.cat-reg{border-left-color:var(--green);color:var(--green)}
+#palette h3.cat-arith{border-left-color:var(--orange);color:var(--orange)}
+#palette h3.cat-cmp{border-left-color:var(--purple);color:var(--purple)}
+#palette h3.cat-flow{border-left-color:var(--red);color:var(--red)}
+#palette h3.cat-data{border-left-color:var(--cyan);color:var(--cyan)}
 .block-btn{display:flex;align-items:center;gap:8px;width:100%;padding:6px 12px;text-align:left;background:none;border:none;color:var(--text);cursor:pointer;font-family:inherit;font-size:12px;transition:background .15s}
 .block-btn:hover{background:var(--bg3)}
 .block-btn .badge{font-size:10px;padding:1px 5px;border-radius:3px;font-weight:600;white-space:nowrap}
@@ -48,7 +54,13 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--dim);text-align:center;padding:40px 20px}
 .empty-state .icon{font-size:48px;opacity:.3;margin-bottom:12px}
 
-.program-block{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:8px 12px;display:flex;align-items:flex-start;gap:8px;position:relative;transition:border-color .15s}
+.program-block{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:8px 12px;display:flex;align-items:flex-start;gap:8px;position:relative;transition:border-color .15s;border-left:3px solid var(--dim)}
+.program-block.cat-sys{border-left-color:var(--blue)}
+.program-block.cat-reg{border-left-color:var(--green)}
+.program-block.cat-arith{border-left-color:var(--orange)}
+.program-block.cat-cmp{border-left-color:var(--purple)}
+.program-block.cat-flow{border-left-color:var(--red)}
+.program-block.cat-data{border-left-color:var(--cyan)}
 .program-block:hover{border-color:var(--dim)}
 .program-block .num{color:var(--dim);font-size:11px;min-width:20px;text-align:right;padding-top:3px}
 .program-block .body{flex:1;min-width:0}
@@ -96,7 +108,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 <header>
   <div class="menubar">
     <div class="logo">
-      <svg viewBox="0 0 256 256" width="24" height="24"><g transform="translate(110,105) scale(0.9)"><path d="M 0,-72 L 18,-68 L 22,-50 L 38,-46 L 50,-58 L 62,-46 L 54,-30 L 64,-18 L 72,0 L 64,18 L 54,30 L 62,46 L 50,58 L 38,46 L 22,50 L 18,68 L 0,72 L -18,68 L -22,50 L -38,46 L -50,58 L -62,46 L -54,30 L -64,18 L -72,0 L -64,-18 L -54,-30 L -62,-46 L -50,-58 L -38,-46 L -22,-50 L -18,-68 Z" fill="#808080" stroke="#505050" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="0" r="22" fill="#0d1117" stroke="#505050" stroke-width="2"/></g><path d="M 200,185 Q 210,178 218,185 Q 225,192 220,200 Q 215,210 205,208 Q 195,206 192,198 Q 189,190 200,185 Z" fill="#7A4A1A" opacity="0.85"/><circle cx="228" cy="178" r="4" fill="#7A4A1A" opacity="0.65"/></svg>
+      <img src="icon.svg" alt="slop-assembly" width="24" height="24">
       <div><h1>slop-assembly</h1></div>
     </div>
     <div class="menu-group">
@@ -124,7 +136,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
         </optgroup>
       </select>
     </div>
-    <div class="menu-group" style="margin-left:auto">
+<div class="menu-group" style="margin-left:auto">
       <button class="menu-btn" onclick="showSaveDialog()" style="background:var(--sel);border-color:var(--blue);color:#fff">Download</button>
       <button class="menu-btn" onclick="copyPrintf()">Copy printf</button>
     </div>
@@ -133,7 +145,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 
 <div class="main">
   <div id="palette">
-    <h3>Syscalls</h3>
+    <h3 class="cat-sys">Syscalls</h3>
     <button class="block-btn" onclick="addBlock('exit_imm')"><span class="badge badge-sys">exit</span>Exit (imm)<span class="size">16B</span></button>
     <button class="block-btn" onclick="addBlock('exit_reg')"><span class="badge badge-sys">exit</span>Exit (rdi)<span class="size">9B</span></button>
     <button class="block-btn" onclick="addBlock('write_string')"><span class="badge badge-sys">write</span>Print string<span class="size">32+N</span></button>
@@ -141,28 +153,28 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
     <button class="block-btn" onclick="addBlock('read_string')"><span class="badge badge-sys" style="background:#9e6a0333;color:#d29922">read</span>Read string<span class="size">55B+buf</span></button>
     <button class="block-btn" onclick="addBlock('write_back')"><span class="badge badge-sys" style="background:#9e6a0333;color:#d29922">write</span>Write back<span class="size">26B</span></button>
 
-    <h3>Register</h3>
+    <h3 class="cat-reg">Register</h3>
     <button class="block-btn" onclick="addBlock('mov_imm')"><span class="badge badge-reg">mov</span>MOV imm<span class="size">7B</span></button>
     <button class="block-btn" onclick="addBlock('mov_reg')"><span class="badge badge-reg">mov</span>MOV reg<span class="size">3B</span></button>
     <button class="block-btn" onclick="addBlock('xor_zero')"><span class="badge badge-reg">xor</span>XOR zero<span class="size">3B</span></button>
     <button class="block-btn" onclick="addBlock('inc_reg')"><span class="badge badge-reg">inc</span>INC<span class="size">3B</span></button>
     <button class="block-btn" onclick="addBlock('dec_reg')"><span class="badge badge-reg">dec</span>DEC<span class="size">3B</span></button>
 
-    <h3>Arithmetic</h3>
+    <h3 class="cat-arith">Arithmetic</h3>
     <button class="block-btn" onclick="addBlock('add_imm')"><span class="badge badge-arith">add</span>ADD imm<span class="size">4B</span></button>
     <button class="block-btn" onclick="addBlock('sub_imm')"><span class="badge badge-arith">sub</span>SUB imm<span class="size">4B</span></button>
     <button class="block-btn" onclick="addBlock('div_reg')"><span class="badge badge-arith">div</span>DIV reg<span class="size">6B</span></button>
 
-    <h3>Compare</h3>
+    <h3 class="cat-cmp">Compare</h3>
     <button class="block-btn" onclick="addBlock('cmp_imm')"><span class="badge badge-cmp">cmp</span>CMP imm8<span class="size">4B</span></button>
     <button class="block-btn" onclick="addBlock('cmp_imm32')"><span class="badge badge-cmp">cmp</span>CMP imm32<span class="size">7B</span></button>
     <button class="block-btn" onclick="addBlock('test_zero')"><span class="badge badge-cmp">test</span>TEST zero<span class="size">3B</span></button>
 
-    <h3>Control Flow</h3>
+    <h3 class="cat-flow">Control Flow</h3>
     <button class="block-btn" onclick="addBlock('jmp_block')"><span class="badge badge-flow">jmp</span>JMP to #<span class="size">5B</span></button>
     <button class="block-btn" onclick="addBlock('jcc_block')"><span class="badge badge-flow">jcc</span>Conditional jmp<span class="size">6B</span></button>
 
-    <h3>Data</h3>
+    <h3 class="cat-data">Data</h3>
     <button class="block-btn" onclick="addBlock('data_string')"><span class="badge badge-data">data</span>String<span class="size">var</span></button>
   </div>
 
@@ -628,8 +640,16 @@ function render() {
         'badge-flow': {bg:'#da363333',fg:'var(--red)'}
       };
       const tc = tagColors[def.tagClass] || {bg:'#30363d',fg:'var(--dim)'};
+      const catClass = {
+        'badge-sys':'cat-sys',
+        'badge-reg':'cat-reg',
+        'badge-arith':'cat-arith',
+        'badge-cmp':'cat-cmp',
+        'badge-data':'cat-data',
+        'badge-flow':'cat-flow'
+      }[def.tagClass] || '';
       const rwxWarning = def.needsRWX ? ' <span class="rwx-warn">RWX</span>' : '';
-      return `<div class="program-block" data-id="${block.id}">
+      return `<div class="program-block ${catClass}" data-id="${block.id}">
         <div class="num">${i+1}</div>
         <div class="body">
           <div class="title">
