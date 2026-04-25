@@ -63,6 +63,7 @@ chmod +x program
 4. The entry point is always `0x400078` — the byte immediately following the headers
 5. The resulting binary uses a single `PT_LOAD` segment with `PF_R|PF_X` permissions (read + execute)
 
+The editor uses the same handcrafted-ELF techniques documented in the project's reference materials. See [REFERENCE.md](REFERENCE.md) for the full byte-level specification.
 
 ## Files
 
@@ -70,6 +71,7 @@ chmod +x program
 |------|-------------|
 | `blocks.html` | The block editor — self-contained HTML/CSS/JS |
 | `icon.svg` | Project icon (grey wrench with brown spillage) |
+| `REFERENCE.md` | x86_64 ELF and instruction encoding reference |
 | `LICENSE` | MIT license |
 
 ## License
