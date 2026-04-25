@@ -90,8 +90,15 @@ chmod +x program
 |------|--------|--------|
 | Exit(42) | `exit_imm(42)` | Exits with code 42 |
 | Hello World | `write_string(1, "Hello, World!\n")` + `exit_imm(0)` | Prints text, exits 0 |
+| Multi-write | `write_string(1, "Hello, ")` + `write_string(1, "World!\n")` + `exit_imm(0)` | Two writes concatenated |
+| Stderr | `write_string(2, "Error!\n")` + `exit_imm(1)` | Prints to stderr, exits 1 |
 | 1+1=2 | `xor(rax)` + `inc(rax)`×2 + `mov(rdi,rax)` + `write_string(1, "2\n")` + `exit_imm(2)` | Prints "2", exits 2 |
+| Arith exit(7) | `xor(rax)` + `inc(rax)` + `add(rax,6)` + `sub(rax,1)` + `mov(rdi,rax)` + `exit_reg()` | Exits with code 6 (0+1+6-1) |
+| 42/6 exit(7) | `mov(rax,42)` + `mov(rbx,6)` + `div(rbx)` + `mov(rdi,rax)` + `exit_reg()` | Exits with code 7 (42/6) |
 | Echo Input | `write_string("Type something: ")` + `read_string(fd=0)` + `write_back(fd=1)` + `exit_imm(0)` | Reads stdin, echoes back |
+| Echo + newline | `write_string("Input: ")` + `read_string(fd=0)` + `write_back(fd=1)` + `write_string(1, "\n")` + `exit_imm(0)` | Echo with trailing newline |
+| Countdown | `mov(rbx,3)` + loop: `write_string(1, "!\n")` + `sub(rbx,1)` + `cmp(rbx,0)` + `jne(loop)` + `exit(0)` | Prints "!" 3 times |
+| CMP skip | `mov(rax,100)` + `cmp(rax,100)` + `je(exit_eq)` + `write_string(1, "ne\n")` + `exit(1)` + `exit_eq: write_string(1, "eq\n")` + `exit(0)` | Prints "eq" (100==100) |
 
 ## How It Works
 

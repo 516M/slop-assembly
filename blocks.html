@@ -94,10 +94,25 @@ header .desc{color:var(--dim);font-size:11px}
   <div class="header-actions">
     <select id="presets" title="Load preset program">
       <option value="">Load preset...</option>
-      <option value="exit42">Exit(42)</option>
-      <option value="hello">Hello World</option>
-      <option value="add1plus1">1+1=2</option>
-      <option value="echo">Echo Input</option>
+      <optgroup label="Basics">
+        <option value="exit42">Exit(42)</option>
+        <option value="hello">Hello World</option>
+        <option value="multi_write">Multi-write</option>
+        <option value="stderr">Stderr</option>
+      </optgroup>
+      <optgroup label="Arithmetic">
+        <option value="add1plus1">1+1=2</option>
+        <option value="arith_exit">Arith exit(7)</option>
+        <option value="div_exit">42/6 exit(7)</option>
+      </optgroup>
+      <optgroup label="I/O & RWX">
+        <option value="echo">Echo Input</option>
+        <option value="echo_nl">Echo + newline</option>
+      </optgroup>
+      <optgroup label="Control Flow">
+        <option value="countdown">Countdown loop</option>
+        <option value="cmp_skip">CMP skip</option>
+      </optgroup>
     </select>
     <button onclick="clearAll()" class="danger">Clear</button>
   </div>
@@ -852,6 +867,15 @@ function loadPreset(name) {
       {type:'write_string', params:{fd:1,text:'Hello, World!',newline:true}},
       {type:'exit_imm', params:{code:0}}
     ],
+    multi_write: [
+      {type:'write_string', params:{fd:1,text:'Hello, ',newline:false}},
+      {type:'write_string', params:{fd:1,text:'World!\n',newline:false}},
+      {type:'exit_imm', params:{code:0}}
+    ],
+    stderr: [
+      {type:'write_string', params:{fd:2,text:'Error!\n',newline:false}},
+      {type:'exit_imm', params:{code:1}}
+    ],
     add1plus1: [
       {type:'xor_zero', params:{reg:'rax'}},
       {type:'inc_reg', params:{reg:'rax'}},
@@ -860,10 +884,49 @@ function loadPreset(name) {
       {type:'write_string', params:{fd:1,text:'2',newline:true}},
       {type:'exit_imm', params:{code:2}}
     ],
+    arith_exit: [
+      {type:'xor_zero', params:{reg:'rax'}},
+      {type:'inc_reg', params:{reg:'rax'}},
+      {type:'add_imm', params:{reg:'rax',val:6}},
+      {type:'sub_imm', params:{reg:'rax',val:1}},
+      {type:'mov_reg', params:{dst:'rdi',src:'rax'}},
+      {type:'exit_reg', params:{}}
+    ],
+    div_exit: [
+      {type:'mov_imm', params:{reg:'rax',val:42}},
+      {type:'mov_imm', params:{reg:'rbx',val:6}},
+      {type:'div_reg', params:{reg:'rbx'}},
+      {type:'mov_reg', params:{dst:'rdi',src:'rax'}},
+      {type:'exit_reg', params:{}}
+    ],
     echo: [
       {type:'write_string', params:{fd:1,text:'Type something: ',newline:false}},
       {type:'read_string', params:{fd:0}},
       {type:'write_back', params:{fd:1}},
+      {type:'exit_imm', params:{code:0}}
+    ],
+    echo_nl: [
+      {type:'write_string', params:{fd:1,text:'Input: ',newline:false}},
+      {type:'read_string', params:{fd:0}},
+      {type:'write_back', params:{fd:1}},
+      {type:'write_string', params:{fd:1,text:'\n',newline:false}},
+      {type:'exit_imm', params:{code:0}}
+    ],
+    countdown: [
+      {type:'mov_imm', params:{reg:'rbx',val:3}},
+      {type:'write_string', params:{fd:1,text:'!\n',newline:false}},
+      {type:'sub_imm', params:{reg:'rbx',val:1}},
+      {type:'cmp_imm', params:{reg:'rbx',val:0}},
+      {type:'jcc_block', params:{cond:'jne',target:2}},
+      {type:'exit_imm', params:{code:0}}
+    ],
+    cmp_skip: [
+      {type:'mov_imm', params:{reg:'rax',val:100}},
+      {type:'cmp_imm32', params:{reg:'rax',val:100}},
+      {type:'jcc_block', params:{cond:'je',target:6}},
+      {type:'write_string', params:{fd:1,text:'ne\n',newline:false}},
+      {type:'exit_imm', params:{code:1}},
+      {type:'write_string', params:{fd:1,text:'eq\n',newline:false}},
       {type:'exit_imm', params:{code:0}}
     ]
   };
