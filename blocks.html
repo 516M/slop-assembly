@@ -8,14 +8,24 @@
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--border:#30363d;--text:#e6edf3;--dim:#8b949e;--accent:#58a6ff;--green:#3fb950;--red:#f85149;--orange:#d29922;--purple:#bc8cff;--cyan:#39d2c0;--blue:#58a6ff;--sel:#1f6feb;--warn:#d29922}
 body{background:var(--bg);color:var(--text);font-family:'SFMono-Regular','Consolas','Liberation Mono','Menlo',monospace;font-size:13px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:16px}
-header h1{font-size:16px;color:var(--accent);white-space:nowrap}
-header .desc{color:var(--dim);font-size:11px}
-.header-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
-.header-actions select,.header-actions button{font-family:inherit;font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer}
-.header-actions button:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
-.header-actions button.danger:hover{background:var(--red);border-color:var(--red)}
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .rwx-badge{font-size:10px;padding:2px 6px;border-radius:3px;background:#9e6a0333;color:var(--warn);margin-left:8px}
+.menubar{background:var(--bg2);border-bottom:1px solid var(--border);padding:6px 20px;display:flex;align-items:center;gap:12px}
+.menubar .logo{display:flex;align-items:center;gap:8px}
+.menubar .logo svg{width:24px;height:24px}
+.menubar .logo h1{font-size:15px;color:var(--accent);white-space:nowrap;margin:0}
+.menu-group{display:flex;align-items:center;gap:6px;margin-left:16px}
+.menu-btn{font-family:inherit;font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer;white-space:nowrap}
+.menu-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.menu-btn.danger:hover{background:var(--red);border-color:var(--red)}
+.menu-group select{font-family:inherit;font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:20px;min-width:320px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.modal h3{font-size:14px;color:var(--accent);margin-bottom:12px}
+.modal label{font-size:11px;color:var(--dim);display:block;margin-bottom:4px}
+.modal input[type="text"]{font-family:inherit;font-size:12px;padding:6px 10px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--text);width:100%;box-sizing:border-box}
+.modal input[type="text"]:focus{border-color:var(--blue);outline:none}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 
 .main{flex:1;display:flex;overflow:hidden}
 .panel{display:flex;flex-direction:column;overflow:hidden}
@@ -73,11 +83,6 @@ header .desc{color:var(--dim);font-size:11px}
 .hex-dump .patch-byte{color:var(--warn)}
 
 .output-actions{padding:8px 12px;display:flex;gap:6px;flex-wrap:wrap}
-.btn{font-family:inherit;font-size:11px;padding:6px 14px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:4px}
-.btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
-.btn.primary{background:var(--sel);border-color:var(--blue);color:#fff}
-.btn.primary:hover{background:var(--blue)}
-.btn.danger:hover{background:var(--red);border-color:var(--red)}
 
 .statusbar{background:var(--bg2);border-top:1px solid var(--border);padding:4px 16px;font-size:10px;color:var(--dim);display:flex;justify-content:space-between}
 
@@ -89,32 +94,40 @@ header .desc{color:var(--dim);font-size:11px}
 <body>
 
 <header>
-  <h1>slop-assembly</h1>
-  <span class="desc">x86_64 ELF Block Assembler</span>
-  <div class="header-actions">
-    <select id="presets" title="Load preset program">
-      <option value="">Load preset...</option>
-      <optgroup label="Basics">
-        <option value="exit42">Exit(42)</option>
-        <option value="hello">Hello World</option>
-        <option value="multi_write">Multi-write</option>
-        <option value="stderr">Stderr</option>
-      </optgroup>
-      <optgroup label="Arithmetic">
-        <option value="add1plus1">1+1=2</option>
-        <option value="arith_exit">Arith exit(7)</option>
-        <option value="div_exit">42/6 exit(7)</option>
-      </optgroup>
-      <optgroup label="I/O & RWX">
-        <option value="echo">Echo Input</option>
-        <option value="echo_nl">Echo + newline</option>
-      </optgroup>
-      <optgroup label="Control Flow">
-        <option value="countdown">Countdown loop</option>
-        <option value="cmp_skip">CMP skip</option>
-      </optgroup>
-    </select>
-    <button onclick="clearAll()" class="danger">Clear</button>
+  <div class="menubar">
+    <div class="logo">
+      <svg viewBox="0 0 256 256" width="24" height="24"><g transform="translate(110,105) scale(0.9)"><path d="M 0,-72 L 18,-68 L 22,-50 L 38,-46 L 50,-58 L 62,-46 L 54,-30 L 64,-18 L 72,0 L 64,18 L 54,30 L 62,46 L 50,58 L 38,46 L 22,50 L 18,68 L 0,72 L -18,68 L -22,50 L -38,46 L -50,58 L -62,46 L -54,30 L -64,18 L -72,0 L -64,-18 L -54,-30 L -62,-46 L -50,-58 L -38,-46 L -22,-50 L -18,-68 Z" fill="#808080" stroke="#505050" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="0" r="22" fill="#0d1117" stroke="#505050" stroke-width="2"/></g><path d="M 200,185 Q 210,178 218,185 Q 225,192 220,200 Q 215,210 205,208 Q 195,206 192,198 Q 189,190 200,185 Z" fill="#7A4A1A" opacity="0.85"/><circle cx="228" cy="178" r="4" fill="#7A4A1A" opacity="0.65"/></svg>
+      <div><h1>slop-assembly</h1></div>
+    </div>
+    <div class="menu-group">
+      <button class="menu-btn" onclick="newProject()">New</button>
+      <select id="presets" title="Load preset program">
+        <option value="">Presets</option>
+        <optgroup label="Basics">
+          <option value="exit42">Exit(42)</option>
+          <option value="hello">Hello World</option>
+          <option value="multi_write">Multi-write</option>
+          <option value="stderr">Stderr</option>
+        </optgroup>
+        <optgroup label="Arithmetic">
+          <option value="add1plus1">1+1=2</option>
+          <option value="arith_exit">Arith exit(7)</option>
+          <option value="div_exit">42/6 exit(7)</option>
+        </optgroup>
+        <optgroup label="I/O & RWX">
+          <option value="echo">Echo Input</option>
+          <option value="echo_nl">Echo + newline</option>
+        </optgroup>
+        <optgroup label="Control Flow">
+          <option value="countdown">Countdown loop</option>
+          <option value="cmp_skip">CMP skip</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="menu-group" style="margin-left:auto">
+      <button class="menu-btn" onclick="showSaveDialog()" style="background:var(--sel);border-color:var(--blue);color:#fff">Download</button>
+      <button class="menu-btn" onclick="copyPrintf()">Copy printf</button>
+    </div>
   </div>
 </header>
 
@@ -155,7 +168,7 @@ header .desc{color:var(--dim);font-size:11px}
 
   <div id="canvas-wrap">
     <div id="canvas">
-      <div class="empty-state"><div class="icon">+</div><div>Click blocks from the palette to add them here</div><div style="margin-top:4px;font-size:11px">Or load a preset from the dropdown</div></div>
+<div class="empty-state"><div class="icon">+</div><div>Click blocks from the palette to add them here</div><div style="margin-top:4px;font-size:11px">Or load a preset from the menu bar</div></div>
     </div>
   </div>
 
@@ -171,14 +184,9 @@ header .desc{color:var(--dim);font-size:11px}
         <dt>Buffer</dt><dd id="info-buf">none</dd>
       </dl>
     </div>
-    <div class="output-actions">
-      <button class="btn primary" onclick="assemble()">Assemble</button>
-      <button class="btn" onclick="download()">Download</button>
-      <button class="btn" onclick="copyPrintf()">Copy printf</button>
-    </div>
     <div class="output-section" style="flex:1;overflow-y:auto">
       <h3>Hex Dump</h3>
-      <div class="hex-dump" id="hex-dump">Click "Assemble" to generate binary</div>
+      <div class="hex-dump" id="hex-dump">Add blocks to generate binary</div>
     </div>
     <div class="output-section">
       <h3>Disassembly</h3>
@@ -814,17 +822,62 @@ function formatHexDump(bytes) {
   return lines.join('\n');
 }
 
-function download() {
+function defaultFileName() {
+  const now = new Date();
+  const d = now.toISOString().slice(0,10).replace(/-/g,'');
+  const t = now.toTimeString().slice(0,8).replace(/:/g,'');
+  return `x86_64_${d}_${t}`;
+}
+
+function newProject() {
+  if (program.length > 0 && !confirm('Start new project? Unsaved blocks will be lost.')) return;
+  program = [];
+  assembled = null;
+  render();
+  assemble();
+}
+
+function showSaveDialog() {
   if (!assembled) { assemble(); }
   if (!assembled) { showToast('Add blocks first', 'error'); return; }
+  const defaultName = defaultFileName();
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'save-modal';
+  overlay.innerHTML = `<div class="modal">
+    <h3>Download binary</h3>
+    <label>File name</label>
+    <input type="text" id="save-filename" value="${defaultName}">
+    <div class="modal-actions">
+      <button class="menu-btn" onclick="document.getElementById('save-modal').remove()">Cancel</button>
+      <button class="menu-btn" style="background:var(--sel);border-color:var(--blue);color:#fff" onclick="doDownload()">Download</button>
+    </div>
+  </div>`;
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+  const inp = document.getElementById('save-filename');
+  inp.focus();
+  inp.select();
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') doDownload(); if (e.key === 'Escape') overlay.remove(); });
+}
+
+function doDownload() {
+  const name = document.getElementById('save-filename').value.trim() || defaultFileName();
+  const overlay = document.getElementById('save-modal');
+  if (overlay) overlay.remove();
+  if (!assembled) return;
   const blob = new Blob([assembled], {type: 'application/octet-stream'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'program';
+  a.download = name;
   a.click();
   URL.revokeObjectURL(url);
-  showToast(`Downloaded ${assembled.length} bytes`, 'success');
+  showToast(`Downloaded ${assembled.length} bytes as "${name}"`, 'success');
+}
+
+function download() {
+  showSaveDialog();
 }
 
 function copyPrintf() {
@@ -849,7 +902,6 @@ function copyPrintf() {
 }
 
 function clearAll() {
-  if (program.length > 0 && !confirm('Clear all blocks?')) return;
   program = [];
   assembled = null;
   render();

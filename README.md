@@ -10,7 +10,6 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License"></a>
   <img src="https://img.shields.io/badge/platform-Linux%20x86__64-orange" alt="Platform">
   <img src="https://img.shields.io/badge/dependencies-zero-green" alt="Dependencies">
 </p>
@@ -105,7 +104,3 @@ chmod +x program
 Each block emits raw x86_64 machine code bytes. Blocks are concatenated after a 120-byte ELF header (64-byte ELF header + 56-byte PT_LOAD program header). **Print string** blocks use `lea rsi, [rip+N]` for RIP-relative addressing with an inline `jmp` to skip over the embedded string data. **Read string** and **Write back** blocks use RIP-relative LEA patched at assembly time to point at a 256-byte BSS buffer at the end of the segment. **Jump** blocks use rel32 patched after all block offsets are computed. The result is a minimal, statically-linked ELF executable — no section headers, no linker, no assembler.
 
 See [REFERENCE.md](REFERENCE.md) for the full byte-level specification.
-
-## License
-
-[MIT](LICENSE)
