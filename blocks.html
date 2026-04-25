@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SlopFest — x86_64 ELF Block Editor</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--border:#30363d;--text:#e6edf3;--dim:#8b949e;--accent:#58a6ff;--green:#3fb950;--red:#f85149;--orange:#d29922;--purple:#bc8cff;--cyan:#39d2c0;--blue:#58a6ff;--sel:#1f6feb}
+body{background:var(--bg);color:var(--text);font-family:'SFMono-Regular','Consolas','Liberation Mono','Menlo',monospace;font-size:13px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:16px}
+header h1{font-size:16px;color:var(--accent);white-space:nowrap}
+header .desc{color:var(--dim);font-size:11px}
+.header-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.header-actions select,.header-actions button{font-family:inherit;font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer}
+.header-actions button:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.header-actions button.danger:hover{background:var(--red);border-color:var(--red)}
+
+.main{flex:1;display:flex;overflow:hidden}
+.panel{display:flex;flex-direction:column;overflow:hidden}
+
+#palette{width:220px;min-width:220px;border-right:1px solid var(--border);overflow-y:auto;background:var(--bg2)}
+#palette h3{padding:8px 12px 4px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim)}
+.block-btn{display:flex;align-items:center;gap:8px;width:100%;padding:6px 12px;text-align:left;background:none;border:none;color:var(--text);cursor:pointer;font-family:inherit;font-size:12px;transition:background .15s}
+.block-btn:hover{background:var(--bg3)}
+.block-btn .badge{font-size:10px;padding:1px 5px;border-radius:3px;font-weight:600;white-space:nowrap}
+.badge-sys{background:#1f6feb33;color:var(--blue)}
+.badge-reg{background:#23863633;color:var(--green)}
+.badge-arith{background:#9e6a0333;color:var(--orange)}
+.badge-cmp{background:#8b5cf633;color:var(--purple)}
+.badge-data{background:#39d2c033;color:var(--cyan)}
+.block-btn .size{color:var(--dim);font-size:10px;margin-left:auto}
+
+#canvas-wrap{flex:1;overflow-y:auto;border-right:1px solid var(--border)}
+#canvas{padding:12px;min-height:100%;display:flex;flex-direction:column;gap:6px}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--dim);text-align:center;padding:40px 20px}
+.empty-state .icon{font-size:48px;opacity:.3;margin-bottom:12px}
+
+.program-block{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:8px 12px;display:flex;align-items:flex-start;gap:8px;position:relative;transition:border-color .15s}
+.program-block:hover{border-color:var(--dim)}
+.program-block .num{color:var(--dim);font-size:11px;min-width:20px;text-align:right;padding-top:3px}
+.program-block .body{flex:1;min-width:0}
+.program-block .title{font-size:12px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.program-block .title .tag{font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600;text-transform:uppercase}
+.program-block .title .byte-info{font-size:10px;color:var(--dim);font-weight:400}
+.program-block .params{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.program-block .params label{font-size:10px;color:var(--dim);min-width:fit-content}
+.program-block .params select,.program-block .params input[type="number"],.program-block .params input[type="text"]{font-family:inherit;font-size:11px;padding:2px 6px;border-radius:3px;border:1px solid var(--border);background:var(--bg);color:var(--text);max-width:120px}
+.program-block .params input[type="text"]{max-width:200px}
+.program-block .params input[type="number"]{width:70px}
+.program-block .params select{cursor:pointer}
+.program-block .asm-preview{font-size:10px;color:var(--dim);margin-top:4px;white-space:pre-wrap;line-height:1.4}
+.program-block .actions{display:flex;flex-direction:column;gap:2px}
+.program-block .actions button{background:none;border:1px solid transparent;color:var(--dim);cursor:pointer;font-size:12px;padding:1px 4px;border-radius:2px;line-height:1}
+.program-block .actions button:hover{color:var(--text);background:var(--bg3)}
+.program-block .actions button.del:hover{color:var(--red)}
+
+#output{width:380px;min-width:380px;overflow-y:auto;background:var(--bg2);display:flex;flex-direction:column}
+.output-section{padding:8px 12px;border-bottom:1px solid var(--border)}
+.output-section h3{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:6px}
+.info-grid{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:11px}
+.info-grid dt{color:var(--dim)}
+.info-grid dd{color:var(--text)}
+.hex-dump{font-size:10px;line-height:1.5;color:var(--text);white-space:pre;overflow-x:auto}
+.hex-dump .offset{color:var(--dim)}
+.hex-dump .ascii{color:var(--green)}
+.hex-dump .header-byte{color:var(--orange)}
+.hex-dump .code-byte{color:var(--cyan)}
+.hex-dump .data-byte{color:var(--purple)}
+
+.output-actions{padding:8px 12px;display:flex;gap:6px;flex-wrap:wrap}
+.btn{font-family:inherit;font-size:11px;padding:6px 14px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:4px}
+.btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.primary{background:var(--sel);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue)}
+.btn.danger:hover{background:var(--red);border-color:var(--red)}
+
+.statusbar{background:var(--bg2);border-top:1px solid var(--border);padding:4px 16px;font-size:10px;color:var(--dim);display:flex;justify-content:space-between}
+
+.toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:6px;font-size:12px;z-index:999;transition:opacity .3s;pointer-events:none}
+.toast.success{background:var(--green);color:#000}
+.toast.error{background:var(--red);color:#fff}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SlopFest</h1>
+  <span class="desc">x86_64 ELF Block Assembler</span>
+  <div class="header-actions">
+    <select id="presets" title="Load preset program">
+      <option value="">Load preset...</option>
+      <option value="exit42">Exit(42)</option>
+      <option value="hello">Hello World</option>
+      <option value="add1plus1">1+1=2</option>
+    </select>
+    <button onclick="clearAll()" class="danger">Clear</button>
+  </div>
+</header>
+
+<div class="main">
+  <div id="palette">
+    <h3>Syscalls</h3>
+    <button class="block-btn" onclick="addBlock('exit_imm')"><span class="badge badge-sys">exit</span>Exit (imm)</button>
+    <button class="block-btn" onclick="addBlock('exit_reg')"><span class="badge badge-sys">exit</span>Exit (rdi)<span class="size">9B</span></button>
+    <button class="block-btn" onclick="addBlock('write_string')"><span class="badge badge-sys">write</span>Print string<span class="size">32+N</span></button>
+    <button class="block-btn" onclick="addBlock('syscall_write')"><span class="badge badge-sys">write</span>Syscall write<span class="size">30B</span></button>
+
+    <h3>Register</h3>
+    <button class="block-btn" onclick="addBlock('mov_imm')"><span class="badge badge-reg">mov</span>MOV imm<span class="size">7B</span></button>
+    <button class="block-btn" onclick="addBlock('mov_reg')"><span class="badge badge-reg">mov</span>MOV reg<span class="size">3B</span></button>
+    <button class="block-btn" onclick="addBlock('xor_zero')"><span class="badge badge-reg">xor</span>XOR zero<span class="size">3B</span></button>
+    <button class="block-btn" onclick="addBlock('inc_reg')"><span class="badge badge-reg">inc</span>INC<span class="size">3B</span></button>
+    <button class="block-btn" onclick="addBlock('dec_reg')"><span class="badge badge-reg">dec</span>DEC<span class="size">3B</span></button>
+
+    <h3>Arithmetic</h3>
+    <button class="block-btn" onclick="addBlock('add_imm')"><span class="badge badge-arith">add</span>ADD imm<span class="size">4B</span></button>
+    <button class="block-btn" onclick="addBlock('sub_imm')"><span class="badge badge-arith">sub</span>SUB imm<span class="size">4B</span></button>
+
+    <h3>Compare</h3>
+    <button class="block-btn" onclick="addBlock('cmp_imm')"><span class="badge badge-cmp">cmp</span>CMP imm<span class="size">4B</span></button>
+    <button class="block-btn" onclick="addBlock('test_zero')"><span class="badge badge-cmp">test</span>TEST zero<span class="size">3B</span></button>
+
+    <h3>Data</h3>
+    <button class="block-btn" onclick="addBlock('data_string')"><span class="badge badge-data">data</span>String<span class="size">var</span></button>
+  </div>
+
+  <div id="canvas-wrap">
+    <div id="canvas">
+      <div class="empty-state"><div class="icon">+</div><div>Click blocks from the palette to add them here</div><div style="margin-top:4px;font-size:11px">Or load a preset from the dropdown</div></div>
+    </div>
+  </div>
+
+  <div id="output">
+    <div class="output-section">
+      <h3>Binary Info</h3>
+      <dl class="info-grid" id="bin-info">
+        <dt>Size</dt><dd id="info-size">—</dd>
+        <dt>Entry</dt><dd id="info-entry">0x400078</dd>
+        <dt>Flags</dt><dd id="info-flags">RX</dd>
+        <dt>Code</dt><dd id="info-code">0 bytes</dd>
+        <dt>Data</dt><dd id="info-data">0 bytes</dd>
+      </dl>
+    </div>
+    <div class="output-actions">
+      <button class="btn primary" onclick="assemble()">Assemble</button>
+      <button class="btn" onclick="download()">Download</button>
+      <button class="btn" onclick="copyPrintf()">Copy printf</button>
+    </div>
+    <div class="output-section" style="flex:1;overflow-y:auto">
+      <h3>Hex Dump</h3>
+      <div class="hex-dump" id="hex-dump">Click "Assemble" to generate binary</div>
+    </div>
+    <div class="output-section">
+      <h3>Disassembly</h3>
+      <div id="disasm" style="font-size:10px;color:var(--dim);white-space:pre-wrap">—</div>
+    </div>
+  </div>
+</div>
+
+<div class="statusbar">
+  <span id="status">Ready</span>
+  <span id="block-count">0 blocks</span>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const REGS = ['rax','rcx','rdx','rbx','rsp','rbp','rsi','rdi'];
+const REG_MAP = {rax:0,rcx:1,rdx:2,rbx:3,rsp:4,rbp:5,rsi:6,rdi:7};
+
+const ELF_HEADER_RX = [
+  0x7f,0x45,0x4c,0x46, 0x02,0x01,0x01,0x00, 0x00,0x00,0x00,0x00, 0x00,0x00,0x00,0x00,
+  0x02,0x00, 0x3e,0x00, 0x01,0x00,0x00,0x00,
+  0x78,0x00,0x40,0x00, 0x00,0x00,0x00,0x00,
+  0x40,0x00,0x00,0x00, 0x00,0x00,0x00,0x00,
+  0x00,0x00,0x00,0x00, 0x00,0x00,0x00,0x00,
+  0x00,0x00,0x00,0x00, 0x40,0x00, 0x38,0x00, 0x01,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00,
+  0x01,0x00,0x00,0x00,
+  0x05,0x00,0x00,0x00,
+  0x00,0x00,0x00,0x00, 0x00,0x00,0x00,0x00,
+  0x00,0x00,0x40,0x00, 0x00,0x00,0x00,0x00,
+  0x00,0x00,0x40,0x00, 0x00,0x00,0x00,0x00,
+  0x00,0x00,0x00,0x00, 0x00,0x00,0x00,0x00,
+  0x00,0x00,0x00,0x00, 0x00,0x00,0x00,0x00,
+  0x00,0x10,0x00,0x00, 0x00,0x00,0x00,0x00
+];
+
+function le32(v) { return [v&0xff,(v>>8)&0xff,(v>>16)&0xff,(v>>24)&0xff]; }
+function le64(v) { return [...le32(v),0,0,0,0]; }
+
+function buildElfHeader(codeSize, flags) {
+  const h = new Uint8Array(ELF_HEADER_RX);
+  const total = 120 + codeSize;
+  const sz = le64(total);
+  h.set(sz, 0x60);
+  if (flags === 7) {
+    h[0x44] = 0x07;
+    h.set(sz, 0x68);
+  } else {
+    h.set(sz, 0x68);
+  }
+  return h;
+}
+
+const BLOCKS = {};
+let blockId = 0;
+let program = [];
+let assembled = null;
+
+function regSelect(id, selected, label) {
+  let html = label ? `<label>${label}</label>` : '';
+  html += `<select id="${id}">`;
+  REGS.forEach(r => { html += `<option value="${r}"${r===selected?' selected':''}>${r}</option>`; });
+  html += '</select>';
+  return html;
+}
+
+function fdSelect(id, selected) {
+  return `<select id="${id}"><option value="1"${selected==1?' selected':''}>1 (stdout)</option><option value="2"${selected==2?' selected':''}>2 (stderr)</option></select>`;
+}
+
+function numInput(id, val, min, max) {
+  return `<input type="number" id="${id}" value="${val}" min="${min}" max="${max}">`;
+}
+
+function textInput(id, val) {
+  return `<input type="text" id="${id}" value="${val}">`;
+}
+
+function checkInput(id, val, label) {
+  return `<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="${id}"${val?' checked':''}> ${label}</label>`;
+}
+
+const blockDefs = {
+  exit_imm: {
+    name: 'Exit', tag: 'syscall', tagClass: 'badge-sys', desc: 'Exit with immediate code',
+    params: [{id:'code',type:'number',label:'code',def:0,min:0,max:255}],
+    asmPreview: p => `mov rdi, ${p.code}\nmov rax, 60\nsyscall`,
+    generate: p => {
+      const c = p.code & 0xff;
+      return new Uint8Array([
+        0x48,0xc7,0xc7, c,0x00,0x00,0x00,
+        0x48,0xc7,0xc0, 0x3c,0x00,0x00,0x00,
+        0x0f,0x05
+      ]);
+    }
+  },
+  exit_reg: {
+    name: 'Exit (rdi)', tag: 'syscall', tagClass: 'badge-sys', desc: 'Exit with code from rdi',
+    params: [],
+    asmPreview: () => `mov rax, 60\nsyscall`,
+    generate: () => new Uint8Array([0x48,0xc7,0xc0,0x3c,0x00,0x00,0x00, 0x0f,0x05])
+  },
+  write_string: {
+    name: 'Print string', tag: 'syscall', tagClass: 'badge-sys', desc: 'Write string to fd via syscall',
+    params: [
+      {id:'fd',type:'fd',label:'fd',def:1},
+      {id:'text',type:'text',label:'text',def:'Hello, World!'},
+      {id:'newline',type:'checkbox',label:'\\n',def:true}
+    ],
+    asmPreview: p => {
+      const t = p.newline ? p.text + '\\n' : p.text;
+      return `mov rax, 1\nmov rdi, ${p.fd}\nlea rsi, [rip+data]\nmov rdx, ${t.length}\nsyscall\njmp past_data\ndata: "${p.text.replace(/"/g,'\\"')}"${p.newline?' + \\n':''}`;
+    },
+    generate: p => {
+      let text = p.text;
+      if (p.newline) text += '\n';
+      const data = new TextEncoder().encode(text);
+      const len = data.length;
+      const fd = p.fd;
+      if (len <= 127) {
+        const disp = 11;
+        return new Uint8Array([
+          0x48,0xc7,0xc0, 0x01,0x00,0x00,0x00,
+          0x48,0xc7,0xc7, fd&0xff,0x00,0x00,0x00,
+          0x48,0x8d,0x35, disp&0xff,(disp>>8)&0xff,(disp>>16)&0xff,(disp>>24)&0xff,
+          0x48,0xc7,0xc2, len&0xff,(len>>8)&0xff,(len>>16)&0xff,(len>>24)&0xff,
+          0x0f,0x05,
+          0xeb, len&0xff,
+          ...data
+        ]);
+      } else {
+        const disp = 14;
+        const jmpRel = len;
+        return new Uint8Array([
+          0x48,0xc7,0xc0, 0x01,0x00,0x00,0x00,
+          0x48,0xc7,0xc7, fd&0xff,0x00,0x00,0x00,
+          0x48,0x8d,0x35, disp&0xff,(disp>>8)&0xff,(disp>>16)&0xff,(disp>>24)&0xff,
+          0x48,0xc7,0xc2, len&0xff,(len>>8)&0xff,(len>>16)&0xff,(len>>24)&0xff,
+          0x0f,0x05,
+          0xe9, jmpRel&0xff,(jmpRel>>8)&0xff,(jmpRel>>16)&0xff,(jmpRel>>24)&0xff,
+          ...data
+        ]);
+      }
+    }
+  },
+  syscall_write: {
+    name: 'Syscall write', tag: 'syscall', tagClass: 'badge-sys', desc: 'Raw write(fd, buf, len) syscall — rsi must be set before this block',
+    params: [
+      {id:'fd',type:'fd',label:'fd',def:1},
+      {id:'len',type:'number',label:'len',def:14,min:0,max:0x7fffffff}
+    ],
+    asmPreview: p => `mov rax, 1\nmov rdi, ${p.fd}\nmov rdx, ${p.len}\nsyscall  ; rsi must point to data`,
+    generate: p => new Uint8Array([
+      0x48,0xc7,0xc0, 0x01,0x00,0x00,0x00,
+      0x48,0xc7,0xc7, p.fd&0xff,0x00,0x00,0x00,
+      0x48,0xc7,0xc2, p.len&0xff,(p.len>>8)&0xff,(p.len>>16)&0xff,(p.len>>24)&0xff,
+      0x0f,0x05
+    ])
+  },
+  mov_imm: {
+    name: 'MOV imm', tag: 'reg', tagClass: 'badge-reg', desc: 'Move immediate value to register',
+    params: [
+      {id:'reg',type:'reg',label:'dst',def:'rax'},
+      {id:'val',type:'number',label:'val',def:1,min:0,max:0x7fffffff}
+    ],
+    asmPreview: p => `mov ${p.reg}, ${p.val}`,
+    generate: p => {
+      const r = REG_MAP[p.reg];
+      const v = p.val;
+      return new Uint8Array([0x48,0xc7, 0xc0|r, v&0xff,(v>>8)&0xff,(v>>16)&0xff,(v>>24)&0xff]);
+    }
+  },
+  mov_reg: {
+    name: 'MOV reg', tag: 'reg', tagClass: 'badge-reg', desc: 'Move register to register',
+    params: [
+      {id:'dst',type:'reg',label:'dst',def:'rdi'},
+      {id:'src',type:'reg',label:'src',def:'rax'}
+    ],
+    asmPreview: p => `mov ${p.dst}, ${p.src}`,
+    generate: p => {
+      const d = REG_MAP[p.dst];
+      const s = REG_MAP[p.src];
+      return new Uint8Array([0x48, 0x89, 0xc0|(s<<3)|d]);
+    }
+  },
+  xor_zero: {
+    name: 'XOR zero', tag: 'reg', tagClass: 'badge-reg', desc: 'Zero a register (xor reg, reg)',
+    params: [{id:'reg',type:'reg',label:'reg',def:'rax'}],
+    asmPreview: p => `xor ${p.reg}, ${p.reg}`,
+    generate: p => {
+      const r = REG_MAP[p.reg];
+      return new Uint8Array([0x48, 0x31, 0xc0|(r<<3)|r]);
+    }
+  },
+  inc_reg: {
+    name: 'INC', tag: 'reg', tagClass: 'badge-reg', desc: 'Increment register',
+    params: [{id:'reg',type:'reg',label:'reg',def:'rax'}],
+    asmPreview: p => `inc ${p.reg}`,
+    generate: p => new Uint8Array([0x48, 0xff, 0xc0|REG_MAP[p.reg]])
+  },
+  dec_reg: {
+    name: 'DEC', tag: 'reg', tagClass: 'badge-reg', desc: 'Decrement register',
+    params: [{id:'reg',type:'reg',label:'reg',def:'rax'}],
+    asmPreview: p => `dec ${p.reg}`,
+    generate: p => new Uint8Array([0x48, 0xff, 0xc8|REG_MAP[p.reg]])
+  },
+  add_imm: {
+    name: 'ADD imm', tag: 'arith', tagClass: 'badge-arith', desc: 'Add immediate to register',
+    params: [
+      {id:'reg',type:'reg',label:'reg',def:'rax'},
+      {id:'val',type:'number',label:'val',def:1,min:-128,max:127}
+    ],
+    asmPreview: p => `add ${p.reg}, ${p.val}`,
+    generate: p => new Uint8Array([0x48, 0x83, 0xc0|REG_MAP[p.reg], p.val&0xff])
+  },
+  sub_imm: {
+    name: 'SUB imm', tag: 'arith', tagClass: 'badge-arith', desc: 'Subtract immediate from register',
+    params: [
+      {id:'reg',type:'reg',label:'reg',def:'rax'},
+      {id:'val',type:'number',label:'val',def:1,min:-128,max:127}
+    ],
+    asmPreview: p => `sub ${p.reg}, ${p.val}`,
+    generate: p => new Uint8Array([0x48, 0x83, 0xe8|REG_MAP[p.reg], p.val&0xff])
+  },
+  cmp_imm: {
+    name: 'CMP imm', tag: 'cmp', tagClass: 'badge-cmp', desc: 'Compare register with immediate',
+    params: [
+      {id:'reg',type:'reg',label:'reg',def:'rax'},
+      {id:'val',type:'number',label:'val',def:0,min:-128,max:127}
+    ],
+    asmPreview: p => `cmp ${p.reg}, ${p.val}`,
+    generate: p => new Uint8Array([0x48, 0x83, 0xf8|REG_MAP[p.reg], p.val&0xff])
+  },
+  test_zero: {
+    name: 'TEST zero', tag: 'cmp', tagClass: 'badge-cmp', desc: 'Test register for zero',
+    params: [{id:'reg',type:'reg',label:'reg',def:'rax'}],
+    asmPreview: p => `test ${p.reg}, ${p.reg}`,
+    generate: p => {
+      const r = REG_MAP[p.reg];
+      return new Uint8Array([0x48, 0x85, 0xc0|(r<<3)|r]);
+    }
+  },
+  data_string: {
+    name: 'String data', tag: 'data', tagClass: 'badge-data', desc: 'Embed string data in binary',
+    params: [
+      {id:'text',type:'text',label:'text',def:'Hello!'},
+      {id:'newline',type:'checkbox',label:'\\n',def:true},
+      {id:'nullterm',type:'checkbox',label:'null',def:false}
+    ],
+    asmPreview: p => {
+      let t = p.text;
+      if (p.newline) t += '\\n';
+      if (p.nullterm) t += '\\0';
+      return `db "${p.text.replace(/"/g,'\\"')}"${p.newline?' + \\n':''}${p.nullterm?' + \\0':''}`;
+    },
+    generate: p => {
+      let text = p.text;
+      if (p.newline) text += '\n';
+      if (p.nullterm) text += '\0';
+      return new TextEncoder().encode(text);
+    }
+  }
+};
+
+function addBlock(type) {
+  const def = blockDefs[type];
+  const params = {};
+  def.params.forEach(p => { params[p.id] = p.def; });
+  program.push({ type, params, id: blockId++ });
+  render();
+  assemble();
+}
+
+function removeBlock(id) {
+  program = program.filter(b => b.id !== id);
+  render();
+  assemble();
+}
+
+function moveBlock(id, dir) {
+  const idx = program.findIndex(b => b.id === id);
+  if (idx < 0) return;
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= program.length) return;
+  [program[idx], program[newIdx]] = [program[newIdx], program[idx]];
+  render();
+  assemble();
+}
+
+function updateParam(id, paramId, value) {
+  const block = program.find(b => b.id === id);
+  if (!block) return;
+  const pDef = blockDefs[block.type].params.find(p => p.id === paramId);
+  if (pDef && pDef.type === 'number') value = parseInt(value) || 0;
+  if (pDef && pDef.type === 'fd') value = parseInt(value) || 1;
+  if (pDef && pDef.type === 'checkbox') value = !!value;
+  block.params[paramId] = value;
+  assemble();
+}
+
+function render() {
+  const canvas = document.getElementById('canvas');
+  if (program.length === 0) {
+    canvas.innerHTML = '<div class="empty-state"><div class="icon">+</div><div>Click blocks from the palette to add them here</div><div style="margin-top:4px;font-size:11px">Or load a preset from the dropdown</div></div>';
+  } else {
+    let offset = 0;
+    canvas.innerHTML = program.map((block, i) => {
+      const def = blockDefs[block.type];
+      const bytes = def.generate(block.params);
+      const byteInfo = `${bytes.length}B @ 0x${(0x78 + offset).toString(16).padStart(4,'0')}`;
+      offset += bytes.length;
+      let paramsHtml = '';
+      def.params.forEach(p => {
+        if (p.type === 'reg') {
+          paramsHtml += regSelect(`p_${block.id}_${p.id}`, block.params[p.id], p.label);
+        } else if (p.type === 'fd') {
+          paramsHtml += fdSelect(`p_${block.id}_${p.id}`, block.params[p.id]);
+        } else if (p.type === 'number') {
+          paramsHtml += `<label>${p.label}</label>${numInput(`p_${block.id}_${p.id}`, block.params[p.id], p.min||0, p.max||255)}`;
+        } else if (p.type === 'text') {
+          paramsHtml += `<label>${p.label}</label>${textInput(`p_${block.id}_${p.id}`, block.params[p.id].replace(/"/g,'&quot;'))}`;
+        } else if (p.type === 'checkbox') {
+          paramsHtml += checkInput(`p_${block.id}_${p.id}`, block.params[p.id], p.label);
+        }
+      });
+      const tagColors = {
+        'badge-sys': {bg:'#1f6feb33',fg:'var(--blue)'},
+        'badge-reg': {bg:'#23863633',fg:'var(--green)'},
+        'badge-arith': {bg:'#9e6a0333',fg:'var(--orange)'},
+        'badge-cmp': {bg:'#8b5cf633',fg:'var(--purple)'},
+        'badge-data': {bg:'#39d2c033',fg:'var(--cyan)'}
+      };
+      const tc = tagColors[def.tagClass] || {bg:'#30363d',fg:'var(--dim)'};
+      return `<div class="program-block" data-id="${block.id}">
+        <div class="num">${i+1}</div>
+        <div class="body">
+          <div class="title">
+            <span class="tag" style="background:${tc.bg};color:${tc.fg}">${def.tag}</span>
+            ${def.name}
+            <span class="byte-info">${byteInfo}</span>
+          </div>
+          <div class="params">${paramsHtml}</div>
+          <div class="asm-preview">${def.asmPreview(block.params)}</div>
+        </div>
+        <div class="actions">
+          <button onclick="moveBlock(${block.id},-1)" title="Move up">&#9650;</button>
+          <button onclick="moveBlock(${block.id},1)" title="Move down">&#9660;</button>
+          <button class="del" onclick="removeBlock(${block.id})" title="Delete">&#10005;</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('block-count').textContent = `${program.length} block${program.length!==1?'s':''}`;
+
+  document.querySelectorAll('#canvas input, #canvas select').forEach(el => {
+    el.addEventListener('change', e => {
+      const parts = e.target.id.split('_');
+      const bid = parseInt(parts[1]);
+      const pid = parts.slice(2).join('_');
+      if (e.target.type === 'checkbox') {
+        updateParam(bid, pid, e.target.checked);
+      } else {
+        updateParam(bid, pid, e.target.value);
+      }
+    });
+  });
+}
+
+function assemble() {
+  if (program.length === 0) {
+    document.getElementById('info-size').textContent = '—';
+    document.getElementById('info-code').textContent = '0 bytes';
+    document.getElementById('info-data').textContent = '0 bytes';
+    document.getElementById('hex-dump').textContent = 'Add blocks to generate a binary';
+    document.getElementById('disasm').textContent = '—';
+    assembled = null;
+    return;
+  }
+
+  let codeBytes = [];
+  let dataBytes = 0;
+  let disasmLines = [];
+
+  program.forEach((block, i) => {
+    const def = blockDefs[block.type];
+    const bytes = def.generate(block.params);
+    const off = 0x78 + codeBytes.length;
+    disasmLines.push(`[${i+1}] ${def.name} @ 0x${off.toString(16).padStart(4,'0')} (${bytes.length}B)`);
+    const preview = def.asmPreview(block.params);
+    preview.split('\n').forEach(line => { disasmLines.push(`  ${line}`); });
+    disasmLines.push('');
+    if (block.type === 'write_string') {
+      let text = block.params.text;
+      if (block.params.newline) text += '\n';
+      dataBytes += new TextEncoder().encode(text).length;
+    } else if (block.type === 'data_string') {
+      let text = block.params.text;
+      if (block.params.newline) text += '\n';
+      if (block.params.nullterm) text += '\0';
+      dataBytes += new TextEncoder().encode(text).length;
+    }
+    codeBytes.push(...bytes);
+  });
+
+  const totalCode = codeBytes.length;
+  const flags = 5;
+  const header = buildElfHeader(totalCode, flags);
+  const binary = new Uint8Array(header.length + codeBytes.length);
+  binary.set(header, 0);
+  binary.set(new Uint8Array(codeBytes), header.length);
+
+  assembled = binary;
+
+  const totalSize = binary.length;
+  document.getElementById('info-size').textContent = `${totalSize} bytes`;
+  document.getElementById('info-code').textContent = `${totalCode} bytes`;
+  document.getElementById('info-data').textContent = `${dataBytes} bytes`;
+  document.getElementById('info-flags').textContent = flags === 5 ? 'RX' : 'RWX';
+
+  document.getElementById('hex-dump').innerHTML = formatHexDump(binary);
+  document.getElementById('disasm').textContent = disasmLines.join('\n');
+
+  document.getElementById('status').textContent = `Assembled: ${totalSize} bytes, entry 0x400078, ${flags===5?'RX':'RWX'} segment`;
+  document.getElementById('block-count').textContent = `${program.length} block${program.length!==1?'s':''}, ${totalCode}B code`;
+}
+
+function formatHexDump(bytes) {
+  let lines = [];
+  for (let off = 0; off < bytes.length; off += 16) {
+    let hex = '';
+    let ascii = '';
+    let hexParts = [];
+    for (let i = 0; i < 16; i++) {
+      if (off + i < bytes.length) {
+        const b = bytes[off + i];
+        let cls = 'code-byte';
+        if (off + i < 120) cls = 'header-byte';
+        else {
+          let blockOff = off + i - 120;
+          let cumOff = 0;
+          let inData = false;
+          for (const block of program) {
+            const def = blockDefs[block.type];
+            const bBytes = def.generate(block.params);
+            if (blockOff >= cumOff && blockOff < cumOff + bBytes.length) {
+              if (block.type === 'data_string') inData = true;
+              if (block.type === 'write_string') {
+                let text = block.params.text;
+                if (block.params.newline) text += '\n';
+                const textLen = new TextEncoder().encode(text).length;
+                const codeSz = textLen <= 127 ? 32 : 35;
+                if (blockOff >= cumOff + codeSz) inData = true;
+              }
+              break;
+            }
+            cumOff += bBytes.length;
+          }
+          if (inData) cls = 'data-byte';
+        }
+        hexParts.push(`<span class="${cls}">${b.toString(16).padStart(2,'0')}</span>`);
+        ascii += (b >= 32 && b < 127) ? String.fromCharCode(b) : '.';
+      } else {
+        hexParts.push('  ');
+        ascii += ' ';
+      }
+      if (i === 7) hexParts.push(' ');
+    }
+    lines.push(`<span class="offset">${off.toString(16).padStart(8,'0')}</span>: ${hexParts.join(' ')}  <span class="ascii">${ascii.replace(/</g,'&lt;')}</span>`);
+  }
+  return lines.join('\n');
+}
+
+function download() {
+  if (!assembled) { assemble(); }
+  if (!assembled) { showToast('Add blocks first', 'error'); return; }
+  const blob = new Blob([assembled], {type: 'application/octet-stream'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'program';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast(`Downloaded ${assembled.length} bytes`, 'success');
+}
+
+function copyPrintf() {
+  if (!assembled) { assemble(); }
+  if (!assembled) { showToast('Add blocks first', 'error'); return; }
+  let hex = '';
+  for (let i = 0; i < assembled.length; i++) {
+    hex += '\\x' + assembled[i].toString(16).padStart(2,'0');
+  }
+  const cmd = `printf '${hex}' > program && chmod +x program`;
+  navigator.clipboard.writeText(cmd).then(() => {
+    showToast('printf command copied!', 'success');
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = cmd;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('printf command copied!', 'success');
+  });
+}
+
+function clearAll() {
+  if (program.length > 0 && !confirm('Clear all blocks?')) return;
+  program = [];
+  assembled = null;
+  render();
+  assemble();
+}
+
+function loadPreset(name) {
+  program = [];
+  blockId = 0;
+  const presets = {
+    exit42: [
+      {type:'exit_imm', params:{code:42}}
+    ],
+    hello: [
+      {type:'write_string', params:{fd:1,text:'Hello, World!',newline:true}},
+      {type:'exit_imm', params:{code:0}}
+    ],
+    add1plus1: [
+      {type:'xor_zero', params:{reg:'rax'}},
+      {type:'inc_reg', params:{reg:'rax'}},
+      {type:'inc_reg', params:{reg:'rax'}},
+      {type:'mov_reg', params:{dst:'rdi',src:'rax'}},
+      {type:'write_string', params:{fd:1,text:'2',newline:true}},
+      {type:'exit_imm', params:{code:2}}
+    ]
+  };
+  if (presets[name]) {
+    presets[name].forEach(p => {
+      program.push({...p, id: blockId++});
+    });
+  }
+  render();
+  assemble();
+}
+
+document.getElementById('presets').addEventListener('change', e => {
+  if (e.target.value) {
+    loadPreset(e.target.value);
+    e.target.value = '';
+  }
+});
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type}`;
+  t.style.opacity = 1;
+  setTimeout(() => { t.style.opacity = 0; }, 2000);
+}
+
+render();
+assemble();
+</script>
+</body>
+</html>
