@@ -1,80 +1,82 @@
 <p align="center">
-  <img src="icon.svg" alt="slop-assembly icon" width="128" height="128"><br>
-  <strong>slop-assembly</strong>
+  <img src="icon.svg" alt="slop-assembly" width="96" height="96">
+</p>
+
+<h1 align="center">slop-assembly</h1>
+
+<p align="center">
+  Block-based x86_64 ELF assembler in the browser.<br>
+  No compiler. No assembler. No linker. Just blocks.
 </p>
 
 <p align="center">
-  Block-based GUI editor for assembling x86_64 ELF binaries from scratch.<br>
-  <em>AI-generated — <a href="SLOP.md">see SLOP.md</a></em>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License"></a>
+  <img src="https://img.shields.io/badge/platform-Linux%20x86__64-orange" alt="Platform">
+  <img src="https://img.shields.io/badge/dependencies-zero-green" alt="Dependencies">
 </p>
 
 ---
 
-**slop-assembly** lets you compose minimal Linux x86_64 executables by snapping together building blocks — no compiler, assembler, or linker required. Each block emits raw machine code bytes, and the editor handles ELF headers, RIP-relative addressing, and inline data layout for you.
+## Usage
 
-The entire tool is a single HTML file with zero dependencies. Open it in any browser, drag blocks onto the canvas, tweak parameters, and download a valid executable.
-
-## Features
-
-- **13 block types** across 5 categories: syscalls, register ops, arithmetic, comparisons, and data
-- **Real ELF generation** — produces valid x86_64 Linux executables with proper headers
-- **Inline data with automatic `jmp` skip** — strings embedded directly in the instruction stream with computed jumps
-- **3 built-in presets**: exit(42), Hello World, 1+1=2
-- **Hex dump** with color-coded header, code, and data regions
-- **Disassembly preview** showing assembly notation per block
-- **Download binary** or **copy as `printf` command** for shell-script workflows
-- **Zero dependencies** — runs entirely client-side in any modern browser
-
-## Quick Start
-
-Open `blocks.html` in a browser. Click blocks from the palette on the left to add them to the assembly canvas. Configure parameters (register names, values, strings), then click **Assemble** to generate the binary.
-
-Verify on a Linux x86_64 system:
+1. Open [`blocks.html`](blocks.html) in a browser
+2. Click blocks from the palette to add them to the canvas
+3. Configure parameters (registers, values, strings)
+4. Click **Assemble**
+5. **Download** the binary or **Copy as printf** to get a shell one-liner
 
 ```bash
-# Copy the printf command from the editor, or download the binary
 chmod +x program
 ./program
 ```
 
-## Block Reference
+**Requirements:** A Linux x86_64 system to run the output. The editor itself runs anywhere.
 
-| Category | Block | Description |
-|----------|-------|-------------|
-| Syscall | Exit (imm) | Exit with immediate code |
-| Syscall | Exit (rdi) | Exit with code from rdi register |
-| Syscall | Print string | Write string to fd via `sys_write` |
-| Syscall | Syscall write | Raw `write(fd, buf, len)` — rsi must be set |
-| Register | MOV imm | Move immediate to register (7 bytes) |
-| Register | MOV reg | Move register to register (3 bytes) |
-| Register | XOR zero | Zero a register via `xor reg, reg` (3 bytes) |
-| Register | INC | Increment register (3 bytes) |
-| Register | DEC | Decrement register (3 bytes) |
-| Arithmetic | ADD imm | Add sign-extended imm8 to register (4 bytes) |
-| Arithmetic | SUB imm | Subtract sign-extended imm8 from register (4 bytes) |
-| Compare | CMP imm | Compare register with imm8 (4 bytes) |
-| Compare | TEST zero | Test register for zero (3 bytes) |
-| Data | String data | Embed raw string bytes in the binary |
+## Blocks
+
+**Syscalls**
+
+| Block | Description | Size |
+|-------|-------------|------|
+| Exit (imm) | Exit with hardcoded code | 16B |
+| Exit (rdi) | Exit with code from rdi | 9B |
+| Print string | Write string to fd | 32+N |
+| Syscall write | Raw `write(fd, buf, len)` | 30B |
+
+**Register**
+
+| Block | Description | Size |
+|-------|-------------|------|
+| MOV imm | Load immediate into register | 7B |
+| MOV reg | Copy register to register | 3B |
+| XOR zero | Zero a register | 3B |
+| INC | Increment register | 3B |
+| DEC | Decrement register | 3B |
+
+**Arithmetic / Compare / Data**
+
+| Block | Description | Size |
+|-------|-------------|------|
+| ADD imm | Add imm8 to register | 4B |
+| SUB imm | Subtract imm8 from register | 4B |
+| CMP imm | Compare register with imm8 | 4B |
+| TEST zero | Test register for zero | 3B |
+| String data | Embed raw string bytes | var |
+
+## Presets
+
+| Name | Blocks | Output |
+|------|--------|--------|
+| Exit(42) | `exit_imm(42)` | Exits with code 42 |
+| Hello World | `write_string(1, "Hello, World!\n")` + `exit_imm(0)` | Prints text, exits 0 |
+| 1+1=2 | `xor(rax)` + `inc(rax)`×2 + `mov(rdi,rax)` + `write_string(1, "2\n")` + `exit_imm(2)` | Prints "2", exits 2 |
 
 ## How It Works
 
-1. Each block generates a fixed sequence of x86_64 machine code bytes
-2. **Print string** blocks use `lea rsi, [rip+N]` for RIP-relative data access, followed by a short or near jump to skip over the inline string data
-3. All blocks are concatenated after a 120-byte ELF header (64-byte ELF header + 56-byte program header)
-4. The entry point is always `0x400078` — the byte immediately following the headers
-5. The resulting binary uses a single `PT_LOAD` segment with `PF_R|PF_X` permissions (read + execute)
+Each block emits raw x86_64 machine code bytes. Blocks are concatenated after a 120-byte ELF header (64-byte ELF header + 56-byte PT_LOAD program header). **Print string** blocks use `lea rsi, [rip+N]` for RIP-relative addressing with an inline `jmp` to skip over the embedded string data. The result is a minimal, statically-linked ELF executable — no section headers, no linker, no assembler.
 
-The editor uses the same handcrafted-ELF techniques documented in the project's reference materials. See [REFERENCE.md](REFERENCE.md) for the full byte-level specification.
-
-## Files
-
-| File | Description |
-|------|-------------|
-| `blocks.html` | The block editor — self-contained HTML/CSS/JS |
-| `icon.svg` | Project icon (grey wrench with brown spillage) |
-| `REFERENCE.md` | x86_64 ELF and instruction encoding reference |
-| `LICENSE` | MIT license |
+See [REFERENCE.md](REFERENCE.md) for the full byte-level specification.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+[MIT](LICENSE)
