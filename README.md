@@ -4,7 +4,8 @@
 </p>
 
 <p align="center">
-  Block-based GUI editor for assembling x86_64 ELF binaries from scratch.
+  Block-based GUI editor for assembling x86_64 ELF binaries from scratch.<br>
+  <em>AI-generated — <a href="SLOP.md">see SLOP.md</a></em>
 </p>
 
 ---
@@ -73,10 +74,6 @@ The editor uses the same handcrafted-ELF techniques documented in the project's 
 | `icon.svg` | Project icon (grey wrench with brown spillage) |
 | `REFERENCE.md` | x86_64 ELF and instruction encoding reference |
 | `LICENSE` | MIT license |
-
-## AI Disclosure
-
-This project was built with [opencode](https://github.com/anomalyco/opencode) using the GLM-5.1 model. See [SLOP.md](SLOP.md) for details.
 
 ## License
 
