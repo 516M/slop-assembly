@@ -111,12 +111,26 @@ ModRM = (reg<<3) | reg
 48 83 [0xf8|reg] [imm8]
 ```
 
+### CMP reg64, imm32 (7 bytes)
+
+```
+48 81 [0xf8|reg] [imm32 LE]
+```
+
 ### TEST reg64, reg64 (3 bytes)
 
 ```
 48 85 [ModRM]
 Same encoding as XOR.
 ```
+
+### XOR rdx, rdx + DIV reg (6 bytes)
+
+```
+48 31 d2          xor rdx, rdx
+48 f7 [0xf0|reg]  div reg
+```
+Result: rax = quotient, rdx = remainder. Clobbers rax.
 
 ### SYSCALL (2 bytes)
 
@@ -138,6 +152,29 @@ e9 [rel32 LE]
 rel32 = target - (jmp_addr + 5)
 ```
 
+### Jcc rel32 (6 bytes)
+
+```
+0f [opcode] [rel32 LE]
+```
+
+Condition opcode mapping (second byte of 2-byte opcode):
+
+| Mnemonic | Opcode | Condition |
+|----------|--------|-----------|
+| je | 0x84 | equal / zero (ZF=1) |
+| jne | 0x85 | not equal (ZF=0) |
+| jb | 0x82 | below / carry (CF=1) |
+| jbe | 0x86 | below or equal (CF=1 or ZF=1) |
+| ja | 0x87 | above (CF=0 and ZF=0) |
+| jae | 0x83 | above or equal / no carry (CF=0) |
+| jl | 0x8c | less (SF≠OF) |
+| jle | 0x8e | less or equal (ZF=1 or SF≠OF) |
+| jg | 0x8f | greater (ZF=0 and SF=OF) |
+| jge | 0x8d | greater or equal (SF=OF) |
+
+rel32 = target - (jcc_addr + 6)
+
 ## Linux x86_64 Syscall Convention
 
 | Number | Name | Args |
@@ -149,11 +186,13 @@ rel32 = target - (jmp_addr + 5)
 
 Syscall number in `rax`, args in `rdi`/`rsi`/`rdx`/`r10`/`r8`/`r9`. Returns result in `rax`. Clobbers `rcx` and `r11`. All other registers (including `rbx`, `rbp`, `r12`-`r15`) are preserved.
 
-## Print String Block Layout
+## Composite Block Layouts
+
+### Print String Block
 
 The most complex block embeds string data inline after the syscall instructions.
 
-### Short variant (string ≤ 127 bytes): `jmp rel8`
+#### Short variant (string ≤ 127 bytes): `jmp rel8`
 
 | Offset | Instruction | Bytes |
 |--------|------------|-------|
@@ -168,7 +207,7 @@ The most complex block embeds string data inline after the syscall instructions.
 LEA displacement: `disp = 11` (data starts at +32, LEA ends at +21, so `32 - 21 = 11`)
 JMP rel8 offset: `len` (skip over N bytes of string data)
 
-### Long variant (string > 127 bytes): `jmp rel32`
+#### Long variant (string > 127 bytes): `jmp rel32`
 
 | Offset | Instruction | Bytes |
 |--------|------------|-------|
@@ -182,3 +221,90 @@ JMP rel8 offset: `len` (skip over N bytes of string data)
 
 LEA displacement: `disp = 14` (data starts at +35, LEA ends at +21, so `35 - 21 = 14`)
 JMP rel32 offset: `len`
+
+### Read String Block (55 bytes)
+
+Reads from fd into BSS buffer, strips trailing newline. Requires RWX segment.
+
+| Offset | Instruction | Bytes | Description |
+|--------|------------|-------|-------------|
+| +0 | `mov rax, 0` | 7 | sys_read |
+| +7 | `mov rdi, fd` | 7 | file descriptor |
+| +14 | `lea rsi, [rip+buf]` | 7 | pointer to BSS buffer (patched) |
+| +21 | `mov rdx, 255` | 7 | max read count |
+| +28 | `syscall` | 2 | |
+| +30 | `mov rbx, rax` | 3 | save byte count |
+| +33 | `test rax, rax` | 3 | check if read anything |
+| +36 | `jg +5` | 2 | skip zero path |
+| +38 | `xor rbx, rbx` | 3 | zero count if no data |
+| +41 | `jmp +12` | 2 | skip to done |
+| +43 | `dec rax` | 3 | rax = count-1 |
+| +46 | `cmp byte [rsi+rax], 0x0a` | 4 | check for newline |
+| +50 | `jne +3` | 2 | skip if not newline |
+| +52 | `dec rbx` | 3 | strip newline from count |
+
+LEA patch offset: 17 (disp32 at bytes 17-20). Patched at assembly time to point to BSS buffer.
+Result: `rbx` = stripped length, `rsi` = buffer pointer. BSS buffer is 256 bytes at end of segment.
+
+### Write Back Block (26 bytes)
+
+Writes BSS buffer using rbx as length (set by Read string). Requires RWX segment.
+
+| Offset | Instruction | Bytes | Description |
+|--------|------------|-------|-------------|
+| +0 | `mov rax, 1` | 7 | sys_write |
+| +7 | `mov rdi, fd` | 7 | file descriptor |
+| +14 | `lea rsi, [rip+buf]` | 7 | pointer to BSS buffer (patched) |
+| +21 | `mov rdx, rbx` | 3 | length from Read string |
+| +24 | `syscall` | 2 | |
+
+LEA patch offset: 17. Patched at assembly time to point to BSS buffer.
+
+### JMP to Block (5 bytes)
+
+```
+e9 [rel32 LE]
+```
+
+`rel32 = target_virtual_addr - (instruction_virtual_addr + 5)`
+Patched at assembly time after all block offsets are computed.
+
+### Conditional JMP to Block (6 bytes)
+
+```
+0f [opcode] [rel32 LE]
+```
+
+`rel32 = target_virtual_addr - (instruction_virtual_addr + 6)`
+
+Opcode depends on condition (see Jcc table above). Patched at assembly time.
+
+## Patching System
+
+Two types of patches are applied at assembly time after all block byte offsets are known:
+
+### Jump Patch
+
+Blocks with `jumpPatch: {offsetInBlock, size}` have a relative displacement field that must be patched. The displacement is calculated as:
+
+```
+rel32 = target_virtual_addr - (instruction_end_virtual_addr)
+```
+
+Where `instruction_end_virtual_addr = 0x400078 + blockOffset + offsetInBlock + size`.
+
+- **JMP to block**: `offsetInBlock: 1, size: 4` — patches bytes 1-4 of the 5-byte `jmp rel32`
+- **Conditional jmp**: `offsetInBlock: 2, size: 4` — patches bytes 2-5 of the 6-byte `jcc rel32`
+
+### LEA Patch (RWX blocks)
+
+Blocks with `leaPatchOffset` and `needsRWX: true` have their LEA displacement patched to point at the BSS buffer address:
+
+```
+disp32 = bufferAddr - (0x400078 + blockOffset + leaPatchOffset + 4)
+```
+
+The BSS buffer starts immediately after all code bytes, at virtual address `0x400078 + totalCodeBytes`.
+
+- **Read string**: `leaPatchOffset: 17` — patches bytes 17-20 of `lea rsi, [rip+disp]`
+- **Write back**: `leaPatchOffset: 17` — patches bytes 17-20 of `lea rsi, [rip+disp]`

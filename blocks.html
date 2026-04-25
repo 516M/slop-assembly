@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SlopFest — x86_64 ELF Block Editor</title>
+<title>slop-assembly — x86_64 ELF Block Editor</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--border:#30363d;--text:#e6edf3;--dim:#8b949e;--accent:#58a6ff;--green:#3fb950;--red:#f85149;--orange:#d29922;--purple:#bc8cff;--cyan:#39d2c0;--blue:#58a6ff;--sel:#1f6feb}
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--border:#30363d;--text:#e6edf3;--dim:#8b949e;--accent:#58a6ff;--green:#3fb950;--red:#f85149;--orange:#d29922;--purple:#bc8cff;--cyan:#39d2c0;--blue:#58a6ff;--sel:#1f6feb;--warn:#d29922}
 body{background:var(--bg);color:var(--text);font-family:'SFMono-Regular','Consolas','Liberation Mono','Menlo',monospace;font-size:13px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
 header{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:16px}
 header h1{font-size:16px;color:var(--accent);white-space:nowrap}
@@ -15,6 +15,7 @@ header .desc{color:var(--dim);font-size:11px}
 .header-actions select,.header-actions button{font-family:inherit;font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer}
 .header-actions button:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
 .header-actions button.danger:hover{background:var(--red);border-color:var(--red)}
+.rwx-badge{font-size:10px;padding:2px 6px;border-radius:3px;background:#9e6a0333;color:var(--warn);margin-left:8px}
 
 .main{flex:1;display:flex;overflow:hidden}
 .panel{display:flex;flex-direction:column;overflow:hidden}
@@ -29,6 +30,7 @@ header .desc{color:var(--dim);font-size:11px}
 .badge-arith{background:#9e6a0333;color:var(--orange)}
 .badge-cmp{background:#8b5cf633;color:var(--purple)}
 .badge-data{background:#39d2c033;color:var(--cyan)}
+.badge-flow{background:#da363333;color:var(--red)}
 .block-btn .size{color:var(--dim);font-size:10px;margin-left:auto}
 
 #canvas-wrap{flex:1;overflow-y:auto;border-right:1px solid var(--border)}
@@ -43,6 +45,7 @@ header .desc{color:var(--dim);font-size:11px}
 .program-block .title{font-size:12px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:6px}
 .program-block .title .tag{font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600;text-transform:uppercase}
 .program-block .title .byte-info{font-size:10px;color:var(--dim);font-weight:400}
+.program-block .title .rwx-warn{font-size:9px;padding:1px 5px;border-radius:3px;background:#9e6a0333;color:var(--warn)}
 .program-block .params{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .program-block .params label{font-size:10px;color:var(--dim);min-width:fit-content}
 .program-block .params select,.program-block .params input[type="number"],.program-block .params input[type="text"]{font-family:inherit;font-size:11px;padding:2px 6px;border-radius:3px;border:1px solid var(--border);background:var(--bg);color:var(--text);max-width:120px}
@@ -67,6 +70,7 @@ header .desc{color:var(--dim);font-size:11px}
 .hex-dump .header-byte{color:var(--orange)}
 .hex-dump .code-byte{color:var(--cyan)}
 .hex-dump .data-byte{color:var(--purple)}
+.hex-dump .patch-byte{color:var(--warn)}
 
 .output-actions{padding:8px 12px;display:flex;gap:6px;flex-wrap:wrap}
 .btn{font-family:inherit;font-size:11px;padding:6px 14px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:4px}
@@ -85,7 +89,7 @@ header .desc{color:var(--dim);font-size:11px}
 <body>
 
 <header>
-  <h1>SlopFest</h1>
+  <h1>slop-assembly</h1>
   <span class="desc">x86_64 ELF Block Assembler</span>
   <div class="header-actions">
     <select id="presets" title="Load preset program">
@@ -93,6 +97,7 @@ header .desc{color:var(--dim);font-size:11px}
       <option value="exit42">Exit(42)</option>
       <option value="hello">Hello World</option>
       <option value="add1plus1">1+1=2</option>
+      <option value="echo">Echo Input</option>
     </select>
     <button onclick="clearAll()" class="danger">Clear</button>
   </div>
@@ -101,10 +106,12 @@ header .desc{color:var(--dim);font-size:11px}
 <div class="main">
   <div id="palette">
     <h3>Syscalls</h3>
-    <button class="block-btn" onclick="addBlock('exit_imm')"><span class="badge badge-sys">exit</span>Exit (imm)</button>
+    <button class="block-btn" onclick="addBlock('exit_imm')"><span class="badge badge-sys">exit</span>Exit (imm)<span class="size">16B</span></button>
     <button class="block-btn" onclick="addBlock('exit_reg')"><span class="badge badge-sys">exit</span>Exit (rdi)<span class="size">9B</span></button>
     <button class="block-btn" onclick="addBlock('write_string')"><span class="badge badge-sys">write</span>Print string<span class="size">32+N</span></button>
     <button class="block-btn" onclick="addBlock('syscall_write')"><span class="badge badge-sys">write</span>Syscall write<span class="size">30B</span></button>
+    <button class="block-btn" onclick="addBlock('read_string')"><span class="badge badge-sys" style="background:#9e6a0333;color:#d29922">read</span>Read string<span class="size">55B+buf</span></button>
+    <button class="block-btn" onclick="addBlock('write_back')"><span class="badge badge-sys" style="background:#9e6a0333;color:#d29922">write</span>Write back<span class="size">26B</span></button>
 
     <h3>Register</h3>
     <button class="block-btn" onclick="addBlock('mov_imm')"><span class="badge badge-reg">mov</span>MOV imm<span class="size">7B</span></button>
@@ -116,10 +123,16 @@ header .desc{color:var(--dim);font-size:11px}
     <h3>Arithmetic</h3>
     <button class="block-btn" onclick="addBlock('add_imm')"><span class="badge badge-arith">add</span>ADD imm<span class="size">4B</span></button>
     <button class="block-btn" onclick="addBlock('sub_imm')"><span class="badge badge-arith">sub</span>SUB imm<span class="size">4B</span></button>
+    <button class="block-btn" onclick="addBlock('div_reg')"><span class="badge badge-arith">div</span>DIV reg<span class="size">6B</span></button>
 
     <h3>Compare</h3>
-    <button class="block-btn" onclick="addBlock('cmp_imm')"><span class="badge badge-cmp">cmp</span>CMP imm<span class="size">4B</span></button>
+    <button class="block-btn" onclick="addBlock('cmp_imm')"><span class="badge badge-cmp">cmp</span>CMP imm8<span class="size">4B</span></button>
+    <button class="block-btn" onclick="addBlock('cmp_imm32')"><span class="badge badge-cmp">cmp</span>CMP imm32<span class="size">7B</span></button>
     <button class="block-btn" onclick="addBlock('test_zero')"><span class="badge badge-cmp">test</span>TEST zero<span class="size">3B</span></button>
+
+    <h3>Control Flow</h3>
+    <button class="block-btn" onclick="addBlock('jmp_block')"><span class="badge badge-flow">jmp</span>JMP to #<span class="size">5B</span></button>
+    <button class="block-btn" onclick="addBlock('jcc_block')"><span class="badge badge-flow">jcc</span>Conditional jmp<span class="size">6B</span></button>
 
     <h3>Data</h3>
     <button class="block-btn" onclick="addBlock('data_string')"><span class="badge badge-data">data</span>String<span class="size">var</span></button>
@@ -135,11 +148,12 @@ header .desc{color:var(--dim);font-size:11px}
     <div class="output-section">
       <h3>Binary Info</h3>
       <dl class="info-grid" id="bin-info">
-        <dt>Size</dt><dd id="info-size">—</dd>
+        <dt>Size</dt><dd id="info-size">&mdash;</dd>
         <dt>Entry</dt><dd id="info-entry">0x400078</dd>
         <dt>Flags</dt><dd id="info-flags">RX</dd>
         <dt>Code</dt><dd id="info-code">0 bytes</dd>
         <dt>Data</dt><dd id="info-data">0 bytes</dd>
+        <dt>Buffer</dt><dd id="info-buf">none</dd>
       </dl>
     </div>
     <div class="output-actions">
@@ -153,7 +167,7 @@ header .desc{color:var(--dim);font-size:11px}
     </div>
     <div class="output-section">
       <h3>Disassembly</h3>
-      <div id="disasm" style="font-size:10px;color:var(--dim);white-space:pre-wrap">—</div>
+      <div id="disasm" style="font-size:10px;color:var(--dim);white-space:pre-wrap">&mdash;</div>
     </div>
   </div>
 </div>
@@ -168,6 +182,20 @@ header .desc{color:var(--dim);font-size:11px}
 <script>
 const REGS = ['rax','rcx','rdx','rbx','rsp','rbp','rsi','rdi'];
 const REG_MAP = {rax:0,rcx:1,rdx:2,rbx:3,rsp:4,rbp:5,rsi:6,rdi:7};
+const CONDITIONS = [
+  {value:'je',label:'je (equal/zero)'},
+  {value:'jne',label:'jne (not equal/ne)'},
+  {value:'jg',label:'jg (greater/sf=of)'},
+  {value:'jge',label:'jge (greater or equal)'},
+  {value:'jl',label:'jl (less/sf!=of)'},
+  {value:'jle',label:'jle (less or equal)'},
+  {value:'jb',label:'jb (below/carry)'},
+  {value:'jbe',label:'jbe (below or equal)'},
+  {value:'ja',label:'ja (above/no carry)'},
+  {value:'jae',label:'jae (above or equal/nc)'}
+];
+const JCC_OPCODES = {je:0x84,jne:0x85,jg:0x8f,jge:0x8d,jl:0x8c,jle:0x8e,jb:0x82,jbe:0x86,ja:0x87,jae:0x83};
+const BUFSIZE = 256;
 
 const ELF_HEADER_RX = [
   0x7f,0x45,0x4c,0x46, 0x02,0x01,0x01,0x00, 0x00,0x00,0x00,0x00, 0x00,0x00,0x00,0x00,
@@ -189,21 +217,21 @@ const ELF_HEADER_RX = [
 function le32(v) { return [v&0xff,(v>>8)&0xff,(v>>16)&0xff,(v>>24)&0xff]; }
 function le64(v) { return [...le32(v),0,0,0,0]; }
 
-function buildElfHeader(codeSize, flags) {
+function buildElfHeader(codeSize, flags, bufferSize) {
   const h = new Uint8Array(ELF_HEADER_RX);
   const total = 120 + codeSize;
   const sz = le64(total);
   h.set(sz, 0x60);
   if (flags === 7) {
     h[0x44] = 0x07;
-    h.set(sz, 0x68);
+    const msz = le64(total + bufferSize);
+    h.set(msz, 0x68);
   } else {
     h.set(sz, 0x68);
   }
   return h;
 }
 
-const BLOCKS = {};
 let blockId = 0;
 let program = [];
 let assembled = null;
@@ -217,7 +245,7 @@ function regSelect(id, selected, label) {
 }
 
 function fdSelect(id, selected) {
-  return `<select id="${id}"><option value="1"${selected==1?' selected':''}>1 (stdout)</option><option value="2"${selected==2?' selected':''}>2 (stderr)</option></select>`;
+  return `<select id="${id}"><option value="0"${selected==0?' selected':''}>0 (stdin)</option><option value="1"${selected==1?' selected':''}>1 (stdout)</option><option value="2"${selected==2?' selected':''}>2 (stderr)</option></select>`;
 }
 
 function numInput(id, val, min, max) {
@@ -230,6 +258,16 @@ function textInput(id, val) {
 
 function checkInput(id, val, label) {
   return `<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="${id}"${val?' checked':''}> ${label}</label>`;
+}
+
+function blockTargetSelect(id, selected) {
+  let html = `<label>#</label><select id="${id}"><option value="">jump target</option>`;
+  program.forEach((b, i) => {
+    const def = blockDefs[b.type];
+    html += `<option value="${i+1}"${selected===(i+1)?' selected':''}>${i+1}: ${def.name}</option>`;
+  });
+  html += '</select>';
+  return html;
 }
 
 const blockDefs = {
@@ -296,7 +334,7 @@ const blockDefs = {
     }
   },
   syscall_write: {
-    name: 'Syscall write', tag: 'syscall', tagClass: 'badge-sys', desc: 'Raw write(fd, buf, len) syscall — rsi must be set before this block',
+    name: 'Syscall write', tag: 'syscall', tagClass: 'badge-sys', desc: 'Raw write(fd, buf, len) — rsi must be set before this block',
     params: [
       {id:'fd',type:'fd',label:'fd',def:1},
       {id:'len',type:'number',label:'len',def:14,min:0,max:0x7fffffff}
@@ -309,12 +347,56 @@ const blockDefs = {
       0x0f,0x05
     ])
   },
+  read_string: {
+    name: 'Read string', tag: 'syscall', tagClass: 'badge-sys', desc: 'Read from fd into BSS buffer, strip trailing newline. Result: rbx=length, rsi=buffer',
+    needsRWX: true,
+    leaPatchOffset: 17,
+    params: [
+      {id:'fd',type:'fd_read',label:'fd',def:0},
+    ],
+    asmPreview: p => `mov rax, 0\nmov rdi, ${p.fd}\nlea rsi, [rip+buf]\nmov rdx, 255\nsyscall\n; strip newline:\nmov rbx, rax\ntest rax, rax\njg .has_data\nxor rbx, rbx\njmp .done\n.has_data:\ndec rax\ncmp byte [rsi+rax], 0x0a\njne .no_nl\ndec rbx\n.no_nl:\n.done:`,
+    generate: p => {
+      const fd = p.fd;
+      return new Uint8Array([
+        0x48,0xc7,0xc0, 0x00,0x00,0x00,0x00,
+        0x48,0xc7,0xc7, fd&0xff,0x00,0x00,0x00,
+        0x48,0x8d,0x35, 0,0,0,0,
+        0x48,0xc7,0xc2, 0xff,0x00,0x00,0x00,
+        0x0f,0x05,
+        0x48,0x89,0xc3,
+        0x48,0x85,0xc0,
+        0x7f,0x05,
+        0x48,0x31,0xdb,
+        0xeb,0x0c,
+        0x48,0xff,0xc8,
+        0x80,0x3c,0x06,0x0a,
+        0x75,0x03,
+        0x48,0xff,0xcb
+      ]);
+    }
+  },
+  write_back: {
+    name: 'Write back', tag: 'syscall', tagClass: 'badge-sys', desc: 'Write buffer using rbx as length (from Read string). rsi=buffer, rdx=rbx',
+    needsRWX: true,
+    leaPatchOffset: 17,
+    params: [
+      {id:'fd',type:'fd_write',label:'fd',def:1},
+    ],
+    asmPreview: p => `mov rax, 1\nmov rdi, ${p.fd}\nlea rsi, [rip+buf]\nmov rdx, rbx\nsyscall`,
+    generate: p => {
+      const fd = p.fd;
+      return new Uint8Array([
+        0x48,0xc7,0xc0, 0x01,0x00,0x00,0x00,
+        0x48,0xc7,0xc7, fd&0xff,0x00,0x00,0x00,
+        0x48,0x8d,0x35, 0,0,0,0,
+        0x48,0x89,0xda,
+        0x0f,0x05
+      ]);
+    }
+  },
   mov_imm: {
     name: 'MOV imm', tag: 'reg', tagClass: 'badge-reg', desc: 'Move immediate value to register',
-    params: [
-      {id:'reg',type:'reg',label:'dst',def:'rax'},
-      {id:'val',type:'number',label:'val',def:1,min:0,max:0x7fffffff}
-    ],
+    params: [{id:'reg',type:'reg',label:'dst',def:'rax'},{id:'val',type:'number',label:'val',def:1,min:0,max:0x7fffffff}],
     asmPreview: p => `mov ${p.reg}, ${p.val}`,
     generate: p => {
       const r = REG_MAP[p.reg];
@@ -324,10 +406,7 @@ const blockDefs = {
   },
   mov_reg: {
     name: 'MOV reg', tag: 'reg', tagClass: 'badge-reg', desc: 'Move register to register',
-    params: [
-      {id:'dst',type:'reg',label:'dst',def:'rdi'},
-      {id:'src',type:'reg',label:'src',def:'rax'}
-    ],
+    params: [{id:'dst',type:'reg',label:'dst',def:'rdi'},{id:'src',type:'reg',label:'src',def:'rax'}],
     asmPreview: p => `mov ${p.dst}, ${p.src}`,
     generate: p => {
       const d = REG_MAP[p.dst];
@@ -358,30 +437,40 @@ const blockDefs = {
   },
   add_imm: {
     name: 'ADD imm', tag: 'arith', tagClass: 'badge-arith', desc: 'Add immediate to register',
-    params: [
-      {id:'reg',type:'reg',label:'reg',def:'rax'},
-      {id:'val',type:'number',label:'val',def:1,min:-128,max:127}
-    ],
+    params: [{id:'reg',type:'reg',label:'reg',def:'rax'},{id:'val',type:'number',label:'val',def:1,min:-128,max:127}],
     asmPreview: p => `add ${p.reg}, ${p.val}`,
     generate: p => new Uint8Array([0x48, 0x83, 0xc0|REG_MAP[p.reg], p.val&0xff])
   },
   sub_imm: {
     name: 'SUB imm', tag: 'arith', tagClass: 'badge-arith', desc: 'Subtract immediate from register',
-    params: [
-      {id:'reg',type:'reg',label:'reg',def:'rax'},
-      {id:'val',type:'number',label:'val',def:1,min:-128,max:127}
-    ],
+    params: [{id:'reg',type:'reg',label:'reg',def:'rax'},{id:'val',type:'number',label:'val',def:1,min:-128,max:127}],
     asmPreview: p => `sub ${p.reg}, ${p.val}`,
     generate: p => new Uint8Array([0x48, 0x83, 0xe8|REG_MAP[p.reg], p.val&0xff])
   },
+  div_reg: {
+    name: 'DIV reg', tag: 'arith', tagClass: 'badge-arith', desc: 'Divide rdx:rax by register. rax=quotient, rdx=remainder. Clobbers rax!',
+    params: [{id:'reg',type:'reg',label:'divisor',def:'rbx'}],
+    asmPreview: p => `xor rdx, rdx  ; clear remainder\ndiv ${p.reg}       ; rax = rax/reg, rdx = rax%reg`,
+    generate: p => {
+      const r = REG_MAP[p.reg];
+      return new Uint8Array([0x48, 0x31, 0xd2, 0x48, 0xf7, 0xf0|r]);
+    }
+  },
   cmp_imm: {
-    name: 'CMP imm', tag: 'cmp', tagClass: 'badge-cmp', desc: 'Compare register with immediate',
-    params: [
-      {id:'reg',type:'reg',label:'reg',def:'rax'},
-      {id:'val',type:'number',label:'val',def:0,min:-128,max:127}
-    ],
+    name: 'CMP imm8', tag: 'cmp', tagClass: 'badge-cmp', desc: 'Compare register with imm8 (-128..127)',
+    params: [{id:'reg',type:'reg',label:'reg',def:'rax'},{id:'val',type:'number',label:'val',def:0,min:-128,max:127}],
     asmPreview: p => `cmp ${p.reg}, ${p.val}`,
     generate: p => new Uint8Array([0x48, 0x83, 0xf8|REG_MAP[p.reg], p.val&0xff])
+  },
+  cmp_imm32: {
+    name: 'CMP imm32', tag: 'cmp', tagClass: 'badge-cmp', desc: 'Compare register with 32-bit immediate',
+    params: [{id:'reg',type:'reg',label:'reg',def:'rax'},{id:'val',type:'number',label:'val',def:100,min:0,max:0x7fffffff}],
+    asmPreview: p => `cmp ${p.reg}, ${p.val}`,
+    generate: p => {
+      const r = REG_MAP[p.reg];
+      const v = p.val;
+      return new Uint8Array([0x48, 0x81, 0xf8|r, v&0xff,(v>>8)&0xff,(v>>16)&0xff,(v>>24)&0xff]);
+    }
   },
   test_zero: {
     name: 'TEST zero', tag: 'cmp', tagClass: 'badge-cmp', desc: 'Test register for zero',
@@ -390,6 +479,23 @@ const blockDefs = {
     generate: p => {
       const r = REG_MAP[p.reg];
       return new Uint8Array([0x48, 0x85, 0xc0|(r<<3)|r]);
+    }
+  },
+  jmp_block: {
+    name: 'JMP to block', tag: 'flow', tagClass: 'badge-flow', desc: 'Unconditional jump to block number',
+    params: [{id:'target',type:'target',label:'go to',def:1}],
+    jumpPatch: {offsetInBlock: 1, size: 4},
+    asmPreview: p => `jmp block #${p.target}`,
+    generate: p => new Uint8Array([0xe9, 0,0,0,0])
+  },
+  jcc_block: {
+    name: 'Conditional jmp', tag: 'flow', tagClass: 'badge-flow', desc: 'Conditional jump to block number',
+    params: [{id:'cond',type:'condition',label:'if',def:'jne'},{id:'target',type:'target',label:'go to',def:1}],
+    jumpPatch: {offsetInBlock: 2, size: 4},
+    asmPreview: p => `${p.cond} block #${p.target}`,
+    generate: p => {
+      const opcode = JCC_OPCODES[p.cond] || 0x85;
+      return new Uint8Array([0x0f, opcode, 0,0,0,0]);
     }
   },
   data_string: {
@@ -445,7 +551,11 @@ function updateParam(id, paramId, value) {
   const pDef = blockDefs[block.type].params.find(p => p.id === paramId);
   if (pDef && pDef.type === 'number') value = parseInt(value) || 0;
   if (pDef && pDef.type === 'fd') value = parseInt(value) || 1;
+  if (pDef && pDef.type === 'fd_read') value = parseInt(value) || 0;
+  if (pDef && pDef.type === 'fd_write') value = parseInt(value) || 1;
   if (pDef && pDef.type === 'checkbox') value = !!value;
+  if (pDef && pDef.type === 'target') value = parseInt(value) || 0;
+  if (pDef && pDef.type === 'condition') value = value;
   block.params[paramId] = value;
   assemble();
 }
@@ -467,12 +577,23 @@ function render() {
           paramsHtml += regSelect(`p_${block.id}_${p.id}`, block.params[p.id], p.label);
         } else if (p.type === 'fd') {
           paramsHtml += fdSelect(`p_${block.id}_${p.id}`, block.params[p.id]);
+        } else if (p.type === 'fd_read') {
+          paramsHtml += `<select id="p_${block.id}_${p.id}"><option value="0"${block.params[p.id]==0?' selected':''}>0 (stdin)</option></select>`;
+        } else if (p.type === 'fd_write') {
+          paramsHtml += `<select id="p_${block.id}_${p.id}"><option value="1"${block.params[p.id]==1?' selected':''}>1 (stdout)</option><option value="2"${block.params[p.id]==2?' selected':''}>2 (stderr)</option></select>`;
         } else if (p.type === 'number') {
           paramsHtml += `<label>${p.label}</label>${numInput(`p_${block.id}_${p.id}`, block.params[p.id], p.min||0, p.max||255)}`;
         } else if (p.type === 'text') {
           paramsHtml += `<label>${p.label}</label>${textInput(`p_${block.id}_${p.id}`, block.params[p.id].replace(/"/g,'&quot;'))}`;
         } else if (p.type === 'checkbox') {
           paramsHtml += checkInput(`p_${block.id}_${p.id}`, block.params[p.id], p.label);
+        } else if (p.type === 'target') {
+          paramsHtml += blockTargetSelect(`p_${block.id}_${p.id}`, block.params[p.id]);
+        } else if (p.type === 'condition') {
+          let sel = `<select id="p_${block.id}_${p.id}">`;
+          CONDITIONS.forEach(c => { sel += `<option value="${c.value}"${block.params[p.id]===c.value?' selected':''}>${c.label}</option>`; });
+          sel += '</select>';
+          paramsHtml += sel;
         }
       });
       const tagColors = {
@@ -480,15 +601,17 @@ function render() {
         'badge-reg': {bg:'#23863633',fg:'var(--green)'},
         'badge-arith': {bg:'#9e6a0333',fg:'var(--orange)'},
         'badge-cmp': {bg:'#8b5cf633',fg:'var(--purple)'},
-        'badge-data': {bg:'#39d2c033',fg:'var(--cyan)'}
+        'badge-data': {bg:'#39d2c033',fg:'var(--cyan)'},
+        'badge-flow': {bg:'#da363333',fg:'var(--red)'}
       };
       const tc = tagColors[def.tagClass] || {bg:'#30363d',fg:'var(--dim)'};
+      const rwxWarning = def.needsRWX ? ' <span class="rwx-warn">RWX</span>' : '';
       return `<div class="program-block" data-id="${block.id}">
         <div class="num">${i+1}</div>
         <div class="body">
           <div class="title">
             <span class="tag" style="background:${tc.bg};color:${tc.fg}">${def.tag}</span>
-            ${def.name}
+            ${def.name}${rwxWarning}
             <span class="byte-info">${byteInfo}</span>
           </div>
           <div class="params">${paramsHtml}</div>
@@ -520,11 +643,13 @@ function render() {
 
 function assemble() {
   if (program.length === 0) {
-    document.getElementById('info-size').textContent = '—';
+    document.getElementById('info-size').textContent = '\u2014';
     document.getElementById('info-code').textContent = '0 bytes';
     document.getElementById('info-data').textContent = '0 bytes';
+    document.getElementById('info-flags').textContent = 'RX';
+    document.getElementById('info-buf').textContent = 'none';
     document.getElementById('hex-dump').textContent = 'Add blocks to generate a binary';
-    document.getElementById('disasm').textContent = '—';
+    document.getElementById('disasm').textContent = '\u2014';
     assembled = null;
     return;
   }
@@ -532,9 +657,12 @@ function assemble() {
   let codeBytes = [];
   let dataBytes = 0;
   let disasmLines = [];
+  let blockOffsets = [];
+  let needsRWX = false;
 
   program.forEach((block, i) => {
     const def = blockDefs[block.type];
+    blockOffsets.push(codeBytes.length);
     const bytes = def.generate(block.params);
     const off = 0x78 + codeBytes.length;
     disasmLines.push(`[${i+1}] ${def.name} @ 0x${off.toString(16).padStart(4,'0')} (${bytes.length}B)`);
@@ -551,12 +679,61 @@ function assemble() {
       if (block.params.nullterm) text += '\0';
       dataBytes += new TextEncoder().encode(text).length;
     }
+    if (def.needsRWX) needsRWX = true;
     codeBytes.push(...bytes);
   });
 
+  let bufferSize = needsRWX ? BUFSIZE : 0;
+
+  if (needsRWX) {
+    const bufferAddr = 0x400078 + codeBytes.length;
+    program.forEach((block, i) => {
+      const def = blockDefs[block.type];
+      if (def.leaPatchOffset) {
+        const leaDispStart = blockOffsets[i] + def.leaPatchOffset;
+        const leaEndAddr = 0x400078 + leaDispStart + 4;
+        const disp = bufferAddr - leaEndAddr;
+        codeBytes[leaDispStart] = disp & 0xff;
+        codeBytes[leaDispStart + 1] = (disp >> 8) & 0xff;
+        codeBytes[leaDispStart + 2] = (disp >> 16) & 0xff;
+        codeBytes[leaDispStart + 3] = (disp >> 24) & 0xff;
+      }
+      if (def.jumpPatch) {
+        const targetIdx = (block.params.target || 1) - 1;
+        if (targetIdx >= 0 && targetIdx < program.length) {
+          const targetOffset = blockOffsets[targetIdx];
+          const patchStart = blockOffsets[i] + def.jumpPatch.offsetInBlock;
+          const instrEnd = patchStart + def.jumpPatch.size;
+          const rel = (0x400078 + targetOffset) - (0x400078 + instrEnd);
+          codeBytes[patchStart] = rel & 0xff;
+          codeBytes[patchStart + 1] = (rel >> 8) & 0xff;
+          codeBytes[patchStart + 2] = (rel >> 16) & 0xff;
+          codeBytes[patchStart + 3] = (rel >> 24) & 0xff;
+        }
+      }
+    });
+  }
+
+  program.forEach((block, i) => {
+    const def = blockDefs[block.type];
+    if (def.jumpPatch && !def.needsRWX) {
+      const targetIdx = (block.params.target || 1) - 1;
+      if (targetIdx >= 0 && targetIdx < program.length) {
+        const targetOffset = blockOffsets[targetIdx];
+        const patchStart = blockOffsets[i] + def.jumpPatch.offsetInBlock;
+        const instrEnd = patchStart + def.jumpPatch.size;
+        const rel = (0x400078 + targetOffset) - (0x400078 + instrEnd);
+        codeBytes[patchStart] = rel & 0xff;
+        codeBytes[patchStart + 1] = (rel >> 8) & 0xff;
+        codeBytes[patchStart + 2] = (rel >> 16) & 0xff;
+        codeBytes[patchStart + 3] = (rel >> 24) & 0xff;
+      }
+    }
+  });
+
   const totalCode = codeBytes.length;
-  const flags = 5;
-  const header = buildElfHeader(totalCode, flags);
+  const flags = needsRWX ? 7 : 5;
+  const header = buildElfHeader(totalCode, flags, bufferSize);
   const binary = new Uint8Array(header.length + codeBytes.length);
   binary.set(header, 0);
   binary.set(new Uint8Array(codeBytes), header.length);
@@ -568,18 +745,18 @@ function assemble() {
   document.getElementById('info-code').textContent = `${totalCode} bytes`;
   document.getElementById('info-data').textContent = `${dataBytes} bytes`;
   document.getElementById('info-flags').textContent = flags === 5 ? 'RX' : 'RWX';
+  document.getElementById('info-buf').textContent = needsRWX ? `${BUFSIZE}B BSS` : 'none';
 
   document.getElementById('hex-dump').innerHTML = formatHexDump(binary);
   document.getElementById('disasm').textContent = disasmLines.join('\n');
 
-  document.getElementById('status').textContent = `Assembled: ${totalSize} bytes, entry 0x400078, ${flags===5?'RX':'RWX'} segment`;
+  document.getElementById('status').textContent = `Assembled: ${totalSize} bytes, entry 0x400078, ${flags===5?'RX':'RWX'} segment${needsRWX?', BSS buffer at 0x'+(0x400078+totalCode).toString(16):''}`;
   document.getElementById('block-count').textContent = `${program.length} block${program.length!==1?'s':''}, ${totalCode}B code`;
 }
 
 function formatHexDump(bytes) {
   let lines = [];
   for (let off = 0; off < bytes.length; off += 16) {
-    let hex = '';
     let ascii = '';
     let hexParts = [];
     for (let i = 0; i < 16; i++) {
@@ -682,6 +859,12 @@ function loadPreset(name) {
       {type:'mov_reg', params:{dst:'rdi',src:'rax'}},
       {type:'write_string', params:{fd:1,text:'2',newline:true}},
       {type:'exit_imm', params:{code:2}}
+    ],
+    echo: [
+      {type:'write_string', params:{fd:1,text:'Type something: ',newline:false}},
+      {type:'read_string', params:{fd:0}},
+      {type:'write_back', params:{fd:1}},
+      {type:'exit_imm', params:{code:0}}
     ]
   };
   if (presets[name]) {
