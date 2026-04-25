@@ -54,7 +54,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--dim);text-align:center;padding:40px 20px}
 .empty-state .icon{font-size:48px;opacity:.3;margin-bottom:12px}
 
-.program-block{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:8px 12px;display:flex;align-items:flex-start;gap:8px;position:relative;transition:border-color .15s;border-left:3px solid var(--dim)}
+.program-block{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:0;display:flex;flex-direction:column;position:relative;transition:border-color .15s;border-left:3px solid var(--dim)}
 .program-block.cat-sys{border-left-color:var(--blue);background:linear-gradient(90deg,#1f6feb0d,var(--bg2) 40%)}
 .program-block.cat-reg{border-left-color:var(--green);background:linear-gradient(90deg,#2386360d,var(--bg2) 40%)}
 .program-block.cat-arith{border-left-color:var(--orange);background:linear-gradient(90deg,#9e6a030d,var(--bg2) 40%)}
@@ -62,24 +62,25 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .program-block.cat-flow{border-left-color:var(--red);background:linear-gradient(90deg,#da36330d,var(--bg2) 40%)}
 .program-block.cat-data{border-left-color:var(--cyan);background:linear-gradient(90deg,#39d2c00d,var(--bg2) 40%)}
 .program-block:hover{border-color:var(--dim)}
-.program-block .num{color:var(--dim);font-size:11px;min-width:20px;text-align:right;padding-top:3px}
-.program-block .body{flex:1;min-width:0}
-.program-block .title{font-size:12px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:6px}
-.program-block .title .tag{font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600;text-transform:uppercase}
-.program-block .title .byte-info{font-size:10px;color:var(--dim);font-weight:400}
-.program-block .title .rwx-warn{font-size:9px;padding:1px 5px;border-radius:3px;background:#9e6a0333;color:var(--warn)}
+.program-block .block-header{display:flex;align-items:center;gap:6px;padding:6px 10px 0 10px}
+.program-block .block-header .title{font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.program-block .block-header .title .tag{font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600;text-transform:uppercase}
+.program-block .block-header .title .byte-info{font-size:10px;color:var(--dim);font-weight:400}
+.program-block .block-header .title .rwx-warn{font-size:9px;padding:1px 5px;border-radius:3px;background:#9e6a0333;color:var(--warn)}
+.program-block .block-header .move-btns{display:flex;gap:2px}
+.program-block .block-header .move-btns button{background:var(--bg3);border:1px solid var(--border);color:var(--dim);cursor:pointer;font-size:11px;padding:2px 6px;border-radius:3px;line-height:1}
+.program-block .block-header .move-btns button:hover{color:var(--text);background:var(--blue);border-color:var(--blue)}
+.program-block .del-btn{background:var(--red);color:#fff;border:none;font-size:11px;padding:4px 10px;cursor:pointer;line-height:1;font-family:inherit;font-weight:600;border-radius:0 6px 0 0;text-align:center}
+.program-block .del-btn:hover{background:#da3633;color:#fff}
+.program-block .block-body{padding:4px 10px 8px 10px;display:flex;flex-direction:column;gap:4px}
 .program-block .params{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .program-block .params label{font-size:10px;color:var(--dim);min-width:fit-content}
 .program-block .params select,.program-block .params input[type="number"],.program-block .params input[type="text"]{font-family:inherit;font-size:11px;padding:2px 6px;border-radius:3px;border:1px solid var(--border);background:var(--bg);color:var(--text);max-width:120px}
 .program-block .params input[type="text"]{max-width:200px}
 .program-block .params input[type="number"]{width:70px}
 .program-block .params select{cursor:pointer}
-.program-block .asm-preview{font-size:10px;color:var(--dim);margin-top:4px;white-space:pre-wrap;line-height:1.4}
-.program-block .actions{display:flex;flex-direction:column;gap:2px}
-.program-block .actions button{background:none;border:1px solid transparent;color:var(--dim);cursor:pointer;font-size:12px;padding:1px 4px;border-radius:2px;line-height:1}
-.program-block .actions button:hover{color:var(--text);background:var(--bg3)}
-.program-block .del-btn{position:absolute;top:6px;right:6px;background:var(--red);color:#fff;border:none;border-radius:3px;font-size:12px;padding:2px 6px;cursor:pointer;line-height:1;font-family:inherit;font-weight:600}
-.program-block .del-btn:hover{background:#da3633;color:#fff}
+.program-block .asm-preview{font-size:10px;color:var(--dim);white-space:pre-wrap;line-height:1.4}
+.program-block .block-num{color:var(--dim);font-size:10px;font-weight:400;margin-right:2px}
 
 #output{width:380px;min-width:380px;overflow-y:auto;background:var(--bg2);display:flex;flex-direction:column}
 .output-section{padding:8px 12px;border-bottom:1px solid var(--border)}
@@ -651,20 +652,22 @@ function render() {
       }[def.tagClass] || '';
       const rwxWarning = def.needsRWX ? ' <span class="rwx-warn">RWX</span>' : '';
       return `<div class="program-block ${catClass}" data-id="${block.id}">
-        <button class="del-btn" onclick="removeBlock(${block.id})" title="Delete">&#10005;</button>
-        <div class="num">${i+1}</div>
-        <div class="body">
+        <div class="block-header">
+          <div class="move-btns">
+            <button onclick="moveBlock(${block.id},-1)" title="Move up">&#9650;</button>
+            <button onclick="moveBlock(${block.id},1)" title="Move down">&#9660;</button>
+          </div>
           <div class="title">
+            <span class="block-num">${i+1}.</span>
             <span class="tag" style="background:${tc.bg};color:${tc.fg}">${def.tag}</span>
             ${def.name}${rwxWarning}
             <span class="byte-info">${byteInfo}</span>
           </div>
+          <button class="del-btn" onclick="removeBlock(${block.id})" title="Delete">&#10005;</button>
+        </div>
+        <div class="block-body">
           <div class="params">${paramsHtml}</div>
           <div class="asm-preview">${def.asmPreview(block.params)}</div>
-        </div>
-        <div class="actions">
-          <button onclick="moveBlock(${block.id},-1)" title="Move up">&#9650;</button>
-          <button onclick="moveBlock(${block.id},1)" title="Move down">&#9660;</button>
         </div>
       </div>`;
     }).join('');
