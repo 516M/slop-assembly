@@ -74,6 +74,10 @@ The editor uses the same handcrafted-ELF techniques documented in the project's 
 | `REFERENCE.md` | x86_64 ELF and instruction encoding reference |
 | `LICENSE` | MIT license |
 
+## AI Disclosure
+
+This project was built with [opencode](https://github.com/anomalyco/opencode) using the GLM-5.1 model. See [SLOP.md](SLOP.md) for details.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
