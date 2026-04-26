@@ -50,11 +50,11 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .block-btn .size{color:var(--dim);font-size:10px;margin-left:auto}
 
 #canvas-wrap{flex:1;overflow-y:auto;border-right:1px solid var(--border)}
-#canvas{padding:12px;min-height:100%;display:flex;flex-direction:column;gap:6px}
+#canvas{padding:8px;min-height:100%;display:flex;flex-direction:column;gap:3px}
 .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--dim);text-align:center;padding:40px 20px}
 .empty-state .icon{font-size:48px;opacity:.3;margin-bottom:12px}
 
-.program-block{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:0;display:flex;flex-direction:column;position:relative;transition:border-color .15s;border-left:3px solid var(--dim)}
+.program-block{background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:0 28px 0 0;display:flex;align-items:center;gap:6px;position:relative;transition:border-color .15s;border-left:3px solid var(--dim);min-height:26px}
 .program-block.cat-sys{border-left-color:var(--blue);background:linear-gradient(90deg,#1f6feb0d,var(--bg2) 40%)}
 .program-block.cat-reg{border-left-color:var(--green);background:linear-gradient(90deg,#2386360d,var(--bg2) 40%)}
 .program-block.cat-arith{border-left-color:var(--orange);background:linear-gradient(90deg,#9e6a030d,var(--bg2) 40%)}
@@ -62,27 +62,29 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .program-block.cat-flow{border-left-color:var(--red);background:linear-gradient(90deg,#da36330d,var(--bg2) 40%)}
 .program-block.cat-data{border-left-color:var(--cyan);background:linear-gradient(90deg,#39d2c00d,var(--bg2) 40%)}
 .program-block:hover{border-color:var(--dim)}
-.program-block .block-header{display:flex;align-items:center;gap:6px;padding:5px 0 0 10px;min-height:0}
-.program-block .block-header .title{font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;flex:1;min-width:0}
-.program-block .block-header .title .tag{font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600;text-transform:uppercase}
-.program-block .block-header .title .byte-info{font-size:10px;color:var(--dim);font-weight:400}
-.program-block .block-header .title .rwx-warn{font-size:9px;padding:1px 5px;border-radius:3px;background:#9e6a0333;color:var(--warn)}
-.program-block .corner-actions{display:flex;flex-direction:column;margin-left:auto;flex-shrink:0}
-.program-block .corner-actions button{background:var(--bg3);border:1px solid var(--border);color:var(--dim);cursor:pointer;font-size:11px;padding:2px 8px;line-height:1.2;text-align:center}
-.program-block .corner-actions button:first-child{border-radius:0 6px 0 0}
-.program-block .corner-actions button:last-child{border-radius:0 0 6px 0}
+.program-block .block-main{display:flex;align-items:center;gap:6px;padding:4px 8px;flex:1;min-width:0;flex-wrap:wrap}
+.program-block .block-num{color:var(--dim);font-size:10px;font-weight:400;min-width:16px;text-align:right;flex-shrink:0}
+.program-block .tag{font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600;text-transform:uppercase;flex-shrink:0}
+.program-block .block-name{font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.program-block .rwx-warn{font-size:9px;padding:1px 5px;border-radius:3px;background:#9e6a0333;color:var(--warn);flex-shrink:0}
+.program-block .byte-info{font-size:10px;color:var(--dim);font-weight:400;flex-shrink:0}
+.program-block .params{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.program-block .params label{font-size:10px;color:var(--dim);min-width:fit-content}
+.program-block .params select,.program-block .params input[type="number"],.program-block .params input[type="text"]{font-family:inherit;font-size:11px;padding:1px 4px;border-radius:3px;border:1px solid var(--border);background:var(--bg);color:var(--text);max-width:100px;height:20px}
+.program-block .params input[type="text"]{max-width:160px}
+.program-block .params input[type="number"]{width:56px}
+.program-block .params select{cursor:pointer;height:20px}
+.program-block .corner-actions{position:absolute;top:0;right:0;display:flex;flex-direction:column;flex-shrink:0}
+.program-block .corner-actions button{background:var(--bg3);border:1px solid var(--border);border-left:none;color:var(--dim);cursor:pointer;font-size:9px;padding:1px 5px;line-height:1.3;text-align:center}
+.program-block .corner-actions button:first-child{border-radius:0 4px 0 0}
+.program-block .corner-actions button:last-child{border-radius:0 0 4px 0}
 .program-block .corner-actions button.del-btn{background:var(--red);color:#fff;font-weight:600;border-color:var(--red)}
 .program-block .corner-actions button.del-btn:hover{background:#da3633}
 .program-block .corner-actions button:hover:not(.del-btn){color:var(--text);background:var(--blue);border-color:var(--blue)}
-.program-block .block-body{padding:4px 10px 8px 10px;display:flex;flex-direction:column;gap:4px}
-.program-block .params{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.program-block .params label{font-size:10px;color:var(--dim);min-width:fit-content}
-.program-block .params select,.program-block .params input[type="number"],.program-block .params input[type="text"]{font-family:inherit;font-size:11px;padding:2px 6px;border-radius:3px;border:1px solid var(--border);background:var(--bg);color:var(--text);max-width:120px}
-.program-block .params input[type="text"]{max-width:200px}
-.program-block .params input[type="number"]{width:70px}
-.program-block .params select{cursor:pointer}
-.program-block .asm-preview{font-size:10px;color:var(--dim);white-space:pre-wrap;line-height:1.4}
-.program-block .block-num{color:var(--dim);font-size:10px;font-weight:400;margin-right:2px}
+.program-block .asm-preview{font-size:10px;color:var(--dim);white-space:pre-wrap;line-height:1.3;padding:0 8px 4px 8px;display:none}
+.program-block.open .asm-preview{display:block}
+.program-block .expand-btn{cursor:pointer;color:var(--dim);font-size:10px;padding:0 2px;flex-shrink:0}
+.program-block .expand-btn:hover{color:var(--text)}
 
 #output{width:380px;min-width:380px;overflow-y:auto;background:var(--bg2);display:flex;flex-direction:column}
 .output-section{padding:8px 12px;border-bottom:1px solid var(--border)}
@@ -574,6 +576,18 @@ function removeBlock(id) {
   assemble();
 }
 
+function toggleBlock(id) {
+  const el = document.getElementById('asm-' + id);
+  const btn = document.getElementById('expand-' + id);
+  if (el && btn) {
+    const open = el.style.display !== 'block';
+    el.style.display = open ? 'block' : 'none';
+    btn.innerHTML = open ? '&#9652;' : '&#9662;';
+    if (open) el.closest('.program-block').classList.add('open');
+    else el.closest('.program-block').classList.remove('open');
+  }
+}
+
 function moveBlock(id, dir) {
   const idx = program.findIndex(b => b.id === id);
   if (idx < 0) return;
@@ -654,24 +668,21 @@ function render() {
       }[def.tagClass] || '';
       const rwxWarning = def.needsRWX ? ' <span class="rwx-warn">RWX</span>' : '';
       return `<div class="program-block ${catClass}" data-id="${block.id}">
-        <div class="block-header">
-          <div class="title">
+          <div class="block-main">
             <span class="block-num">${i+1}.</span>
             <span class="tag" style="background:${tc.bg};color:${tc.fg}">${def.tag}</span>
-            ${def.name}${rwxWarning}
+            <span class="block-name">${def.name}${rwxWarning}</span>
             <span class="byte-info">${byteInfo}</span>
+            <span class="expand-btn" onclick="toggleBlock(${block.id})" title="Toggle assembly" id="expand-${block.id}">&#9662;</span>
+            <div class="params">${paramsHtml}</div>
           </div>
+          <div class="asm-preview" id="asm-${block.id}">${def.asmPreview(block.params)}</div>
           <div class="corner-actions">
             <button class="del-btn" onclick="removeBlock(${block.id})" title="Delete">&#10005;</button>
             <button onclick="moveBlock(${block.id},-1)" title="Move up">&#9650;</button>
             <button onclick="moveBlock(${block.id},1)" title="Move down">&#9660;</button>
           </div>
-        </div>
-        <div class="block-body">
-          <div class="params">${paramsHtml}</div>
-          <div class="asm-preview">${def.asmPreview(block.params)}</div>
-        </div>
-      </div>`;
+        </div>`;
     }).join('');
   }
   document.getElementById('block-count').textContent = `${program.length} block${program.length!==1?'s':''}`;
