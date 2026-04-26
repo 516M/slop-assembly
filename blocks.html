@@ -85,6 +85,16 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .program-block.open .asm-preview{display:block}
 .program-block .expand-btn{cursor:pointer;color:var(--dim);font-size:10px;padding:0 2px;flex-shrink:0}
 .program-block .expand-btn:hover{color:var(--text)}
+.program-block .block-check{flex-shrink:0;accent-color:var(--blue);cursor:pointer;width:14px;height:14px;margin:0}
+.program-block.selected{outline:1px solid var(--blue);outline-offset:-1px}
+.sel-bar{background:var(--bg3);border-bottom:1px solid var(--border);padding:4px 12px;display:none;align-items:center;gap:6px;font-size:11px;color:var(--dim)}
+.sel-bar.visible{display:flex}
+.sel-bar .sel-btn{font-family:inherit;font-size:11px;padding:3px 8px;border-radius:4px;border:1px solid var(--border);background:var(--bg2);color:var(--text);cursor:pointer}
+.sel-bar .sel-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sel-bar .sel-btn.danger{border-color:#f8514944;color:var(--red)}
+.sel-bar .sel-btn.danger:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.sel-bar .sel-count{color:var(--accent);font-weight:600}
+.sel-bar .sel-sep{color:var(--border);margin:0 2px}
 
 #output{width:380px;min-width:380px;overflow-y:auto;background:var(--bg2);display:flex;flex-direction:column}
 .output-section{padding:8px 12px;border-bottom:1px solid var(--border)}
@@ -148,6 +158,18 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
     </div>
   </div>
 </header>
+
+<div class="sel-bar" id="sel-bar">
+  <span class="sel-count" id="sel-count">0 selected</span>
+  <span class="sel-sep">|</span>
+  <button class="sel-btn" onclick="copySelected()">Copy</button>
+  <button class="sel-btn danger" onclick="cutSelected()">Cut</button>
+  <button class="sel-btn" onclick="showPasteDialog()">Paste...</button>
+  <button class="sel-btn danger" onclick="deleteSelected()">Delete</button>
+  <span class="sel-sep">|</span>
+  <button class="sel-btn" onclick="selectAll()">All</button>
+  <button class="sel-btn" onclick="deselectAll()">None</button>
+</div>
 
 <div class="main">
   <div id="palette">
@@ -276,6 +298,8 @@ function buildElfHeader(codeSize, flags, bufferSize) {
 let blockId = 0;
 let program = [];
 let assembled = null;
+let selectedIds = new Set();
+let clipboard = null;
 
 function regSelect(id, selected, label) {
   let html = label ? `<label>${label}</label>` : '';
@@ -598,6 +622,92 @@ function moveBlock(id, dir) {
   assemble();
 }
 
+function toggleSelect(id, checked) {
+  if (checked) selectedIds.add(id); else selectedIds.delete(id);
+  updateSelBar();
+  const el = document.querySelector(`.program-block[data-id="${id}"]`);
+  if (el) el.classList.toggle('selected', checked);
+}
+
+function updateSelBar() {
+  const n = selectedIds.size;
+  const bar = document.getElementById('sel-bar');
+  const count = document.getElementById('sel-count');
+  count.textContent = n + ' selected';
+  bar.classList.toggle('visible', n > 0);
+}
+
+function selectAll() {
+  program.forEach(b => selectedIds.add(b.id));
+  render(); assemble(); updateSelBar();
+}
+
+function deselectAll() {
+  selectedIds.clear();
+  render(); assemble(); updateSelBar();
+}
+
+function copySelected() {
+  if (selectedIds.size === 0) return;
+  const sorted = program.filter(b => selectedIds.has(b.id));
+  clipboard = sorted.map(b => ({type: b.type, params: {...b.params}}));
+  showToast(`Copied ${clipboard.length} block${clipboard.length>1?'s':''}`, 'success');
+}
+
+function cutSelected() {
+  if (selectedIds.size === 0) return;
+  const sorted = program.filter(b => selectedIds.has(b.id));
+  clipboard = sorted.map(b => ({type: b.type, params: {...b.params}}));
+  program = program.filter(b => !selectedIds.has(b.id));
+  selectedIds.clear();
+  render(); assemble(); updateSelBar();
+  showToast(`Cut ${clipboard.length} block${clipboard.length>1?'s':''}`, 'success');
+}
+
+function deleteSelected() {
+  if (selectedIds.size === 0) return;
+  const n = selectedIds.size;
+  program = program.filter(b => !selectedIds.has(b.id));
+  selectedIds.clear();
+  render(); assemble(); updateSelBar();
+  showToast(`Deleted ${n} block${n>1?'s':''}`, 'success');
+}
+
+function showPasteDialog() {
+  if (!clipboard || clipboard.length === 0) { showToast('Nothing to paste — copy or cut first', 'error'); return; }
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'paste-modal';
+  let opts = '<option value="0">Before block 1</option>';
+  program.forEach((b, i) => {
+    const def = blockDefs[b.type];
+    opts += `<option value="${i+1}"${i===program.length-1?' selected':''}>After block ${i+1} (${def.name})</option>`;
+  });
+  overlay.innerHTML = `<div class="modal">
+    <h3>Paste ${clipboard.length} block${clipboard.length>1?'s':''}</h3>
+    <label>Insert position</label>
+    <select id="paste-pos">${opts}</select>
+    <div class="modal-actions">
+      <button class="menu-btn" onclick="document.getElementById('paste-modal').remove()">Cancel</button>
+      <button class="menu-btn" style="background:var(--sel);border-color:var(--blue);color:#fff" onclick="doPaste()">Paste</button>
+    </div>
+  </div>`;
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+}
+
+function doPaste() {
+  if (!clipboard) return;
+  const pos = parseInt(document.getElementById('paste-pos').value);
+  const overlay = document.getElementById('paste-modal');
+  if (overlay) overlay.remove();
+  const newBlocks = clipboard.map(b => ({type: b.type, params: {...b.params}, id: blockId++}));
+  program.splice(pos, 0, ...newBlocks);
+  selectedIds.clear();
+  render(); assemble(); updateSelBar();
+  showToast(`Pasted ${clipboard.length} block${clipboard.length>1?'s':''}`, 'success');
+}
+
 function updateParam(id, paramId, value) {
   const block = program.find(b => b.id === id);
   if (!block) return;
@@ -667,8 +777,9 @@ function render() {
         'badge-flow':'cat-flow'
       }[def.tagClass] || '';
       const rwxWarning = def.needsRWX ? ' <span class="rwx-warn">RWX</span>' : '';
-      return `<div class="program-block ${catClass}" data-id="${block.id}">
+      return `<div class="program-block ${catClass}${selectedIds.has(block.id)?' selected':''}" data-id="${block.id}">
           <div class="block-main">
+            <input type="checkbox" class="block-check" id="chk-${block.id}"${selectedIds.has(block.id)?' checked':''} onchange="toggleSelect(${block.id},this.checked)">
             <span class="block-num">${i+1}.</span>
             <span class="tag" style="background:${tc.bg};color:${tc.fg}">${def.tag}</span>
             <span class="block-name">${def.name}${rwxWarning}</span>
@@ -686,6 +797,7 @@ function render() {
     }).join('');
   }
   document.getElementById('block-count').textContent = `${program.length} block${program.length!==1?'s':''}`;
+  updateSelBar();
 
   document.querySelectorAll('#canvas input, #canvas select').forEach(el => {
     el.addEventListener('change', e => {
