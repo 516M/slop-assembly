@@ -662,9 +662,9 @@ function render() {
             <span class="byte-info">${byteInfo}</span>
           </div>
           <div class="corner-actions">
+            <button class="del-btn" onclick="removeBlock(${block.id})" title="Delete">&#10005;</button>
             <button onclick="moveBlock(${block.id},-1)" title="Move up">&#9650;</button>
             <button onclick="moveBlock(${block.id},1)" title="Move down">&#9660;</button>
-            <button class="del-btn" onclick="removeBlock(${block.id})" title="Delete">&#10005;</button>
           </div>
         </div>
         <div class="block-body">
