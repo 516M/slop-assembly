@@ -21,8 +21,10 @@
 1. Open [`blocks.html`](blocks.html) in a browser
 2. Click blocks from the palette to add them to the canvas
 3. Configure parameters (registers, values, strings)
-4. Click **Assemble**
+4. The binary is assembled automatically and shown in the hex dump
 5. **Download** the binary or **Copy as printf** to get a shell one-liner
+
+**Selection system:** Check the boxes next to blocks to select them. A toolbar appears with Copy, Cut, Paste, Delete, Select All, and Deselect All.
 
 ```bash
 chmod +x program
