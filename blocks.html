@@ -184,7 +184,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .empty-state .hint{margin-top:16px;padding:12px 16px;background:var(--bg2);border-radius:6px;font-size:11px}
 .empty-state .hint strong{color:var(--accent)}
 
-.sel-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:6px 16px;display:none;align-items:center;gap:8px;font-size:11px;color:var(--dim)}
+.sel-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:6px 16px;display:none;align-items:center;gap:8px;font-size:11px;color:var(--dim);position:fixed;top:0;left:0;right:0;z-index:1000;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
 .sel-bar.visible{display:flex}
 .sel-bar .sel-btn{font-family:inherit;font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer}
 .sel-bar .sel-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -527,6 +527,43 @@ let undoStack = [];
 let redoStack = [];
 const MAX_HISTORY = Infinity;
 
+const PROGRAM_KEY = 'slop-assembly-program';
+const BLOCKID_KEY = 'slop-assembly-blockid';
+
+function saveProgram() {
+  try {
+    localStorage.setItem(PROGRAM_KEY, JSON.stringify(program));
+    localStorage.setItem(BLOCKID_KEY, blockId.toString());
+  } catch(e) {
+    console.warn('Failed to save program:', e);
+  }
+}
+
+function loadProgram() {
+  try {
+    const saved = localStorage.getItem(PROGRAM_KEY);
+    const savedId = localStorage.getItem(BLOCKID_KEY);
+    if (saved) {
+      program = JSON.parse(saved);
+      blockId = savedId ? parseInt(savedId) : 0;
+      undoStack = [];
+      redoStack = [];
+      updateUndoButtons();
+      render();
+      assemble();
+    }
+  } catch(e) {
+    console.warn('Failed to load program:', e);
+  }
+}
+
+function clearSavedProgram() {
+  try {
+    localStorage.removeItem(PROGRAM_KEY);
+    localStorage.removeItem(BLOCKID_KEY);
+  } catch(e) {}
+}
+
 function snapshot() {
   return program.map(b => ({ type: b.type, params: JSON.parse(JSON.stringify(b.params)), id: b.id }));
 }
@@ -543,6 +580,7 @@ function undo() {
   program = undoStack.pop();
   blockId = program.length > 0 ? Math.max(...program.map(b => b.id)) + 1 : 0;
   updateUndoButtons();
+  saveProgram();
   render();
   assemble();
 }
@@ -553,6 +591,7 @@ function redo() {
   program = redoStack.pop();
   blockId = program.length > 0 ? Math.max(...program.map(b => b.id)) + 1 : 0;
   updateUndoButtons();
+  saveProgram();
   render();
   assemble();
 }
@@ -1361,6 +1400,7 @@ function addBlock(type) {
   const params = {};
   def.params.forEach(p => { params[p.id] = p.def; });
   program.push({ type, params, id: blockId++ });
+  saveProgram();
   render();
   assemble();
 }
@@ -1368,6 +1408,7 @@ function addBlock(type) {
 function removeBlock(id) {
   pushUndo();
   program = program.filter(b => b.id !== id);
+  saveProgram();
   render();
   assemble();
 }
@@ -1438,6 +1479,7 @@ function moveBlock(id, dir) {
   const newIdx = idx + dir;
   if (newIdx < 0 || newIdx >= program.length) return;
   [program[idx], program[newIdx]] = [program[newIdx], program[idx]];
+  saveProgram();
   render();
   assemble();
 }
@@ -1462,6 +1504,7 @@ function moveSelected(dir) {
       [program[idx], program[idx + 1]] = [program[idx + 1], program[idx]];
     }
   }
+  saveProgram();
   render();
   assemble();
 }
@@ -1505,6 +1548,7 @@ function cutSelected() {
   clipboard = sorted.map(b => ({type: b.type, params: {...b.params}}));
   program = program.filter(b => !selectedIds.has(b.id));
   selectedIds.clear();
+  saveProgram();
   render(); assemble(); updateSelBar();
   showToast(`Cut ${clipboard.length} block${clipboard.length>1?'s':''}`, 'success');
 }
@@ -1515,6 +1559,7 @@ function deleteSelected() {
   const n = selectedIds.size;
   program = program.filter(b => !selectedIds.has(b.id));
   selectedIds.clear();
+  saveProgram();
   render(); assemble(); updateSelBar();
   showToast(`Deleted ${n} block${n>1?'s':''}`, 'success');
 }
@@ -1550,6 +1595,7 @@ function doPaste() {
   const newBlocks = clipboard.map(b => ({type: b.type, params: {...b.params}, id: blockId++}));
   program.splice(pos, 0, ...newBlocks);
   selectedIds.clear();
+  saveProgram();
   render(); assemble(); updateSelBar();
   showToast(`Pasted ${clipboard.length} block${clipboard.length>1?'s':''}`, 'success');
 }
@@ -1633,6 +1679,7 @@ function confirmAddBlock(type) {
   const params = {};
   def.params.forEach(p => { params[p.id] = p.def; });
   program.splice(pos, 0, { type, params, id: blockId++ });
+  saveProgram();
   render(); assemble();
 }
 
@@ -1709,6 +1756,7 @@ function duplicateBlock(id) {
   const block = program[idx];
   const newBlock = {type: block.type, params: {...block.params}, id: blockId++};
   program.splice(idx + 1, 0, newBlock);
+  saveProgram();
   render(); assemble();
   showToast(`Duplicated ${blockDefs[block.type].name}`, 'success');
 }
@@ -1814,6 +1862,7 @@ function initCanvasEvents() {
       }
       
       program.splice(insertIdx, 0, { type: draggedPaletteType, params, id: blockId++ });
+      saveProgram();
       render();
       assemble();
       return;
@@ -1836,6 +1885,7 @@ function initCanvasEvents() {
       
       const newBlocks = cb.blocks.map(b => ({type: b.type, params: {...b.params}, id: blockId++}));
       program.splice(insertIdx, 0, ...newBlocks);
+      saveProgram();
       render();
       assemble();
       showToast(`Added ${cb.blocks.length} blocks`, 'success');
@@ -1862,6 +1912,7 @@ function initCanvasEvents() {
       el.classList.remove('drag-over', 'drag-over-after');
     });
     draggedBlockId = null;
+    saveProgram();
     render(); assemble();
   });
   
@@ -1957,6 +2008,7 @@ function initCanvasEvents() {
 }
 
 function initAll() {
+  loadProgram();
   initCanvasEvents();
   initPaletteEvents();
   initResizeHandles();
@@ -2101,6 +2153,7 @@ function updateParam(id, paramId, value) {
   if (pDef && pDef.type === 'target') value = parseInt(value) || 0;
   if (pDef && pDef.type === 'condition') value = value;
   block.params[paramId] = value;
+  saveProgram();
   assemble();
 }
 
@@ -2632,6 +2685,11 @@ function newProject() {
   if (program.length > 0 && !confirm('Start new project? Unsaved blocks will be lost.')) return;
   program = [];
   assembled = null;
+  blockId = 0;
+  undoStack = [];
+  redoStack = [];
+  updateUndoButtons();
+  clearSavedProgram();
   render();
   assemble();
 }
@@ -3021,6 +3079,7 @@ function addCustomBlockToEnd(key) {
     const params = {...b.params};
     program.push({ type: b.type, params, id: blockId++ });
   });
+  saveProgram();
   render();
   assemble();
   showToast(`Added ${cb.blocks.length} blocks`, 'success');
@@ -3032,6 +3091,7 @@ function addCustomBlockToStart(key) {
   const cb = getCustomBlocks()[key];
   const newBlocks = cb.blocks.map(b => ({type: b.type, params: {...b.params}, id: blockId++}));
   program.unshift(...newBlocks);
+  saveProgram();
   render();
   assemble();
   showToast(`Added ${cb.blocks.length} blocks`, 'success');
@@ -3048,6 +3108,7 @@ function clearAll() {
   pushUndo();
   program = [];
   assembled = null;
+  clearSavedProgram();
   render();
   assemble();
 }
@@ -3141,6 +3202,7 @@ function loadPreset(name) {
       program.push({...p, id: blockId++});
     });
   }
+  saveProgram();
   render();
   assemble();
 }
