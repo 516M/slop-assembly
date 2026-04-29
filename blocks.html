@@ -337,13 +337,14 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
       <div class="menu-item">
         <span onclick="toggleMenu(this)">File</span>
         <div class="menu-dropdown">
-          <div class="menu-dropdown-item" onclick="showMultiAddModal();closeMenus()">New Block... <span class="shortcut">Insert</span></div>
-          <div class="menu-dropdown-divider"></div>
-          <div class="menu-dropdown-item" onclick="showSaveDialog();closeMenus()">Download Binary... <span class="shortcut">Ctrl+S</span></div>
-          <div class="menu-dropdown-item" onclick="exportProgram();closeMenus()">Export Blocks (JSON)</div>
-          <div class="menu-dropdown-item" onclick="importProgram();closeMenus()">Import Blocks (JSON)</div>
-          <div class="menu-dropdown-divider"></div>
           <div class="menu-dropdown-item" onclick="newProject();closeMenus()">New Project <span class="shortcut">Ctrl+N</span></div>
+          <div class="menu-dropdown-divider"></div>
+          <div class="menu-dropdown-item" onclick="importProgram();closeMenus()">Import Blocks...</div>
+          <div class="menu-dropdown-item" onclick="exportProgram();closeMenus()">Export Blocks...</div>
+          <div class="menu-dropdown-divider"></div>
+          <div class="menu-dropdown-item" onclick="showSaveDialog();closeMenus()">Download Binary...</div>
+          <div class="menu-dropdown-divider"></div>
+          <div class="menu-dropdown-item" onclick="showProperties();closeMenus()">Properties...</div>
         </div>
       </div>
       <div class="menu-item">
@@ -359,6 +360,8 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
           <div class="menu-dropdown-item" onclick="deleteSelected();closeMenus()">Delete <span class="shortcut">Del</span></div>
           <div class="menu-dropdown-divider"></div>
           <div class="menu-dropdown-item" onclick="showHistory();closeMenus()">History...</div>
+          <div class="menu-dropdown-divider"></div>
+          <div class="menu-dropdown-item" onclick="showSettings();closeMenus()">Settings...</div>
         </div>
       </div>
       <div class="menu-item">
@@ -368,8 +371,6 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
           <div class="menu-dropdown-item" onclick="togglePanel('output');closeMenus()" id="view-output">Toggle Output <span class="shortcut">Ctrl+]</span></div>
           <div class="menu-dropdown-divider"></div>
           <div class="menu-dropdown-item" onclick="resetLayout();closeMenus()">Reset Layout</div>
-          <div class="menu-dropdown-divider"></div>
-          <div class="menu-dropdown-item" onclick="showAbout();closeMenus()">About slop-assembly</div>
         </div>
       </div>
       <div class="menu-item">
@@ -394,8 +395,15 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
       <div class="menu-item">
         <span onclick="toggleMenu(this)">Help</span>
         <div class="menu-dropdown">
-          <div class="menu-dropdown-item" onclick="showAbout();closeMenus()">About</div>
+          <div class="menu-dropdown-item" onclick="window.open('https://www.felixcloutier.com/x86/','_blank');closeMenus()">ISA Reference: x86_64 Linux</div>
+          <div class="menu-dropdown-item" onclick="window.open('https://developer.arm.com/documentation/ddi0602/','_blank');closeMenus()">ISA Reference: ARM64 Linux</div>
+          <div class="menu-dropdown-item" onclick="window.open('https://www.felixcloutier.com/x86/','_blank');closeMenus()">ISA Reference: x86 32-bit</div>
+          <div class="menu-dropdown-item" onclick="window.open('https://learn.microsoft.com/en-us/windows-hardware/package-drivers/wdk/windows-x64-architecture','_blank');closeMenus()">ISA Reference: x86_64 Windows</div>
+          <div class="menu-dropdown-item" onclick="window.open('https://learn.microsoft.com/en-us/windows-hardware/drivers/developer/arm64-architecture','_blank');closeMenus()">ISA Reference: ARM64 Windows</div>
+          <div class="menu-dropdown-divider"></div>
           <div class="menu-dropdown-item" onclick="window.open('REFERENCE.md','_blank');closeMenus()">Block Reference</div>
+          <div class="menu-dropdown-divider"></div>
+          <div class="menu-dropdown-item" onclick="showAbout();closeMenus()">About slop-assembly</div>
         </div>
       </div>
     </div>
@@ -2373,6 +2381,42 @@ function togglePanel(id) {
     }
   }
   saveUIState();
+}
+
+function showProperties() {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'properties-modal';
+  overlay.innerHTML = `<div class="modal" style="max-width:400px">
+    <h3>Program Properties</h3>
+    <div style="font-size:12px;color:var(--dim);margin-bottom:12px">
+      <p><strong>Architecture:</strong> x86_64 Linux</p>
+      <p><strong>Blocks:</strong> ${program.length}</p>
+      <p><strong>Binary Size:</strong> ${assembled ? assembled.length + ' bytes' : 'N/A'}</p>
+    </div>
+    <div class="modal-actions">
+      <button class="menu-btn" onclick="document.getElementById('properties-modal').remove()">Close</button>
+    </div>
+  </div>`;
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+}
+
+function showSettings() {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'settings-modal';
+  overlay.innerHTML = `<div class="modal" style="max-width:400px">
+    <h3>Settings</h3>
+    <div style="font-size:12px;color:var(--dim);margin-bottom:12px">
+      <p>Settings coming soon...</p>
+    </div>
+    <div class="modal-actions">
+      <button class="menu-btn" onclick="document.getElementById('settings-modal').remove()">Close</button>
+    </div>
+  </div>`;
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
 }
 
 function showAbout() {
