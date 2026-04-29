@@ -527,13 +527,13 @@ let undoStack = [];
 let redoStack = [];
 const MAX_HISTORY = Infinity;
 
-const PROGRAM_KEY = 'slop-assembly-v2-program';
-const BLOCKID_KEY = 'slop-assembly-v2-blockid';
+const PROGRAM_KEY = 'slop-assembly-v3-program';
+const BLOCKID_KEY = 'slop-assembly-v3-blockid';
 
 function saveProgram() {
   try {
     localStorage.setItem(PROGRAM_KEY, JSON.stringify(program));
-    localStorage.setItem(BLOCKID_KEY, blockId.toString());
+    localStorage.setItem(BLOCKID_KEY, String(blockId));
   } catch(e) {
     console.warn('Save failed:', e);
   }
@@ -543,14 +543,18 @@ function loadProgram() {
   try {
     const saved = localStorage.getItem(PROGRAM_KEY);
     const savedId = localStorage.getItem(BLOCKID_KEY);
+    console.log('Loading program:', saved);
     if (saved && saved !== '[]') {
-      program = JSON.parse(saved);
-      blockId = savedId ? parseInt(savedId) : 0;
-      undoStack = [];
-      redoStack = [];
-      updateUndoButtons();
-      render();
-      assemble();
+      const loaded = JSON.parse(saved);
+      if (Array.isArray(loaded) && loaded.length > 0) {
+        program = loaded;
+        blockId = savedId ? parseInt(savedId) || 0 : 0;
+        undoStack = [];
+        redoStack = [];
+        updateUndoButtons();
+        render();
+        assemble();
+      }
     }
   } catch(e) {
     console.warn('Load failed:', e);
@@ -2009,6 +2013,7 @@ function initCanvasEvents() {
 
 function initAll() {
   loadProgram();
+  renderPalette();
   initCanvasEvents();
   initPaletteEvents();
   initResizeHandles();
@@ -3377,10 +3382,6 @@ function showToast(msg, type) {
   t.style.opacity = 1;
   setTimeout(() => { t.style.opacity = 0; }, 2000);
 }
-
-renderPalette();
-render();
-assemble();
 </script>
 </body>
 </html>
