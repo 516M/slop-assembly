@@ -216,15 +216,6 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .empty-state .hint{margin-top:16px;padding:12px 16px;background:var(--bg2);border-radius:6px;font-size:11px}
 .empty-state .hint strong{color:var(--accent)}
 
-.sel-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:6px 16px;display:none;align-items:center;gap:8px;font-size:11px;color:var(--dim);position:fixed;top:0;left:0;right:0;z-index:1000;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
-.sel-bar.visible{display:flex}
-.sel-bar .sel-btn{font-family:inherit;font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer}
-.sel-bar .sel-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
-.sel-bar .sel-btn.danger{border-color:#f8514944;color:var(--red)}
-.sel-bar .sel-btn.danger:hover{background:var(--red);color:#fff;border-color:var(--red)}
-.sel-bar .sel-count{color:var(--accent);font-weight:600}
-.sel-bar .sel-sep{color:var(--border);margin:0 4px}
-
 #output{width:380px;min-width:380px;overflow-y:auto;overflow-x:hidden;background:var(--bg2);display:flex;flex-direction:column;position:relative}
 .output-section{padding:8px 12px;border-bottom:1px solid var(--border)}
 .output-section h3{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:6px}
@@ -325,9 +316,6 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 #multi-add-modal .quick-add button{font-size:10px;padding:3px 8px;border-radius:3px;background:var(--bg3);border:1px solid var(--border);color:var(--text);cursor:pointer}
 #multi-add-modal .quick-add button:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
 
-.sel-bar .insert-pos{display:flex;align-items:center;gap:4px}
-.sel-bar .insert-pos input{width:40px;font-family:inherit;font-size:11px;padding:2px 4px;border-radius:3px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
-
 .palette-block-btn{display:flex;align-items:center;gap:8px;width:100%;padding:6px 12px;text-align:left;background:none;border:none;color:var(--text);cursor:grab;font-family:inherit;font-size:12px;transition:background .15s}
 .palette-block-btn:hover{background:var(--bg3)}
 .palette-block-btn:active{cursor:grabbing}
@@ -412,27 +400,10 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
       </div>
     </div>
     <div class="search-bar">
-      <input type="text" id="program-search" placeholder="Search program blocks...">
+      <input type="text" id="program-search" placeholder="Search...">
     </div>
   </div>
 </header>
-
-<div class="sel-bar" id="sel-bar">
-  <span class="sel-count" id="sel-count">0 selected</span>
-  <span class="sel-sep">|</span>
-  <button class="sel-btn" onclick="moveSelected(-1)" title="Move selected up">&#9650;</button>
-  <button class="sel-btn" onclick="moveSelected(1)" title="Move selected down">&#9660;</button>
-  <span class="sel-sep">|</span>
-  <button class="sel-btn" onclick="copySelected()">Copy</button>
-  <button class="sel-btn danger" onclick="cutSelected()">Cut</button>
-  <button class="sel-btn" onclick="showPasteDialog()">Paste...</button>
-  <button class="sel-btn danger" onclick="deleteSelected()">Delete</button>
-  <span class="sel-sep">|</span>
-  <button class="sel-btn" onclick="selectAll()">All</button>
-  <button class="sel-btn" onclick="deselectAll()">None</button>
-  <span class="sel-sep">|</span>
-  <span style="color:var(--dim);font-size:10px">Click to select | Drag to reorder | Right-click for options | Ctrl+B/Ctrl+] toggle</span>
-</div>
 
 <div class="main">
   <div id="palette">
@@ -1766,27 +1737,18 @@ function moveSelected(dir) {
 
 function toggleSelect(id, checked) {
   if (checked) selectedIds.add(id); else selectedIds.delete(id);
-  updateSelBar();
   const el = document.querySelector(`.program-block[data-id="${id}"]`);
   if (el) el.classList.toggle('selected', checked);
 }
 
-function updateSelBar() {
-  const n = selectedIds.size;
-  const bar = document.getElementById('sel-bar');
-  const count = document.getElementById('sel-count');
-  count.textContent = n + ' selected';
-  bar.classList.toggle('visible', n > 0);
-}
-
 function selectAll() {
   program.forEach(b => selectedIds.add(b.id));
-  render(); assemble(); updateSelBar();
+  render(); assemble();
 }
 
 function deselectAll() {
   selectedIds.clear();
-  render(); assemble(); updateSelBar();
+  render(); assemble();
 }
 
 function copySelected() {
@@ -1804,7 +1766,7 @@ function cutSelected() {
   program = program.filter(b => !selectedIds.has(b.id));
   selectedIds.clear();
   saveProgram();
-  render(); assemble(); updateSelBar();
+  render(); assemble();
   showToast(`Cut ${clipboard.length} block${clipboard.length>1?'s':''}`, 'success');
 }
 
@@ -1815,7 +1777,7 @@ function deleteSelected() {
   program = program.filter(b => !selectedIds.has(b.id));
   selectedIds.clear();
   saveProgram();
-  render(); assemble(); updateSelBar();
+  render(); assemble();
   showToast(`Deleted ${n} block${n>1?'s':''}`, 'success');
 }
 
@@ -1851,7 +1813,7 @@ function doPaste() {
   program.splice(pos, 0, ...newBlocks);
   selectedIds.clear();
   saveProgram();
-  render(); assemble(); updateSelBar();
+  render(); assemble();
   showToast(`Pasted ${clipboard.length} block${clipboard.length>1?'s':''}`, 'success');
 }
 
@@ -1970,8 +1932,29 @@ function showContextMenu(e, id) {
   const idx = program.findIndex(b => b.id === id);
   const isFirst = idx === 0;
   const isLast = idx === program.length - 1;
-  const def = blockDefs[program[idx].type];
-  overlay.innerHTML = `
+  const hasSelection = selectedIds.size > 0;
+  
+  let menuHtml = '';
+  
+  if (hasSelection) {
+    menuHtml += `
+      <div class="context-menu-item" onclick="copySelected();closeContextMenu()">
+        <span>⎘</span> Copy <span class="shortcut">Ctrl+C</span>
+      </div>
+      <div class="context-menu-item" onclick="cutSelected();closeContextMenu()">
+        <span>✂</span> Cut <span class="shortcut">Ctrl+X</span>
+      </div>
+      <div class="context-menu-item" onclick="deleteSelected();closeContextMenu()">
+        <span style="color:var(--red)">✕</span> Delete <span class="shortcut">Del</span>
+      </div>
+      <div class="context-menu-item" onclick="selectAll();closeContextMenu()">
+        <span>☐</span> Select All <span class="shortcut">Ctrl+A</span>
+      </div>
+      <div class="context-menu-separator"></div>
+    `;
+  }
+  
+  menuHtml += `
     <div class="context-menu-item" onclick="moveBlock(${id}, -1);closeContextMenu()" ${isFirst ? 'class="disabled"' : ''}>
       <span>↑</span> Move up <span class="shortcut">Ctrl+↑</span>
     </div>
@@ -1988,13 +1971,11 @@ function showContextMenu(e, id) {
     <div class="context-menu-item" onclick="selectRange(${idx});closeContextMenu()">
       <span>⊞</span> Select range to here
     </div>
-    <div class="context-menu-separator"></div>
-    <div class="context-menu-item" onclick="removeBlock(${id});closeContextMenu()">
-      <span style="color:var(--red)">✕</span> Delete <span class="shortcut">Del</span>
-    </div>
   `;
+  
+  overlay.innerHTML = menuHtml;
   overlay.style.left = Math.min(e.clientX, window.innerWidth - 180) + 'px';
-  overlay.style.top = Math.min(e.clientY, window.innerHeight - 200) + 'px';
+  overlay.style.top = Math.min(e.clientY, window.innerHeight - 300) + 'px';
   document.body.appendChild(overlay);
 }
 
@@ -2026,7 +2007,7 @@ function selectRange(endIdx) {
     selectedIds.add(program[i].id);
   }
   rangeStartIdx = -1;
-  render(); updateSelBar();
+  render();
 }
 
 let draggedBlockId = null;
@@ -2182,7 +2163,6 @@ function initCanvasEvents() {
       selectedIds.clear();
       rangeStartIdx = -1;
       document.querySelectorAll('#canvas .program-block.selected').forEach(b => b.classList.remove('selected'));
-      updateSelBar();
     }
   });
   
@@ -2213,7 +2193,7 @@ function initCanvasEvents() {
       if (e.key === 'a') {
         e.preventDefault();
         program.forEach(b => selectedIds.add(b.id));
-        render(); updateSelBar();
+        render();
       }
       
       if (e.key === 'c' && selectedIds.size > 0) {
@@ -2527,7 +2507,6 @@ function render() {
     }).join('');
   }
   document.getElementById('block-count').textContent = `${program.length} block${program.length!==1?'s':''}`;
-  updateSelBar();
 
   document.querySelectorAll('#canvas input, #canvas select').forEach(el => {
     el.addEventListener('change', e => {
@@ -2557,7 +2536,6 @@ function blockClick(e, id) {
       selectedIds.add(id);
       const el = document.querySelector(`.program-block[data-id="${id}"]`);
       if (el) el.classList.add('selected');
-      updateSelBar();
     }
     return;
   }
@@ -2571,7 +2549,6 @@ function blockClick(e, id) {
     if (el) el.classList.add('selected');
   }
   rangeStartIdx = -1;
-  updateSelBar();
 }
 
 function renderSelections() {
