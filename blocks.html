@@ -262,10 +262,11 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 
 .panel-toggle{position:absolute;width:24px;height:24px;background:var(--bg2);cursor:pointer;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:12px;color:var(--text);font-size:14px;z-index:100;transition:all .15s;box-shadow:0 2px 6px rgba(0,0,0,0.3)}
 .panel-toggle:hover{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 2px 10px rgba(0,0,0,0.4)}
-.palette-toggle{top:50%;transform:translateY(-50%);right:-12px}
-.palette-toggle.collapsed{right:8px}
-.output-toggle{top:50%;transform:translateY(-50%);left:-12px}
-.output-toggle.collapsed{left:8px}
+.main{position:relative}
+.palette-toggle{top:50%;transform:translateY(-50%);left:calc(220px + 4px)}
+.palette-toggle.collapsed{left:4px}
+.output-toggle{top:50%;transform:translateY(-50%);right:calc(380px + 4px)}
+.output-toggle.collapsed{right:4px}
 
 #output.collapsed{width:0;min-width:0;overflow-y:hidden}
 #output.collapsed > *{display:none}
@@ -403,10 +404,11 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
     <div id="palette-blocks"></div>
   </div>
 
-  <div id="canvas-wrap" style="position:relative">
-    <div class="panel-toggle palette-toggle" onclick="togglePanel('palette')" title="Toggle palette (Ctrl+B)">
-      <span>&#9664;</span>
-    </div>
+  <div class="panel-toggle palette-toggle" onclick="togglePanel('palette')" title="Toggle palette (Ctrl+B)">
+    <span>&#9664;</span>
+  </div>
+
+  <div id="canvas-wrap">
     <div id="arch-tabs">
       <div class="arch-tab active" data-arch="x86_64" onclick="switchArch('x86_64')">x86_64 Linux</div>
       <div class="arch-tab todo" data-arch="aarch64" onclick="switchArch('aarch64')">ARM64 Linux</div>
@@ -425,9 +427,10 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
   </div>
 </div>
     </div>
-    <div class="panel-toggle output-toggle" onclick="togglePanel('output')" title="Toggle output panel (Ctrl+])">
-      <span>&#9654;</span>
-    </div>
+  </div>
+
+  <div class="panel-toggle output-toggle" onclick="togglePanel('output')" title="Toggle output panel (Ctrl+])">
+    <span>&#9654;</span>
   </div>
 
   <div id="output">
