@@ -45,7 +45,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .menu-item>span{padding:4px 10px;cursor:pointer;border-radius:3px;transition:background .1s}
 .menu-item>span:hover{background:var(--bg3)}
 .menu-dropdown{position:absolute;top:100%;left:0;min-width:180px;background:var(--bg2);border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,0.3);z-index:500;display:none;padding:4px 0}
-.menu-item:hover .menu-dropdown{display:block}
+.menu-dropdown.show{display:block}
 .menu-dropdown-item{padding:6px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;border-radius:2px}
 .menu-dropdown-item:hover{background:var(--bg3)}
 .menu-dropdown-item .shortcut{color:var(--dim);font-size:11px;margin-left:auto}
@@ -334,7 +334,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 <header>
   <div class="menu-bar">
     <div class="menu-item">
-      <span>File</span>
+      <span onclick="toggleMenu(this)">File</span>
       <div class="menu-dropdown">
         <div class="menu-dropdown-item" onclick="showMultiAddModal();closeMenus()">New Block... <span class="shortcut">Insert</span></div>
         <div class="menu-dropdown-divider"></div>
@@ -346,7 +346,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
       </div>
     </div>
     <div class="menu-item">
-      <span>Edit</span>
+      <span onclick="toggleMenu(this)">Edit</span>
       <div class="menu-dropdown">
         <div class="menu-dropdown-item" onclick="undo();closeMenus()" id="menu-undo">Undo <span class="shortcut">Ctrl+Z</span></div>
         <div class="menu-dropdown-item" onclick="redo();closeMenus()" id="menu-redo">Redo <span class="shortcut">Ctrl+Y</span></div>
@@ -361,16 +361,18 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
       </div>
     </div>
     <div class="menu-item">
-      <span>View</span>
+      <span onclick="toggleMenu(this)">View</span>
       <div class="menu-dropdown">
         <div class="menu-dropdown-item" onclick="togglePanel('palette');closeMenus()" id="view-palette">Toggle Palette <span class="shortcut">Ctrl+B</span></div>
         <div class="menu-dropdown-item" onclick="togglePanel('output');closeMenus()" id="view-output">Toggle Output <span class="shortcut">Ctrl+]</span></div>
+        <div class="menu-dropdown-divider"></div>
+        <div class="menu-dropdown-item" onclick="resetLayout();closeMenus()">Reset Layout</div>
         <div class="menu-dropdown-divider"></div>
         <div class="menu-dropdown-item" onclick="showAbout();closeMenus()">About slop-assembly</div>
       </div>
     </div>
     <div class="menu-item">
-      <span>Presets</span>
+      <span onclick="toggleMenu(this)">Presets</span>
       <div class="menu-dropdown">
         <div class="menu-dropdown-item" onclick="loadPreset('hello');closeMenus()">Hello World</div>
         <div class="menu-dropdown-item" onclick="loadPreset('exit42');closeMenus()">Exit(42)</div>
@@ -389,7 +391,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
       </div>
     </div>
     <div class="menu-item">
-      <span>Help</span>
+      <span onclick="toggleMenu(this)">Help</span>
       <div class="menu-dropdown">
         <div class="menu-dropdown-item" onclick="showAbout();closeMenus()">About</div>
         <div class="menu-dropdown-item" onclick="window.open('REFERENCE.md','_blank');closeMenus()">Block Reference</div>
@@ -678,6 +680,38 @@ function loadUIState() {
 
 function closeMenus() {
   document.querySelectorAll('.menu-dropdown').forEach(d => d.style.display = '');
+}
+
+function toggleMenu(el) {
+  const dropdown = el.nextElementSibling;
+  const isOpen = dropdown.style.display === 'block';
+  closeMenus();
+  if (!isOpen) {
+    dropdown.style.display = 'block';
+  }
+}
+
+function resetLayout() {
+  try {
+    localStorage.removeItem(UI_STATE_KEY);
+  } catch(e) {}
+  const palette = document.getElementById('palette');
+  const output = document.getElementById('output');
+  if (palette) {
+    palette.classList.remove('collapsed');
+    palette.style.width = '220px';
+    palette.style.minWidth = '220px';
+  }
+  if (output) {
+    output.classList.remove('collapsed');
+    output.style.width = '380px';
+    output.style.minWidth = '380px';
+  }
+  document.querySelectorAll('.panel-toggle').forEach(t => t.classList.remove('collapsed'));
+  const spans = document.querySelectorAll('.panel-toggle span');
+  if (spans[0]) spans[0].textContent = '◀';
+  if (spans[1]) spans[1].textContent = '▶';
+  showToast('Layout reset to defaults', 'success');
 }
 
 function exportProgram() {
@@ -2143,6 +2177,9 @@ function initCanvasEvents() {
   document.addEventListener('click', e => {
     if (!e.target.closest('.context-menu')) {
       closeContextMenu();
+    }
+    if (!e.target.closest('.menu-item')) {
+      closeMenus();
     }
     if (!e.target.closest('#canvas .program-block') && !e.target.closest('.context-menu') && !e.target.closest('.sel-btn') && !e.target.closest('#palette')) {
       selectedIds.clear();
