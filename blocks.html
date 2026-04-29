@@ -2142,6 +2142,7 @@ function selectRangeFromStart(startIdx, endIdx) {
 }
 
 let draggedBlockId = null;
+let dragGhostEl = null;
 
 function initCanvasEvents() {
   const canvas = document.getElementById('canvas');
@@ -2161,31 +2162,41 @@ function initCanvasEvents() {
     document.querySelectorAll('.drag-over, .drag-over-after').forEach(el => {
       el.classList.remove('drag-over', 'drag-over-after');
     });
+    if (dragGhostEl) { dragGhostEl.remove(); dragGhostEl = null; }
     draggedBlockId = null;
   });
   
   canvas.addEventListener('dragover', e => {
     e.preventDefault();
-    const canvasWrap = document.getElementById('canvas-wrap');
-    canvasWrap.classList.add('drag-over');
     const targetBlock = e.target.closest('.program-block');
-    if (targetBlock) {
-      document.querySelectorAll('.drag-over, .drag-over-after').forEach(el => {
-        el.classList.remove('drag-over', 'drag-over-after');
-      });
-      const rect = targetBlock.getBoundingClientRect();
-      if (e.clientY < rect.top + rect.height / 2) {
-        targetBlock.classList.add('drag-over');
-      } else {
-        targetBlock.classList.add('drag-over-after');
-      }
+    if (dragGhostEl) { dragGhostEl.remove(); dragGhostEl = null; }
+    document.querySelectorAll('.drag-over, .drag-over-after').forEach(el => {
+      el.classList.remove('drag-over', 'drag-over-after');
+    });
+    if (!targetBlock || parseInt(targetBlock.dataset.id) === draggedBlockId) return;
+    const rect = targetBlock.getBoundingClientRect();
+    const insertBefore = e.clientY < rect.top + rect.height / 2;
+    if (insertBefore) {
+      targetBlock.classList.add('drag-over');
+    } else {
+      targetBlock.classList.add('drag-over-after');
     }
+    const draggedBlock = program.find(b => b.id === draggedBlockId);
+    if (!draggedBlock) return;
+    const def = blockDefs[draggedBlock.type];
+    dragGhostEl = document.createElement('div');
+    dragGhostEl.className = `program-block ${def.cat}`;
+    dragGhostEl.style.cssText = `position:fixed;pointer-events:none;opacity:.4;width:${rect.width}px;left:${rect.left}px;top:${insertBefore ? rect.top - 2 : rect.bottom + 2}px;height:${rect.height}px;z-index:1000;display:flex;align-items:center;padding:6px 12px 6px 28px;gap:6px;font-size:12px;box-sizing:border-box`;
+    dragGhostEl.innerHTML = `<span style="opacity:.5">${def.name}</span>`;
+    document.body.appendChild(dragGhostEl);
   });
   
   canvas.addEventListener('dragleave', e => {
-    const canvasWrap = document.getElementById('canvas-wrap');
-    if (!canvasWrap.contains(e.relatedTarget)) {
-      canvasWrap.classList.remove('drag-over');
+    if (!canvas.contains(e.relatedTarget)) {
+      document.querySelectorAll('.drag-over, .drag-over-after').forEach(el => {
+        el.classList.remove('drag-over', 'drag-over-after');
+      });
+      if (dragGhostEl) { dragGhostEl.remove(); dragGhostEl = null; }
     }
   });
   
