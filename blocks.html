@@ -527,15 +527,15 @@ let undoStack = [];
 let redoStack = [];
 const MAX_HISTORY = Infinity;
 
-const PROGRAM_KEY = 'slop-assembly-program';
-const BLOCKID_KEY = 'slop-assembly-blockid';
+const PROGRAM_KEY = 'slop-assembly-v2-program';
+const BLOCKID_KEY = 'slop-assembly-v2-blockid';
 
 function saveProgram() {
   try {
     localStorage.setItem(PROGRAM_KEY, JSON.stringify(program));
     localStorage.setItem(BLOCKID_KEY, blockId.toString());
   } catch(e) {
-    console.warn('Failed to save program:', e);
+    console.warn('Save failed:', e);
   }
 }
 
@@ -543,7 +543,7 @@ function loadProgram() {
   try {
     const saved = localStorage.getItem(PROGRAM_KEY);
     const savedId = localStorage.getItem(BLOCKID_KEY);
-    if (saved) {
+    if (saved && saved !== '[]') {
       program = JSON.parse(saved);
       blockId = savedId ? parseInt(savedId) : 0;
       undoStack = [];
@@ -553,7 +553,7 @@ function loadProgram() {
       assemble();
     }
   } catch(e) {
-    console.warn('Failed to load program:', e);
+    console.warn('Load failed:', e);
   }
 }
 
