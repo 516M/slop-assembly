@@ -47,6 +47,19 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .modal input[type="text"]:focus{border-color:var(--blue);outline:none}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 
+.history-section{margin-bottom:16px}
+.history-header{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.history-current{background:var(--bg3);border-radius:4px;padding:6px 10px;display:flex;align-items:center;gap:10px;font-size:12px;border-left:3px solid var(--blue)}
+.history-item{padding:6px 10px;display:flex;align-items:center;gap:10px;font-size:12px;border-radius:4px;margin-bottom:2px}
+.history-item:hover{background:var(--bg3)}
+.history-item.redo{opacity:0.7}
+.history-item.redo:hover{opacity:1}
+.history-num{color:var(--dim);font-size:10px;min-width:20px}
+.history-label{flex:1;color:var(--text)}
+.history-label.current{color:var(--blue);font-weight:600}
+.history-count{color:var(--dim);font-size:11px}
+.history-empty{color:var(--dim);font-size:12px;font-style:italic;padding:8px 10px}
+
 .main{flex:1;display:flex;overflow:hidden}
 .panel{display:flex;flex-direction:column;overflow:hidden}
 
@@ -349,7 +362,8 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
         <button class="menu-btn" onclick="showSaveDialog()"><span class="icon">&#8595;</span> Download</button>
         <div class="menu-sep"></div>
         <button class="menu-btn" onclick="undo()" id="undo-btn" disabled title="Undo (Ctrl+Z)"><span class="icon">&#8630;</span></button>
-        <button class="menu-btn" onclick="redo()" id="redo-btn" disabled title="Redo (Ctrl+Y)"><span class="icon">&#8631;</span></button>
+        <button class="menu-btn" onclick="redo()" id="redo-btn" disabled title="Redo (Ctrl+Y / Shift+Ctrl+Z)"><span class="icon">&#8631;</span></button>
+        <button class="menu-btn" onclick="showHistory()" title="Show History"><span class="icon">&#9776;</span></button>
         <button class="menu-btn danger" onclick="newProject()"><span class="icon">&#8635;</span> New</button>
       </div>
     </div>
@@ -600,6 +614,74 @@ function updateUndoButtons() {
   const rb = document.getElementById('redo-btn');
   if (ub) ub.disabled = undoStack.length === 0;
   if (rb) rb.disabled = redoStack.length === 0;
+}
+
+function showHistory() {
+  const existing = document.getElementById('history-modal');
+  if (existing) existing.remove();
+  
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'history-modal';
+  
+  let undoList = '';
+  const totalSteps = undoStack.length + 1;
+  const currentStep = 1;
+  
+  if (undoStack.length === 0) {
+    undoList = '<div class="history-empty">No actions in history</div>';
+  } else {
+    undoStack.forEach((snapshot, i) => {
+      const blockCount = snapshot.length;
+      const firstBlock = snapshot[0];
+      const label = firstBlock ? blockDefs[firstBlock.type]?.name || firstBlock.type : 'Unknown';
+      const more = blockCount > 1 ? ` (+${blockCount - 1})` : '';
+      undoList += `<div class="history-item">
+        <span class="history-num">${i + 2}</span>
+        <span class="history-label">${label}${more}</span>
+        <span class="history-count">${blockCount} block${blockCount !== 1 ? 's' : ''}</span>
+      </div>`;
+    });
+  }
+  
+  let redoList = '';
+  if (redoStack.length === 0) {
+    redoList = '<div class="history-empty">No redo actions</div>';
+  } else {
+    redoStack.forEach((snapshot, i) => {
+      const blockCount = snapshot.length;
+      const firstBlock = snapshot[0];
+      const label = firstBlock ? blockDefs[firstBlock.type]?.name || firstBlock.type : 'Unknown';
+      const more = blockCount > 1 ? ` (+${blockCount - 1})` : '';
+      redoList += `<div class="history-item redo">
+        <span class="history-num">${undoStack.length + 2 + i}</span>
+        <span class="history-label">${label}${more}</span>
+        <span class="history-count">${blockCount} block${blockCount !== 1 ? 's' : ''}</span>
+      </div>`;
+    });
+  }
+  
+  overlay.innerHTML = `<div class="modal" style="min-width:400px;max-width:500px">
+    <h3>History</h3>
+    <div class="history-section">
+      <div class="history-header">Undo Stack (${undoStack.length} actions)</div>
+      <div class="history-current">
+        <span class="history-num">1</span>
+        <span class="history-label current">Current State</span>
+        <span class="history-count">${program.length} block${program.length !== 1 ? 's' : ''}</span>
+      </div>
+      ${undoList}
+    </div>
+    <div class="history-section">
+      <div class="history-header">Redo Stack (${redoStack.length} actions)</div>
+      ${redoList}
+    </div>
+    <div class="modal-actions">
+      <button class="menu-btn" onclick="document.getElementById('history-modal').remove()">Close</button>
+    </div>
+  </div>`;
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
 }
 
 function regSelect(id, selected, label) {
@@ -1971,7 +2053,11 @@ function initCanvasEvents() {
       
       if (e.key === 'z') {
         e.preventDefault();
-        undo();
+        if (e.shiftKey) {
+          redo();
+        } else {
+          undo();
+        }
       }
       
       if (e.key === 'y') {
