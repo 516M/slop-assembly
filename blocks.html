@@ -39,6 +39,17 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .menu-group{display:flex;align-items:center;height:100%}
 .menu-group select{font-family:inherit;font-size:11px;padding:4px 10px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer;margin:0 8px}
 .menu-sep{width:1px;height:20px;background:var(--border);margin:0 4px}
+
+.menu-bar{display:flex;align-items:center;background:var(--bg2);border-bottom:1px solid var(--border);padding:0 8px;height:28px;font-size:12px}
+.menu-item{position:relative}
+.menu-item>span{padding:4px 10px;cursor:pointer;border-radius:3px;transition:background .1s}
+.menu-item>span:hover{background:var(--bg3)}
+.menu-dropdown{position:absolute;top:100%;left:0;min-width:180px;background:var(--bg2);border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,0.3);z-index:500;display:none;padding:4px 0}
+.menu-item:hover .menu-dropdown{display:block}
+.menu-dropdown-item{padding:6px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;border-radius:2px}
+.menu-dropdown-item:hover{background:var(--bg3)}
+.menu-dropdown-item .shortcut{color:var(--dim);font-size:11px;margin-left:auto}
+.menu-dropdown-divider{height:1px;background:var(--border);margin:4px 0}
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:2000}
 .modal{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:20px;min-width:320px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
 .modal h3{font-size:14px;color:var(--accent);margin-bottom:12px}
@@ -321,6 +332,70 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 <body>
 
 <header>
+  <div class="menu-bar">
+    <div class="menu-item">
+      <span>File</span>
+      <div class="menu-dropdown">
+        <div class="menu-dropdown-item" onclick="showMultiAddModal();closeMenus()">New Block... <span class="shortcut">Insert</span></div>
+        <div class="menu-dropdown-divider"></div>
+        <div class="menu-dropdown-item" onclick="showSaveDialog();closeMenus()">Download Binary... <span class="shortcut">Ctrl+S</span></div>
+        <div class="menu-dropdown-item" onclick="exportProgram();closeMenus()">Export Blocks (JSON)</div>
+        <div class="menu-dropdown-item" onclick="importProgram();closeMenus()">Import Blocks (JSON)</div>
+        <div class="menu-dropdown-divider"></div>
+        <div class="menu-dropdown-item" onclick="newProject();closeMenus()">New Project <span class="shortcut">Ctrl+N</span></div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <span>Edit</span>
+      <div class="menu-dropdown">
+        <div class="menu-dropdown-item" onclick="undo();closeMenus()" id="menu-undo">Undo <span class="shortcut">Ctrl+Z</span></div>
+        <div class="menu-dropdown-item" onclick="redo();closeMenus()" id="menu-redo">Redo <span class="shortcut">Ctrl+Y</span></div>
+        <div class="menu-dropdown-divider"></div>
+        <div class="menu-dropdown-item" onclick="selectAll();closeMenus()">Select All <span class="shortcut">Ctrl+A</span></div>
+        <div class="menu-dropdown-item" onclick="copySelected();closeMenus()">Copy <span class="shortcut">Ctrl+C</span></div>
+        <div class="menu-dropdown-item" onclick="cutSelected();closeMenus()">Cut <span class="shortcut">Ctrl+X</span></div>
+        <div class="menu-dropdown-item" onclick="showPasteDialog();closeMenus()">Paste... <span class="shortcut">Ctrl+V</span></div>
+        <div class="menu-dropdown-item" onclick="deleteSelected();closeMenus()">Delete <span class="shortcut">Del</span></div>
+        <div class="menu-dropdown-divider"></div>
+        <div class="menu-dropdown-item" onclick="showHistory();closeMenus()">History...</div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <span>View</span>
+      <div class="menu-dropdown">
+        <div class="menu-dropdown-item" onclick="togglePanel('palette');closeMenus()" id="view-palette">Toggle Palette <span class="shortcut">Ctrl+B</span></div>
+        <div class="menu-dropdown-item" onclick="togglePanel('output');closeMenus()" id="view-output">Toggle Output <span class="shortcut">Ctrl+]</span></div>
+        <div class="menu-dropdown-divider"></div>
+        <div class="menu-dropdown-item" onclick="showAbout();closeMenus()">About slop-assembly</div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <span>Presets</span>
+      <div class="menu-dropdown">
+        <div class="menu-dropdown-item" onclick="loadPreset('hello');closeMenus()">Hello World</div>
+        <div class="menu-dropdown-item" onclick="loadPreset('exit42');closeMenus()">Exit(42)</div>
+        <div class="menu-dropdown-item" onclick="loadPreset('multi_write');closeMenus()">Multi-write</div>
+        <div class="menu-dropdown-item" onclick="loadPreset('stderr');closeMenus()">Stderr</div>
+        <div class="menu-dropdown-divider"></div>
+        <div class="menu-dropdown-item" onclick="loadPreset('echo');closeMenus()">Echo Input</div>
+        <div class="menu-dropdown-item" onclick="loadPreset('echo_nl');closeMenus()">Echo + newline</div>
+        <div class="menu-dropdown-divider"></div>
+        <div class="menu-dropdown-item" onclick="loadPreset('add1plus1');closeMenus()">1+1=2</div>
+        <div class="menu-dropdown-item" onclick="loadPreset('arith_exit');closeMenus()">Arith exit(7)</div>
+        <div class="menu-dropdown-item" onclick="loadPreset('div_exit');closeMenus()">42/6 exit(7)</div>
+        <div class="menu-dropdown-divider"></div>
+        <div class="menu-dropdown-item" onclick="loadPreset('countdown');closeMenus()">Countdown loop</div>
+        <div class="menu-dropdown-item" onclick="loadPreset('cmp_skip');closeMenus()">CMP skip</div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <span>Help</span>
+      <div class="menu-dropdown">
+        <div class="menu-dropdown-item" onclick="showAbout();closeMenus()">About</div>
+        <div class="menu-dropdown-item" onclick="window.open('REFERENCE.md','_blank');closeMenus()">Block Reference</div>
+      </div>
+    </div>
+  </div>
   <div class="menubar">
     <div class="logo" onclick="showAbout()" style="cursor:pointer" title="About slop-assembly">
       <img src="icon.svg" alt="slop-assembly" width="24" height="24">
@@ -331,35 +406,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
     </div>
     <div class="menu-right">
       <div class="menu-group">
-        <button class="menu-btn" onclick="showMultiAddModal()"><span class="icon">+</span> Add Block</button>
-        <div class="menu-sep"></div>
         <button class="menu-btn" onclick="validateAndShow()"><span class="icon">&#10003;</span> Validate</button>
-        <div class="menu-sep"></div>
-        <select id="presets" title="Load preset program">
-          <option value="">Presets</option>
-          <optgroup label="Basics">
-            <option value="exit42"> Exit(42)</option>
-            <option value="hello">Hello World</option>
-            <option value="multi_write">Multi-write</option>
-            <option value="stderr">Stderr</option>
-          </optgroup>
-          <optgroup label="Arithmetic">
-            <option value="add1plus1">1+1=2</option>
-            <option value="arith_exit">Arith exit(7)</option>
-            <option value="div_exit">42/6 exit(7)</option>
-          </optgroup>
-          <optgroup label="I/O & RWX">
-            <option value="echo">Echo Input</option>
-            <option value="echo_nl">Echo + newline</option>
-          </optgroup>
-          <optgroup label="Control Flow">
-            <option value="countdown">Countdown loop</option>
-            <option value="cmp_skip">CMP skip</option>
-          </optgroup>
-          <optgroup label="Framebuffer">
-            <option value="fb_window">FB Window (black, loop)</option>
-          </optgroup>
-        </select>
         <div class="menu-sep"></div>
         <button class="menu-btn" onclick="showCreateBlockDialog()"><span class="icon">&#9998;</span> Create</button>
         <button class="menu-btn" onclick="showSaveDialog()"><span class="icon">&#8595;</span> Download</button>
@@ -551,6 +598,7 @@ const MAX_HISTORY = Infinity;
 
 const PROGRAM_KEY = 'slop-assembly-v4-program';
 const BLOCKID_KEY = 'slop-assembly-v4-blockid';
+const UI_STATE_KEY = 'slop-assembly-ui-state';
 
 function saveProgram() {
   try {
@@ -583,6 +631,93 @@ function clearSavedProgram() {
     localStorage.removeItem(PROGRAM_KEY);
     localStorage.removeItem(BLOCKID_KEY);
   } catch(e) {}
+}
+
+function saveUIState() {
+  try {
+    const palette = document.getElementById('palette');
+    const output = document.getElementById('output');
+    const state = {
+      paletteCollapsed: palette ? palette.classList.contains('collapsed') : false,
+      outputCollapsed: output ? output.classList.contains('collapsed') : false,
+      paletteWidth: palette ? parseInt(getComputedStyle(palette).width) : 220,
+      outputWidth: output ? parseInt(getComputedStyle(output).width) : 380
+    };
+    localStorage.setItem(UI_STATE_KEY, JSON.stringify(state));
+  } catch(e) {}
+}
+
+function loadUIState() {
+  try {
+    const saved = localStorage.getItem(UI_STATE_KEY);
+    if (saved) {
+      const state = JSON.parse(saved);
+      if (state.paletteCollapsed) {
+        document.getElementById('palette').classList.add('collapsed');
+      }
+      if (state.outputCollapsed) {
+        document.getElementById('output').classList.add('collapsed');
+      }
+      if (state.paletteWidth && !state.paletteCollapsed) {
+        const palette = document.getElementById('palette');
+        if (palette) {
+          palette.style.width = state.paletteWidth + 'px';
+          palette.style.minWidth = state.paletteWidth + 'px';
+        }
+      }
+      if (state.outputWidth && !state.outputCollapsed) {
+        const output = document.getElementById('output');
+        if (output) {
+          output.style.width = state.outputWidth + 'px';
+          output.style.minWidth = state.outputWidth + 'px';
+        }
+      }
+    }
+  } catch(e) {}
+}
+
+function closeMenus() {
+  document.querySelectorAll('.menu-dropdown').forEach(d => d.style.display = '');
+}
+
+function exportProgram() {
+  const data = JSON.stringify(program, null, 2);
+  const blob = new Blob([data], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'slop-assembly-program.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importProgram() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const imported = JSON.parse(ev.target.result);
+        if (Array.isArray(imported) && imported.length > 0) {
+          pushUndo();
+          program = imported;
+          blockId = program.length > 0 ? Math.max(...program.map(b => b.id)) + 1 : 0;
+          saveProgram();
+          render();
+          assemble();
+          showToast(`Imported ${program.length} blocks`, 'success');
+        }
+      } catch(err) {
+        showToast('Invalid JSON file', 'error');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
 }
 
 function snapshot() {
@@ -2073,6 +2208,16 @@ function initCanvasEvents() {
         redo();
       }
       
+      if (e.key === 's') {
+        e.preventDefault();
+        showSaveDialog();
+      }
+      
+      if (e.key === 'n') {
+        e.preventDefault();
+        newProject();
+      }
+      
       if (e.key === 'ArrowUp' && contextMenuTarget) {
         e.preventDefault();
         moveBlock(contextMenuTarget, -1);
@@ -2101,6 +2246,7 @@ function initCanvasEvents() {
 }
 
 function initAll() {
+  loadUIState();
   loadProgram();
   renderPalette();
   initCanvasEvents();
@@ -2145,6 +2291,7 @@ function initResizeHandles() {
     targetPanel = null;
     document.body.style.cursor = '';
     document.body.style.userSelect = '';
+    saveUIState();
   });
 }
 
@@ -2186,6 +2333,7 @@ function togglePanel(id) {
         : (id === 'palette' ? '◀' : '▶');
     }
   }
+  saveUIState();
 }
 
 function showAbout() {
