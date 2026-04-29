@@ -45,9 +45,9 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .menu-bar .logo:hover{background:var(--bg3)}
 .menu-bar .logo img{width:24px;height:24px}
 .menu-bar .logo h1{font-size:13px;color:var(--accent);white-space:nowrap;margin:0}
-.menu-bar .menu-items{display:flex;align-items:center;height:100%;padding:0 8px}
-.menu-bar .search-bar{flex:1;display:flex;justify-content:center;padding:0 20px}
-.menu-bar .search-bar input{width:300px;font-family:inherit;font-size:12px;padding:6px 12px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--text);outline:none}
+.menu-bar .menu-items{display:flex;align-items:center;height:100%}
+.menu-bar .search-bar{margin-left:auto;padding:0 16px}
+.menu-bar .search-bar input{font-family:inherit;font-size:12px;padding:6px 12px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--text);outline:none;width:250px}
 .menu-bar .search-bar input:focus{border-color:var(--blue)}
 .menu-bar .search-bar input::placeholder{color:var(--dim)}
 .menu-item{position:relative}
@@ -346,9 +346,6 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
       <img src="icon.svg" alt="slop-assembly">
       <h1>slop-assembly</h1>
     </div>
-    <div class="search-bar">
-      <input type="text" id="program-search" placeholder="Search program blocks...">
-    </div>
     <div class="menu-items">
       <div class="menu-item">
         <span onclick="toggleMenu(this)">File</span>
@@ -414,6 +411,9 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
           <div class="menu-dropdown-item" onclick="window.open('REFERENCE.md','_blank');closeMenus()">Block Reference</div>
         </div>
       </div>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="program-search" placeholder="Search program blocks...">
     </div>
   </div>
 </header>
@@ -2325,6 +2325,7 @@ function initResizeHandles() {
 
 function switchArch(arch) {
   const tabs = document.querySelectorAll('.arch-tab');
+  const x86Tab = document.querySelector('.arch-tab[data-arch="x86_64"]');
   tabs.forEach(tab => {
     tab.classList.remove('active');
     if (tab.dataset.arch === arch) {
@@ -2338,6 +2339,7 @@ function switchArch(arch) {
   if (arch === 'x86_64') {
     showToast('Currently editing: x86_64 Linux', 'success');
   } else {
+    if (x86Tab) x86Tab.classList.remove('active');
     const existing = program.filter(b => blockWorksOnCurrentArch(b.type));
     if (existing.length !== program.length && program.length > 0) {
       showToast(`Switched to ${arch} — some blocks are incompatible with this architecture`, 'warning');
