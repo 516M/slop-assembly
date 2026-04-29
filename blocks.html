@@ -133,12 +133,11 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 #arch-tabs{position:absolute;top:10px;left:20px;display:flex;gap:6px;z-index:10;padding-bottom:1px}
 #arch-tabs::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--border)}
 .arch-tab{padding:6px 14px;font-size:11px;font-weight:600;border-radius:6px 6px 0 0;cursor:pointer;transition:all .15s;border:1px solid var(--border);border-bottom:none;background:var(--bg3);color:var(--dim);position:relative}
-.arch-tab:not(.active)::before{content:'TODO';position:absolute;top:-2px;right:-2px;font-size:8px;background:#d29922;color:#000;padding:1px 3px;border-radius:3px;font-weight:700}
+.arch-tab::before{content:'TODO';position:absolute;top:-2px;right:-2px;font-size:8px;background:#d29922;color:#000;padding:1px 3px;border-radius:3px;font-weight:700}
 .arch-tab.active{background:var(--bg);color:var(--text);border-color:var(--border);z-index:1}
-.arch-tab.active::before{content:'WIP';position:absolute;top:-2px;right:-2px;font-size:8px;background:var(--blue);color:#fff;padding:1px 3px;border-radius:3px;font-weight:700}
+.arch-tab[data-arch="x86_64"]::before{content:'WIP';background:var(--blue);color:#fff}
 .arch-tab:hover:not(.active):not(.todo){background:var(--bg2);color:var(--text)}
 .arch-tab.todo{cursor:not-allowed;opacity:.6}
-.arch-tab.todo::before{background:var(--dim)}
 
 #canvas-wrap{flex:1;overflow-y:auto;overflow-x:hidden;background:var(--bg);position:relative;min-width:400px}
 #canvas{background:var(--bg);position:relative;min-height:100%;padding:55px 20px 20px 60px;display:flex;flex-direction:column;gap:2px}
@@ -2325,7 +2324,6 @@ function initResizeHandles() {
 
 function switchArch(arch) {
   const tabs = document.querySelectorAll('.arch-tab');
-  const x86Tab = document.querySelector('.arch-tab[data-arch="x86_64"]');
   tabs.forEach(tab => {
     tab.classList.remove('active');
     if (tab.dataset.arch === arch) {
@@ -2339,7 +2337,6 @@ function switchArch(arch) {
   if (arch === 'x86_64') {
     showToast('Currently editing: x86_64 Linux', 'success');
   } else {
-    if (x86Tab) x86Tab.classList.remove('active');
     const existing = program.filter(b => blockWorksOnCurrentArch(b.type));
     if (existing.length !== program.length && program.length > 0) {
       showToast(`Switched to ${arch} — some blocks are incompatible with this architecture`, 'warning');
