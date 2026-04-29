@@ -527,25 +527,40 @@ let undoStack = [];
 let redoStack = [];
 const MAX_HISTORY = Infinity;
 
-const PROGRAM_KEY = 'slop-assembly-v3-program';
-const BLOCKID_KEY = 'slop-assembly-v3-blockid';
+const PROGRAM_KEY = 'slop-assembly-v4-program';
+const BLOCKID_KEY = 'slop-assembly-v4-blockid';
+
+(function testStorage() {
+  try {
+    localStorage.setItem('__test__', '1');
+    localStorage.removeItem('__test__');
+    console.log('localStorage is available');
+  } catch(e) {
+    console.error('localStorage is NOT available:', e);
+  }
+})();
 
 function saveProgram() {
+  const data = JSON.stringify(program);
+  console.log('Saving', program.length, 'blocks:', data.substring(0, 100));
   try {
-    localStorage.setItem(PROGRAM_KEY, JSON.stringify(program));
+    localStorage.setItem(PROGRAM_KEY, data);
     localStorage.setItem(BLOCKID_KEY, String(blockId));
+    console.log('Save complete, stored:', localStorage.getItem(PROGRAM_KEY) ? 'YES' : 'NO');
   } catch(e) {
-    console.warn('Save failed:', e);
+    console.error('Save failed:', e);
   }
 }
 
 function loadProgram() {
+  console.log('Attempting to load program...');
   try {
     const saved = localStorage.getItem(PROGRAM_KEY);
     const savedId = localStorage.getItem(BLOCKID_KEY);
-    console.log('Loading program:', saved);
+    console.log('Saved data exists:', saved ? 'YES' : 'NO', '| Length:', saved ? saved.length : 0);
     if (saved && saved !== '[]') {
       const loaded = JSON.parse(saved);
+      console.log('Parsed:', loaded, '| Is array:', Array.isArray(loaded), '| Length:', loaded ? loaded.length : 0);
       if (Array.isArray(loaded) && loaded.length > 0) {
         program = loaded;
         blockId = savedId ? parseInt(savedId) || 0 : 0;
@@ -557,7 +572,7 @@ function loadProgram() {
       }
     }
   } catch(e) {
-    console.warn('Load failed:', e);
+    console.error('Load failed:', e);
   }
 }
 
@@ -2012,6 +2027,7 @@ function initCanvasEvents() {
 }
 
 function initAll() {
+  console.log('initAll called');
   loadProgram();
   renderPalette();
   initCanvasEvents();
@@ -3056,6 +3072,7 @@ function closePaletteContextMenu() {
 }
 
 function addPaletteBlock(type, position) {
+  pushUndo();
   closePaletteContextMenu();
   const def = blockDefs[type];
   const params = {};
@@ -3072,6 +3089,7 @@ function addPaletteBlock(type, position) {
   }
   
   program.splice(pos, 0, { type, params, id: blockId++ });
+  saveProgram();
   render();
   assemble();
 }
