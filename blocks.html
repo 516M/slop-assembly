@@ -259,11 +259,13 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 
 #palette.collapsed{width:0;min-width:0;overflow-y:hidden;border-right:none}
 #palette.collapsed > *{display:none}
-#palette.collapsed + .panel-toggle{min-width:6px}
 
-.panel-toggle{width:6px;min-width:6px;background:var(--bg2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;border:none;color:var(--dim);font-size:10px;user-select:none;align-self:stretch}
-.panel-toggle:hover{background:var(--blue);color:#fff}
-.panel-toggle span{transition:transform .2s}
+.panel-toggle{position:absolute;width:20px;height:20px;background:var(--bg3);cursor:pointer;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:10px;color:var(--dim);font-size:11px;z-index:10;transition:all .15s;box-shadow:0 1px 3px rgba(0,0,0,0.2)}
+.panel-toggle:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.palette-toggle{top:50%;transform:translateY(-50%);right:-10px}
+.palette-toggle.collapsed{right:4px}
+.output-toggle{top:50%;transform:translateY(-50%);left:-10px}
+.output-toggle.collapsed{left:4px}
 
 #output.collapsed{width:0;min-width:0;overflow-y:hidden}
 #output.collapsed > *{display:none}
@@ -401,11 +403,10 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
     <div id="palette-blocks"></div>
   </div>
 
-  <div class="panel-toggle palette-toggle" onclick="togglePanel('palette')" title="Toggle palette (Ctrl+B)">
-    <span>&#9664;</span>
-  </div>
-
-  <div id="canvas-wrap">
+  <div id="canvas-wrap" style="position:relative">
+    <div class="panel-toggle palette-toggle" onclick="togglePanel('palette')" title="Toggle palette (Ctrl+B)">
+      <span>&#9664;</span>
+    </div>
     <div id="arch-tabs">
       <div class="arch-tab active" data-arch="x86_64" onclick="switchArch('x86_64')">x86_64 Linux</div>
       <div class="arch-tab todo" data-arch="aarch64" onclick="switchArch('aarch64')">ARM64 Linux</div>
@@ -424,10 +425,9 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
   </div>
 </div>
     </div>
-  </div>
-
-  <div class="panel-toggle output-toggle" onclick="togglePanel('output')" title="Toggle output panel (Ctrl+])">
-    <span>&#9654;</span>
+    <div class="panel-toggle output-toggle" onclick="togglePanel('output')" title="Toggle output panel (Ctrl+])">
+      <span>&#9654;</span>
+    </div>
   </div>
 
   <div id="output">
@@ -2173,11 +2173,15 @@ function togglePanel(id) {
   const el = document.getElementById(id);
   if (!el) return;
   el.classList.toggle('collapsed');
-  const toggle = document.querySelector(`.${id === 'palette' ? 'palette' : 'output'}-toggle span`);
+  const toggle = document.querySelector(`.${id === 'palette' ? 'palette' : 'output'}-toggle`);
   if (toggle) {
-    toggle.textContent = el.classList.contains('collapsed')
-      ? (id === 'palette' ? '▶' : '◀')
-      : (id === 'palette' ? '◀' : '▶');
+    toggle.classList.toggle('collapsed');
+    const span = toggle.querySelector('span');
+    if (span) {
+      span.textContent = el.classList.contains('collapsed')
+        ? (id === 'palette' ? '▶' : '◀')
+        : (id === 'palette' ? '◀' : '▶');
+    }
   }
 }
 
