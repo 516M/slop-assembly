@@ -2162,22 +2162,6 @@ function initCanvasEvents() {
   
   canvas.addEventListener('dragover', e => {
     e.preventDefault();
-    const block = e.target.closest('.program-block');
-    if (!block || parseInt(block.dataset.id) === draggedBlockId) return;
-    const rect = block.getBoundingClientRect();
-    const midY = rect.top + rect.height / 2;
-    document.querySelectorAll('.drag-over, .drag-over-after').forEach(el => {
-      el.classList.remove('drag-over', 'drag-over-after');
-    });
-    if (e.clientY < midY) {
-      block.classList.add('drag-over');
-    } else {
-      block.classList.add('drag-over-after');
-    }
-  });
-  
-  canvas.addEventListener('dragover', e => {
-    e.preventDefault();
     const canvasWrap = document.getElementById('canvas-wrap');
     canvasWrap.classList.add('drag-over');
     const targetBlock = e.target.closest('.program-block');
