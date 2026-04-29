@@ -3,22 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <title>slop-assembly — x86_64 ELF Block Editor</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--border:#30363d;--text:#e6edf3;--dim:#8b949e;--accent:#58a6ff;--green:#3fb950;--red:#f85149;--orange:#d29922;--purple:#bc8cff;--cyan:#39d2c0;--blue:#58a6ff;--sel:#1f6feb;--warn:#d29922}
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--border:#30363d;--text:#e6edf3;--dim:#8b949e;--accent:#58a6ff;--green:#3fb950;--red:#f85149;--orange:#d29922;--purple:#bc8cff;--cyan:#39d2c0;--blue:#58a6ff;--pink:#f778ba;--sienna:#c5855a;--sel:#1f6feb;--warn:#d29922}
 body{background:var(--bg);color:var(--text);font-family:'SFMono-Regular','Consolas','Liberation Mono','Menlo',monospace;font-size:13px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--dim)}
+::-webkit-scrollbar-corner{background:var(--bg)}
+@-moz-document url-prefix(){*{scrollbar-width:thin;scrollbar-color:var(--border) var(--bg)}}
+
 header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .rwx-badge{font-size:10px;padding:2px 6px;border-radius:3px;background:#9e6a0333;color:var(--warn);margin-left:8px}
-.menubar{background:var(--bg2);border-bottom:1px solid var(--border);padding:6px 20px;display:flex;align-items:center;gap:12px}
-.menubar .logo{display:flex;align-items:center;gap:8px}
-.menubar .logo svg{width:24px;height:24px}
-.menubar .logo h1{font-size:15px;color:var(--accent);white-space:nowrap;margin:0}
-.menu-group{display:flex;align-items:center;gap:6px;margin-left:16px}
-.menu-btn{font-family:inherit;font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer;white-space:nowrap}
-.menu-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
-.menu-btn.danger:hover{background:var(--red);border-color:var(--red)}
-.menu-group select{font-family:inherit;font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer}
+.menubar{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;height:40px;padding:0}
+.menubar .logo{display:flex;align-items:center;gap:8px;padding:0 16px;height:100%;border-right:1px solid var(--border);cursor:pointer;transition:background .15s}
+.menubar .logo:hover{background:var(--bg3)}
+.menubar .logo svg{width:20px;height:20px}
+.menubar .logo h1{font-size:13px;color:var(--accent);white-space:nowrap;margin:0}
+.menubar .search-bar{flex:1;display:flex;justify-content:center;padding:0 20px}
+.menubar .search-bar input{width:300px;font-family:inherit;font-size:12px;padding:6px 12px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--text);outline:none}
+.menubar .search-bar input:focus{border-color:var(--blue)}
+.menubar .search-bar input::placeholder{color:var(--dim)}
+.menubar .menu-right{display:flex;align-items:center;height:100%;border-left:1px solid var(--border)}
+.menu-btn{font-family:inherit;font-size:11px;padding:6px 12px;border:none;background:none;color:var(--text);cursor:pointer;white-space:nowrap;height:100%;display:flex;align-items:center;gap:4px}
+.menu-btn:hover{background:var(--bg3)}
+.menu-btn.primary{background:var(--green);color:#000;font-weight:600}
+.menu-btn.primary:hover{background:#2ea043}
+.menu-btn.danger{color:var(--red)}
+.menu-btn.danger:hover{background:var(--red);color:#fff}
+.menu-btn .icon{font-size:14px}
+.menu-group{display:flex;align-items:center;height:100%}
+.menu-group select{font-family:inherit;font-size:11px;padding:4px 10px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer;margin:0 8px}
+.menu-sep{width:1px;height:20px;background:var(--border);margin:0 4px}
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:100}
 .modal{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:20px;min-width:320px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
 .modal h3{font-size:14px;color:var(--accent);margin-bottom:12px}
@@ -30,14 +50,30 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .main{flex:1;display:flex;overflow:hidden}
 .panel{display:flex;flex-direction:column;overflow:hidden}
 
-#palette{width:220px;min-width:220px;border-right:1px solid var(--border);overflow-y:auto;background:var(--bg2)}
+#palette{width:220px;min-width:220px;border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;background:var(--bg2);position:relative}
 #palette h3{padding:6px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);border-left:3px solid var(--dim);background:var(--bg3);margin:0}
+.palette-search{padding:8px 12px;border-bottom:1px solid var(--border);background:var(--bg3);position:sticky;top:0;z-index:10}
+.palette-search input{width:100%;font-family:inherit;font-size:12px;padding:5px 8px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;outline:none}
+.palette-search input:focus{border-color:var(--blue)}
+.palette-search input::placeholder{color:var(--dim);opacity:0.7}
+.output-search{padding:8px 12px;border-bottom:1px solid var(--border);background:var(--bg3);position:sticky;top:0;z-index:10}
+.output-search input{width:100%;font-family:inherit;font-size:12px;padding:5px 8px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;outline:none}
+.output-search input:focus{border-color:var(--blue)}
+.output-search input::placeholder{color:var(--dim);opacity:0.7}
+#palette h3.cat-custom{border-left-color:var(--green);color:var(--green)}
+.badge-custom{background:#23863633;color:var(--green)}
+.modal .block-list{max-height:200px;overflow-y:auto;margin:8px 0;border:1px solid var(--border);border-radius:4px;padding:4px}
+.modal .block-list label{display:flex;align-items:center;gap:6px;padding:4px 8px;cursor:pointer;font-size:12px}
+.modal .block-list label:hover{background:var(--bg3)}
+.modal .block-list input[type="checkbox"]{margin:0}
 #palette h3.cat-sys{border-left-color:var(--blue);color:var(--blue)}
 #palette h3.cat-reg{border-left-color:var(--green);color:var(--green)}
 #palette h3.cat-arith{border-left-color:var(--orange);color:var(--orange)}
 #palette h3.cat-cmp{border-left-color:var(--purple);color:var(--purple)}
 #palette h3.cat-flow{border-left-color:var(--red);color:var(--red)}
 #palette h3.cat-data{border-left-color:var(--cyan);color:var(--cyan)}
+#palette h3.cat-comp{border-left-color:var(--pink);color:var(--pink)}
+#palette h3.cat-mem{border-left-color:var(--sienna);color:var(--sienna)}
 .block-btn{display:flex;align-items:center;gap:8px;width:100%;padding:6px 12px;text-align:left;background:none;border:none;color:var(--text);cursor:pointer;font-family:inherit;font-size:12px;transition:background .15s}
 .block-btn:hover{background:var(--bg3)}
 .block-btn .badge{font-size:10px;padding:1px 5px;border-radius:3px;font-weight:600;white-space:nowrap}
@@ -46,57 +82,118 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .badge-arith{background:#9e6a0333;color:var(--orange)}
 .badge-cmp{background:#8b5cf633;color:var(--purple)}
 .badge-data{background:#39d2c033;color:var(--cyan)}
+.badge-comp{background:#f778ba33;color:var(--pink)}
+.badge-mem{background:#c5855a33;color:var(--sienna)}
 .badge-flow{background:#da363333;color:var(--red)}
-.block-btn .size{color:var(--dim);font-size:10px;margin-left:auto}
+.badge-fb{background:#c5855a33;color:var(--sienna)}
+.badge-comment{background:#8b949e33;color:var(--dim)}
 
-#canvas-wrap{flex:1;overflow-y:auto;border-right:1px solid var(--border)}
-#canvas{padding:8px;min-height:100%;display:flex;flex-direction:column;gap:3px}
-.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--dim);text-align:center;padding:40px 20px}
-.empty-state .icon{font-size:48px;opacity:.3;margin-bottom:12px}
+#canvas-wrap{flex:1;overflow-y:auto;border-right:1px solid var(--border);background:var(--bg);position:relative}
+#canvas{background:var(--bg);position:relative;min-height:100%;padding:50px 20px 20px 60px;display:flex;flex-direction:column;gap:2px}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--dim);text-align:center;padding:60px 40px}
+.empty-state .icon{font-size:64px;opacity:.3;margin-bottom:16px}
+.empty-state h2{font-size:18px;color:var(--text);margin-bottom:8px}
+.empty-state p{font-size:12px;color:var(--dim);line-height:1.6}
+.empty-state .hint{margin-top:16px;padding:12px 16px;background:var(--bg2);border-radius:6px;font-size:11px}
+.empty-state .hint strong{color:var(--accent)}
 
-.program-block{background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:0 28px 0 0;display:flex;align-items:center;gap:6px;position:relative;transition:border-color .15s;border-left:3px solid var(--dim);min-height:26px}
-.program-block.cat-sys{border-left-color:var(--blue);background:linear-gradient(90deg,#1f6feb0d,var(--bg2) 40%)}
-.program-block.cat-reg{border-left-color:var(--green);background:linear-gradient(90deg,#2386360d,var(--bg2) 40%)}
-.program-block.cat-arith{border-left-color:var(--orange);background:linear-gradient(90deg,#9e6a030d,var(--bg2) 40%)}
-.program-block.cat-cmp{border-left-color:var(--purple);background:linear-gradient(90deg,#8b5cf60d,var(--bg2) 40%)}
-.program-block.cat-flow{border-left-color:var(--red);background:linear-gradient(90deg,#da36330d,var(--bg2) 40%)}
-.program-block.cat-data{border-left-color:var(--cyan);background:linear-gradient(90deg,#39d2c00d,var(--bg2) 40%)}
-.program-block:hover{border-color:var(--dim)}
-.program-block .block-main{display:flex;align-items:center;gap:6px;padding:4px 8px;flex:1;min-width:0;flex-wrap:wrap}
-.program-block .block-num{color:var(--dim);font-size:10px;font-weight:400;min-width:16px;text-align:right;flex-shrink:0}
-.program-block .tag{font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600;text-transform:uppercase;flex-shrink:0}
-.program-block .block-name{font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0}
-.program-block .rwx-warn{font-size:9px;padding:1px 5px;border-radius:3px;background:#9e6a0333;color:var(--warn);flex-shrink:0}
-.program-block .byte-info{font-size:10px;color:var(--dim);font-weight:400;flex-shrink:0}
-.program-block .params{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-.program-block .params label{font-size:10px;color:var(--dim);min-width:fit-content}
-.program-block .params select,.program-block .params input[type="number"],.program-block .params input[type="text"]{font-family:inherit;font-size:11px;padding:1px 4px;border-radius:3px;border:1px solid var(--border);background:var(--bg);color:var(--text);max-width:100px;height:20px}
-.program-block .params input[type="text"]{max-width:160px}
-.program-block .params input[type="number"]{width:56px}
-.program-block .params select{cursor:pointer;height:20px}
-.program-block .corner-actions{position:absolute;top:0;right:0;display:flex;flex-direction:row;flex-shrink:0}
-.program-block .corner-actions button{background:var(--bg3);border:1px solid var(--border);border-top:none;color:var(--dim);cursor:pointer;font-size:13px;width:22px;height:18px;display:flex;align-items:center;justify-content:center;padding:0}
-.program-block .corner-actions button:first-child{border-radius:0 0 0 4px}
-.program-block .corner-actions button:last-child{border-radius:0 0 4px 0}
-.program-block .corner-actions button.del-btn{background:var(--red);color:#fff;font-weight:700;border-color:var(--red);font-size:11px}
-.program-block .corner-actions button.del-btn:hover{background:#da3633}
-.program-block .corner-actions button:hover:not(.del-btn){color:var(--text);background:var(--blue);border-color:var(--blue)}
-.program-block .asm-preview{font-size:10px;color:var(--dim);white-space:pre-wrap;line-height:1.3;padding:0 8px 4px 8px;display:none}
+#arch-tabs{position:absolute;top:10px;left:20px;display:flex;gap:6px;z-index:10;padding-bottom:1px}
+#arch-tabs::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--border)}
+.arch-tab{padding:6px 14px;font-size:11px;font-weight:600;border-radius:6px 6px 0 0;cursor:pointer;transition:all .15s;border:1px solid var(--border);border-bottom:none;background:var(--bg3);color:var(--dim);position:relative}
+.arch-tab:not(.active)::before{content:'TODO';position:absolute;top:-2px;right:-2px;font-size:8px;background:#d29922;color:#000;padding:1px 3px;border-radius:3px;font-weight:700}
+.arch-tab.active{background:var(--bg);color:var(--text);border-color:var(--border);z-index:1}
+.arch-tab.active::before{content:'WIP';position:absolute;top:-2px;right:-2px;font-size:8px;background:var(--blue);color:#fff;padding:1px 3px;border-radius:3px;font-weight:700}
+.arch-tab:hover:not(.active):not(.todo){background:var(--bg2);color:var(--text)}
+.arch-tab.todo{cursor:not-allowed;opacity:.6}
+.arch-tab.todo::before{background:var(--dim)}
+
+#canvas-wrap{flex:1;overflow-y:auto;overflow-x:hidden;background:var(--bg);position:relative;min-width:400px}
+#canvas{background:var(--bg);position:relative;min-height:100%;padding:55px 20px 20px 60px;display:flex;flex-direction:column;gap:2px}
+
+.palette-block-btn{display:flex;align-items:center;gap:6px;width:100%;padding:5px 10px;text-align:left;background:none;border:none;color:var(--text);cursor:grab;font-family:inherit;font-size:11px;transition:background .1s,transform .1s;border-radius:4px;margin-bottom:2px}
+.palette-block-btn:hover{background:var(--bg3);transform:translateX(2px)}
+.palette-block-btn:active{cursor:grabbing}
+.palette-block-btn .badge{font-size:9px;padding:1px 4px;border-radius:3px;font-weight:700;white-space:nowrap}
+.palette-block-btn .size{color:var(--dim);font-size:9px;margin-left:auto;font-family:monospace}
+.palette-block-btn.block-incompatible{opacity:.4;cursor:not-allowed;text-decoration:line-through;color:var(--dim)}
+.palette-block-btn.block-incompatible .badge{opacity:.5}
+.palette-block-btn.block-incompatible:hover{background:var(--bg);transform:none}
+
+.program-block{display:flex;align-items:center;gap:6px;position:relative;min-height:32px;border-radius:6px;margin-bottom:4px;padding:6px 12px 6px 28px;max-width:480px;cursor:grab;user-select:none;border:none;box-shadow:2px 2px 0 rgba(0,0,0,.3);transition:transform .1s,box-shadow .1s}
+.program-block:hover{transform:translateX(3px);box-shadow:4px 4px 0 rgba(0,0,0,.25)}
+.program-block:active{cursor:grabbing}
+.program-block.selected{box-shadow:0 0 0 4px #fff,0 0 24px rgba(88,166,255,.7),4px 4px 0 rgba(0,0,0,.4)!important;transform:translateX(6px)!important;z-index:10!important;position:relative;filter:brightness(1.25)}
+
+.program-block.cat-sys{background:#1f6feb}
+.program-block.cat-reg{background:#238636}
+.program-block.cat-arith{background:#d29922;color:#000}
+.program-block.cat-cmp{background:#8b5cf6}
+.program-block.cat-flow{background:#da3633}
+.program-block.cat-data{background:#39d2c0;color:#000}
+.program-block.cat-mem{background:#c5855a}
+.program-block.cat-fb{background:#c5855a}
+.program-block.cat-comment{background:var(--bg3);opacity:.8;border:1px dashed var(--dim)}
+.program-block.cat-comment .block-name{color:var(--dim);font-style:italic}
+
+.program-block::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:0;height:0;border-style:solid}
+.program-block:not(.cat-comment)::before{border-width:8px 0 8px 10px;border-color:transparent transparent transparent rgba(0,0,0,.3)}
+
+.program-block .block-main{display:flex;align-items:center;gap:6px;flex:1;min-width:0;flex-wrap:wrap}
+.program-block .block-num{color:rgba(255,255,255,.5);font-size:9px;font-weight:700;min-width:14px;text-align:right;flex-shrink:0;font-family:monospace}
+.program-block.cat-arith .block-num,
+.program-block.cat-data .block-num{color:rgba(0,0,0,.4)}
+.program-block .tag{font-size:9px;padding:1px 4px;border-radius:3px;font-weight:700;text-transform:uppercase;flex-shrink:0;background:rgba(0,0,0,.2);color:inherit}
+.program-block .block-name{font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0;color:inherit}
+.program-block .rwx-warn{font-size:9px;padding:1px 4px;border-radius:3px;background:rgba(0,0,0,.2);color:#d29922;font-weight:600}
+.program-block .byte-info{font-size:9px;color:rgba(255,255,255,.6);font-weight:400;flex-shrink:0}
+.program-block.cat-arith .byte-info,
+.program-block.cat-data .byte-info{color:rgba(0,0,0,.5)}
+.program-block .params{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.program-block .params label{font-size:9px;color:rgba(255,255,255,.6);min-width:fit-content}
+.program-block.cat-arith .params label,
+.program-block.cat-data .params label{color:rgba(0,0,0,.6)}
+.program-block .params select,.program-block .params input[type="number"],.program-block .params input[type="text"]{font-family:inherit;font-size:10px;padding:1px 4px;border-radius:3px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.2);color:inherit;max-width:80px;height:18px}
+.program-block .params input[type="text"]{max-width:120px}
+.program-block .params input[type="number"]{width:50px}
+.program-block .params select{cursor:pointer;height:18px}
+.program-block .params select option{background:var(--bg2);color:var(--text)}
+
+.program-block .corner-actions{position:absolute;top:-8px;right:-8px;display:flex;flex-direction:row;opacity:0;transition:opacity .15s}
+.program-block:hover .corner-actions{opacity:1}
+.program-block .corner-actions button{background:var(--bg2);border:1px solid var(--border);color:var(--dim);cursor:pointer;font-size:11px;width:20px;height:20px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:4px}
+.program-block .corner-actions button:hover{color:#fff;background:var(--blue);border-color:var(--blue)}
+.program-block .corner-actions button.del-btn{color:var(--red)}
+.program-block .corner-actions button.del-btn:hover{background:var(--red);border-color:var(--red)}
+
+.program-block .asm-preview{font-size:10px;color:rgba(255,255,255,.7);white-space:pre-wrap;line-height:1.3;padding:4px 8px;display:none;background:rgba(0,0,0,.2);border-radius:4px;margin-top:4px}
 .program-block.open .asm-preview{display:block}
-.program-block .expand-btn{cursor:pointer;color:var(--dim);font-size:10px;padding:0 2px;flex-shrink:0}
-.program-block .expand-btn:hover{color:var(--text)}
-.program-block .block-check{flex-shrink:0;accent-color:var(--blue);cursor:pointer;width:14px;height:14px;margin:0}
-.program-block.selected{outline:1px solid var(--blue);outline-offset:-1px}
-.sel-bar{background:var(--bg3);border-bottom:1px solid var(--border);padding:4px 12px;display:none;align-items:center;gap:6px;font-size:11px;color:var(--dim)}
+.program-block.cat-arith .asm-preview,
+.program-block.cat-data .asm-preview{color:rgba(0,0,0,.7)}
+.program-block .expand-btn{cursor:pointer;color:rgba(255,255,255,.5);font-size:10px;padding:0 4px;flex-shrink:0}
+.program-block .expand-btn:hover{color:#fff}
+.program-block.cat-arith .expand-btn,
+.program-block.cat-data .expand-btn{color:rgba(0,0,0,.4)}
+.program-block.cat-arith .expand-btn:hover,
+.program-block.cat-data .expand-btn:hover{color:rgba(0,0,0,.8)}
+.program-block .block-check{flex-shrink:0;accent-color:#fff;cursor:pointer;width:12px;height:12px;margin:0}
+
+.empty-state{background:var(--bg);border:2px dashed var(--border);border-radius:12px;padding:60px 40px}
+.empty-state .icon{font-size:64px;opacity:.3;margin-bottom:16px}
+.empty-state h2{font-size:18px;color:var(--text);margin-bottom:8px}
+.empty-state p{font-size:12px;color:var(--dim);line-height:1.6}
+.empty-state .hint{margin-top:16px;padding:12px 16px;background:var(--bg2);border-radius:6px;font-size:11px}
+.empty-state .hint strong{color:var(--accent)}
+
+.sel-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:6px 16px;display:none;align-items:center;gap:8px;font-size:11px;color:var(--dim)}
 .sel-bar.visible{display:flex}
-.sel-bar .sel-btn{font-family:inherit;font-size:11px;padding:3px 8px;border-radius:4px;border:1px solid var(--border);background:var(--bg2);color:var(--text);cursor:pointer}
+.sel-bar .sel-btn{font-family:inherit;font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer}
 .sel-bar .sel-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
 .sel-bar .sel-btn.danger{border-color:#f8514944;color:var(--red)}
 .sel-bar .sel-btn.danger:hover{background:var(--red);color:#fff;border-color:var(--red)}
 .sel-bar .sel-count{color:var(--accent);font-weight:600}
-.sel-bar .sel-sep{color:var(--border);margin:0 2px}
+.sel-bar .sel-sep{color:var(--border);margin:0 4px}
 
-#output{width:380px;min-width:380px;overflow-y:auto;background:var(--bg2);display:flex;flex-direction:column}
+#output{width:380px;min-width:380px;overflow-y:auto;overflow-x:hidden;background:var(--bg2);display:flex;flex-direction:column;position:relative}
 .output-section{padding:8px 12px;border-bottom:1px solid var(--border)}
 .output-section h3{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:6px}
 .info-grid{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:11px}
@@ -117,50 +214,153 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:6px;font-size:12px;z-index:999;transition:opacity .3s;pointer-events:none}
 .toast.success{background:var(--green);color:#000}
 .toast.error{background:var(--red);color:#fff}
+.toast.warning{background:var(--warn);color:#000}
+
+.validation-panel{padding:8px 12px;border-bottom:1px solid var(--border)}
+.validation-panel.has-errors{background:var(--red);color:#fff}
+.validation-panel.has-errors h3{color:#fff}
+.validation-panel.has-errors .validation-error{color:#fff;font-weight:600}
+.validation-panel.has-errors .validation-warning{color:#ffd700}
+.validation-panel.has-errors .block-ref{color:#ffcccc}
+.validation-panel.has-warnings{background:#9e6a03;color:#fff}
+.validation-panel.has-warnings h3{color:#fff}
+.validation-panel.has-warnings .validation-warning{color:#fff;font-weight:600}
+.validation-panel.has-warnings .block-ref{color:#ffe8b0}
+.validation-panel h3{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:6px}
+.validation-list{font-size:11px;line-height:1.5;max-height:150px;overflow-y:auto}
+.validation-item{padding:2px 0}
+.validation-error{color:var(--red)}
+.validation-warning{color:var(--warn)}
+.validation-success{color:var(--green)}
+.validation-item .block-ref{color:var(--dim);font-size:10px}
+
+.block-detail-panel{padding:8px 12px;border-bottom:1px solid var(--border);display:none}
+.block-detail-panel.visible{display:block}
+.block-detail-panel h3{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:6px}
+.block-detail-section{margin-bottom:8px}
+.block-detail-section h4{font-size:10px;color:var(--dim);margin-bottom:2px;text-transform:uppercase}
+.block-detail-section p,.block-detail-section li{font-size:11px;color:var(--text);line-height:1.4}
+.block-detail-section ul{margin:0;padding-left:16px}
+.block-detail-section .todo{color:var(--warn);font-style:italic}
+.block-detail-section .code{font-family:'SFMono-Regular','Consolas','Liberation Mono','Menlo',monospace;font-size:10px;background:var(--bg);padding:1px 4px;border-radius:3px}
+
+#palette.collapsed{width:0;min-width:0;overflow-y:hidden;border-right:none}
+#palette.collapsed > *{display:none}
+#palette.collapsed + .panel-toggle{min-width:6px}
+
+.panel-toggle{width:6px;min-width:6px;background:var(--bg2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;border:none;color:var(--dim);font-size:10px;user-select:none;align-self:stretch}
+.panel-toggle:hover{background:var(--blue);color:#fff}
+.panel-toggle span{transition:transform .2s}
+
+#output.collapsed{width:0;min-width:0;overflow-y:hidden}
+#output.collapsed > *{display:none}
+
+.resize-handle{position:absolute;top:0;bottom:0;width:5px;z-index:15;cursor:col-resize;transition:background .15s}
+.resize-handle:hover,.resize-handle.active{background:var(--blue);width:5px}
+.resize-handle.palette-resize{right:-3px}
+.resize-handle.output-resize{left:-3px}
+
+.block-btn{position:relative}
+.block-btn[data-hint]:hover::after{content:attr(data-hint);position:absolute;left:100%;top:50%;transform:translateY(-50%);background:var(--bg);border:1px solid var(--border);padding:2px 6px;font-size:10px;white-space:nowrap;z-index:10;border-radius:3px;margin-left:8px}
+
+.program-block{cursor:grab}
+.program-block:active{cursor:grabbing}
+.program-block.dragging{opacity:.5;border-style:dashed}
+.program-block.drag-over{border-top:3px solid var(--blue);margin-top:12px;box-shadow:0 -4px 12px rgba(88,166,255,.3);transition:margin .15s}
+.program-block.drag-over-after{border-bottom:3px solid var(--blue);margin-bottom:12px;box-shadow:0 4px 12px rgba(88,166,255,.3);transition:margin .15s}
+.program-block.range-select{background:var(--blue)33}
+
+#add-block-modal .position-options{display:flex;flex-direction:column;gap:6px}
+#add-block-modal .position-option{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:4px;cursor:pointer;transition:all .15s}
+#add-block-modal .position-option:hover{background:var(--bg3);border-color:var(--blue)}
+#add-block-modal .position-option.selected{background:var(--blue)22;border-color:var(--blue)}
+#add-block-modal .position-option input[type="number"]{width:50px}
+#add-block-modal .position-option .label{flex:1;font-size:12px}
+#add-block-modal .position-option .desc{font-size:10px;color:var(--dim)}
+
+.context-menu{position:fixed;background:var(--bg2);border:1px solid var(--border);border-radius:4px;min-width:160px;z-index:1000;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.context-menu-item{padding:8px 12px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.context-menu-item:hover{background:var(--blue);color:#fff}
+.context-menu-item.disabled{color:var(--dim);pointer-events:none}
+.context-menu-separator{border-top:1px solid var(--border);margin:4px 0}
+.context-menu-item .shortcut{color:var(--dim);font-size:10px;margin-left:auto}
+.context-menu-item:hover .shortcut{color:#fff8}
+
+#multi-add-modal .quick-add{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+#multi-add-modal .quick-add button{font-size:10px;padding:3px 8px;border-radius:3px;background:var(--bg3);border:1px solid var(--border);color:var(--text);cursor:pointer}
+#multi-add-modal .quick-add button:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+.sel-bar .insert-pos{display:flex;align-items:center;gap:4px}
+.sel-bar .insert-pos input{width:40px;font-family:inherit;font-size:11px;padding:2px 4px;border-radius:3px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+
+.palette-block-btn{display:flex;align-items:center;gap:8px;width:100%;padding:6px 12px;text-align:left;background:none;border:none;color:var(--text);cursor:grab;font-family:inherit;font-size:12px;transition:background .15s}
+.palette-block-btn:hover{background:var(--bg3)}
+.palette-block-btn:active{cursor:grabbing}
+.palette-block-btn .badge{font-size:10px;padding:1px 5px;border-radius:3px;font-weight:600;white-space:nowrap}
+.palette-block-btn .size{color:var(--dim);font-size:10px;margin-left:auto}
+.palette-drag-ghost{position:fixed;pointer-events:none;z-index:9999;opacity:.8;background:var(--bg2);border:1px solid var(--blue);border-radius:4px;padding:4px 10px;font-size:12px;color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+#canvas.drag-over{border:2px dashed var(--blue);outline:4px solid rgba(88,166,255,.15);outline-offset:0;border-radius:8px}
 </style>
 </head>
 <body>
 
 <header>
   <div class="menubar">
-    <div class="logo">
+    <div class="logo" onclick="showAbout()" style="cursor:pointer" title="About slop-assembly">
       <img src="icon.svg" alt="slop-assembly" width="24" height="24">
       <div><h1>slop-assembly</h1></div>
     </div>
-    <div class="menu-group">
-      <button class="menu-btn" onclick="newProject()">New</button>
-      <select id="presets" title="Load preset program">
-        <option value="">Presets</option>
-        <optgroup label="Basics">
-          <option value="exit42">Exit(42)</option>
-          <option value="hello">Hello World</option>
-          <option value="multi_write">Multi-write</option>
-          <option value="stderr">Stderr</option>
-        </optgroup>
-        <optgroup label="Arithmetic">
-          <option value="add1plus1">1+1=2</option>
-          <option value="arith_exit">Arith exit(7)</option>
-          <option value="div_exit">42/6 exit(7)</option>
-        </optgroup>
-        <optgroup label="I/O & RWX">
-          <option value="echo">Echo Input</option>
-          <option value="echo_nl">Echo + newline</option>
-        </optgroup>
-        <optgroup label="Control Flow">
-          <option value="countdown">Countdown loop</option>
-          <option value="cmp_skip">CMP skip</option>
-        </optgroup>
-      </select>
+    <div class="search-bar">
+      <input type="text" id="program-search" placeholder="Search program blocks...">
     </div>
-<div class="menu-group" style="margin-left:auto">
-      <button class="menu-btn" onclick="showSaveDialog()" style="background:var(--sel);border-color:var(--blue);color:#fff">Download</button>
-      <button class="menu-btn" onclick="copyPrintf()">Copy printf</button>
+    <div class="menu-right">
+      <div class="menu-group">
+        <button class="menu-btn" onclick="showMultiAddModal()"><span class="icon">+</span> Add Block</button>
+        <div class="menu-sep"></div>
+        <button class="menu-btn" onclick="validateAndShow()"><span class="icon">&#10003;</span> Validate</button>
+        <div class="menu-sep"></div>
+        <select id="presets" title="Load preset program">
+          <option value="">Presets</option>
+          <optgroup label="Basics">
+            <option value="exit42"> Exit(42)</option>
+            <option value="hello">Hello World</option>
+            <option value="multi_write">Multi-write</option>
+            <option value="stderr">Stderr</option>
+          </optgroup>
+          <optgroup label="Arithmetic">
+            <option value="add1plus1">1+1=2</option>
+            <option value="arith_exit">Arith exit(7)</option>
+            <option value="div_exit">42/6 exit(7)</option>
+          </optgroup>
+          <optgroup label="I/O & RWX">
+            <option value="echo">Echo Input</option>
+            <option value="echo_nl">Echo + newline</option>
+          </optgroup>
+          <optgroup label="Control Flow">
+            <option value="countdown">Countdown loop</option>
+            <option value="cmp_skip">CMP skip</option>
+          </optgroup>
+          <optgroup label="Framebuffer">
+            <option value="fb_window">FB Window (black, loop)</option>
+          </optgroup>
+        </select>
+        <div class="menu-sep"></div>
+        <button class="menu-btn" onclick="showCreateBlockDialog()"><span class="icon">&#9998;</span> Create</button>
+        <button class="menu-btn" onclick="showSaveDialog()"><span class="icon">&#8595;</span> Download</button>
+        <div class="menu-sep"></div>
+        <button class="menu-btn" onclick="undo()" id="undo-btn" disabled title="Undo (Ctrl+Z)"><span class="icon">&#8630;</span></button>
+        <button class="menu-btn" onclick="redo()" id="redo-btn" disabled title="Redo (Ctrl+Y)"><span class="icon">&#8631;</span></button>
+        <button class="menu-btn danger" onclick="newProject()"><span class="icon">&#8635;</span> New</button>
+      </div>
     </div>
   </div>
 </header>
 
 <div class="sel-bar" id="sel-bar">
   <span class="sel-count" id="sel-count">0 selected</span>
+  <span class="sel-sep">|</span>
+  <button class="sel-btn" onclick="moveSelected(-1)" title="Move selected up">&#9650;</button>
+  <button class="sel-btn" onclick="moveSelected(1)" title="Move selected down">&#9660;</button>
   <span class="sel-sep">|</span>
   <button class="sel-btn" onclick="copySelected()">Copy</button>
   <button class="sel-btn danger" onclick="cutSelected()">Cut</button>
@@ -169,50 +369,61 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
   <span class="sel-sep">|</span>
   <button class="sel-btn" onclick="selectAll()">All</button>
   <button class="sel-btn" onclick="deselectAll()">None</button>
+  <span class="sel-sep">|</span>
+  <span style="color:var(--dim);font-size:10px">Click to select | Drag to reorder | Right-click for options | Ctrl+B/Ctrl+] toggle</span>
 </div>
 
 <div class="main">
   <div id="palette">
-    <h3 class="cat-sys">Syscalls</h3>
-    <button class="block-btn" onclick="addBlock('exit_imm')"><span class="badge badge-sys">exit</span>Exit (imm)<span class="size">16B</span></button>
-    <button class="block-btn" onclick="addBlock('exit_reg')"><span class="badge badge-sys">exit</span>Exit (rdi)<span class="size">9B</span></button>
-    <button class="block-btn" onclick="addBlock('write_string')"><span class="badge badge-sys">write</span>Print string<span class="size">32+N</span></button>
-    <button class="block-btn" onclick="addBlock('syscall_write')"><span class="badge badge-sys">write</span>Syscall write<span class="size">30B</span></button>
-    <button class="block-btn" onclick="addBlock('read_string')"><span class="badge badge-sys" style="background:#9e6a0333;color:#d29922">read</span>Read string<span class="size">55B+buf</span></button>
-    <button class="block-btn" onclick="addBlock('write_back')"><span class="badge badge-sys" style="background:#9e6a0333;color:#d29922">write</span>Write back<span class="size">26B</span></button>
+    <div class="resize-handle palette-resize" data-target="palette" data-min="120" data-max="400"></div>
+    <div class="palette-search">
+      <input type="text" id="block-search" placeholder="e.g. tag:syscall rwx mov">
+    </div>
+    <div id="palette-blocks"></div>
+  </div>
 
-    <h3 class="cat-reg">Register</h3>
-    <button class="block-btn" onclick="addBlock('mov_imm')"><span class="badge badge-reg">mov</span>MOV imm<span class="size">7B</span></button>
-    <button class="block-btn" onclick="addBlock('mov_reg')"><span class="badge badge-reg">mov</span>MOV reg<span class="size">3B</span></button>
-    <button class="block-btn" onclick="addBlock('xor_zero')"><span class="badge badge-reg">xor</span>XOR zero<span class="size">3B</span></button>
-    <button class="block-btn" onclick="addBlock('inc_reg')"><span class="badge badge-reg">inc</span>INC<span class="size">3B</span></button>
-    <button class="block-btn" onclick="addBlock('dec_reg')"><span class="badge badge-reg">dec</span>DEC<span class="size">3B</span></button>
-
-    <h3 class="cat-arith">Arithmetic</h3>
-    <button class="block-btn" onclick="addBlock('add_imm')"><span class="badge badge-arith">add</span>ADD imm<span class="size">4B</span></button>
-    <button class="block-btn" onclick="addBlock('sub_imm')"><span class="badge badge-arith">sub</span>SUB imm<span class="size">4B</span></button>
-    <button class="block-btn" onclick="addBlock('div_reg')"><span class="badge badge-arith">div</span>DIV reg<span class="size">6B</span></button>
-
-    <h3 class="cat-cmp">Compare</h3>
-    <button class="block-btn" onclick="addBlock('cmp_imm')"><span class="badge badge-cmp">cmp</span>CMP imm8<span class="size">4B</span></button>
-    <button class="block-btn" onclick="addBlock('cmp_imm32')"><span class="badge badge-cmp">cmp</span>CMP imm32<span class="size">7B</span></button>
-    <button class="block-btn" onclick="addBlock('test_zero')"><span class="badge badge-cmp">test</span>TEST zero<span class="size">3B</span></button>
-
-    <h3 class="cat-flow">Control Flow</h3>
-    <button class="block-btn" onclick="addBlock('jmp_block')"><span class="badge badge-flow">jmp</span>JMP to #<span class="size">5B</span></button>
-    <button class="block-btn" onclick="addBlock('jcc_block')"><span class="badge badge-flow">jcc</span>Conditional jmp<span class="size">6B</span></button>
-
-    <h3 class="cat-data">Data</h3>
-    <button class="block-btn" onclick="addBlock('data_string')"><span class="badge badge-data">data</span>String<span class="size">var</span></button>
+  <div class="panel-toggle palette-toggle" onclick="togglePanel('palette')" title="Toggle palette (Ctrl+B)">
+    <span>&#9664;</span>
   </div>
 
   <div id="canvas-wrap">
+    <div id="arch-tabs">
+      <div class="arch-tab active" data-arch="x86_64" onclick="switchArch('x86_64')">x86_64 Linux</div>
+      <div class="arch-tab todo" data-arch="aarch64" onclick="switchArch('aarch64')">ARM64 Linux</div>
+      <div class="arch-tab todo" data-arch="i386" onclick="switchArch('i386')">x86 32-bit</div>
+      <div class="arch-tab todo" data-arch="x86_64_win" onclick="switchArch('x86_64_win')">x86_64 Windows</div>
+      <div class="arch-tab todo" data-arch="aarch64_win" onclick="switchArch('aarch64_win')">ARM64 Windows</div>
+    </div>
     <div id="canvas">
-<div class="empty-state"><div class="icon">+</div><div>Click blocks from the palette to add them here</div><div style="margin-top:4px;font-size:11px">Or load a preset from the menu bar</div></div>
+<div class="empty-state">
+  <div class="icon">+</div>
+  <h2>Start Building</h2>
+  <p>Drag blocks from the palette to start creating your program</p>
+  <div class="hint">
+    <strong>Tip:</strong> Right-click palette blocks for quick options<br>
+    Drag blocks between others to insert at that position
+  </div>
+</div>
     </div>
   </div>
 
+  <div class="panel-toggle output-toggle" onclick="togglePanel('output')" title="Toggle output panel (Ctrl+])">
+    <span>&#9654;</span>
+  </div>
+
   <div id="output">
+    <div class="resize-handle output-resize" data-target="output" data-min="280" data-max="600"></div>
+    <div class="output-search">
+      <input type="text" id="output-search" placeholder="Search hex dump...">
+    </div>
+    <div class="validation-panel" id="validation-panel" style="display:none">
+      <h3>Validation</h3>
+      <div class="validation-list" id="validation-list"></div>
+    </div>
+    <div class="block-detail-panel" id="block-detail-panel">
+      <h3>Block Details</h3>
+      <div id="block-detail-content"></div>
+    </div>
     <div class="output-section">
       <h3>Binary Info</h3>
       <dl class="info-grid" id="bin-info">
@@ -260,6 +471,17 @@ const CONDITIONS = [
 const JCC_OPCODES = {je:0x84,jne:0x85,jg:0x8f,jge:0x8d,jl:0x8c,jle:0x8e,jb:0x82,jbe:0x86,ja:0x87,jae:0x83};
 const BUFSIZE = 256;
 
+function hexToBytes(hex) {
+  hex = hex.replace(/\s/g, '');
+  if (hex.startsWith('0x') || hex.startsWith('0X')) hex = hex.slice(2);
+  if (hex.length % 2 !== 0) hex = '0' + hex;
+  const bytes = [];
+  for (let i = 0; i < hex.length; i += 2) {
+    bytes.push(parseInt(hex.substr(i, 2), 16));
+  }
+  return new Uint8Array(bytes);
+}
+
 const ELF_HEADER_RX = [
   0x7f,0x45,0x4c,0x46, 0x02,0x01,0x01,0x00, 0x00,0x00,0x00,0x00, 0x00,0x00,0x00,0x00,
   0x02,0x00, 0x3e,0x00, 0x01,0x00,0x00,0x00,
@@ -301,6 +523,47 @@ let assembled = null;
 let selectedIds = new Set();
 let clipboard = null;
 
+let undoStack = [];
+let redoStack = [];
+const MAX_HISTORY = Infinity;
+
+function snapshot() {
+  return program.map(b => ({ type: b.type, params: JSON.parse(JSON.stringify(b.params)), id: b.id }));
+}
+
+function pushUndo() {
+  undoStack.push(snapshot());
+  redoStack = [];
+  updateUndoButtons();
+}
+
+function undo() {
+  if (undoStack.length === 0) return;
+  redoStack.push(snapshot());
+  program = undoStack.pop();
+  blockId = program.length > 0 ? Math.max(...program.map(b => b.id)) + 1 : 0;
+  updateUndoButtons();
+  render();
+  assemble();
+}
+
+function redo() {
+  if (redoStack.length === 0) return;
+  undoStack.push(snapshot());
+  program = redoStack.pop();
+  blockId = program.length > 0 ? Math.max(...program.map(b => b.id)) + 1 : 0;
+  updateUndoButtons();
+  render();
+  assemble();
+}
+
+function updateUndoButtons() {
+  const ub = document.getElementById('undo-btn');
+  const rb = document.getElementById('redo-btn');
+  if (ub) ub.disabled = undoStack.length === 0;
+  if (rb) rb.disabled = redoStack.length === 0;
+}
+
 function regSelect(id, selected, label) {
   let html = label ? `<label>${label}</label>` : '';
   html += `<select id="${id}">`;
@@ -326,28 +589,43 @@ function checkInput(id, val, label) {
 }
 
 function blockTargetSelect(id, selected) {
-  let html = `<label>#</label><select id="${id}"><option value="">jump target</option>`;
-  program.forEach((b, i) => {
-    const def = blockDefs[b.type];
-    html += `<option value="${i+1}"${selected===(i+1)?' selected':''}>${i+1}: ${def.name}</option>`;
-  });
-  html += '</select>';
-  return html;
+  return `<label>#</label><input type="number" id="${id}" value="${selected || ''}" min="1" max="${program.length}" placeholder="block #" style="width:60px">`;
 }
+
+let currentArch = 'x86_64';
+const blockArchs = {};
+function blockTypeArchs(type) { return blockArchs[type] || ['x86_64']; }
+function blockWorksOnCurrentArch(type) { return blockTypeArchs(type).includes(currentArch); }
 
 const blockDefs = {
   exit_imm: {
-    name: 'Exit', tag: 'syscall', tagClass: 'badge-sys', desc: 'Exit with immediate code',
-    params: [{id:'code',type:'number',label:'code',def:0,min:0,max:255}],
+    name: 'Exit (imm)', tag: 'syscall', tagClass: 'badge-sys', desc: 'Exit with hardcoded code',
+    detail: {
+      what: 'Terminates the process immediately with the specified exit code. This is the standard way to end a Linux program.',
+      crossPlatform: {}
+    },
+    params: [
+      {id:'code',type:'number',label:'code',def:0,min:0,max:255}
+    ],
     asmPreview: p => `mov rdi, ${p.code}\nmov rax, 60\nsyscall`,
     generate: p => {
-      const c = p.code & 0xff;
+      const c = p.code;
       return new Uint8Array([
         0x48,0xc7,0xc7, c,0x00,0x00,0x00,
         0x48,0xc7,0xc0, 0x3c,0x00,0x00,0x00,
         0x0f,0x05
       ]);
-    }
+    },
+    reads: () => [],
+    writes: () => []
+  },
+  exit_reg: {
+    name: 'Exit (rdi)', tag: 'syscall', tagClass: 'badge-sys', desc: 'Exit with code from rdi',
+    params: [],
+    asmPreview: () => `mov rax, 60\nsyscall`,
+    generate: () => new Uint8Array([0x48,0xc7,0xc0,0x3c,0x00,0x00,0x00, 0x0f,0x05]),
+    reads: () => ['rdi'],
+    writes: () => []
   },
   exit_reg: {
     name: 'Exit (rdi)', tag: 'syscall', tagClass: 'badge-sys', desc: 'Exit with code from rdi',
@@ -357,6 +635,11 @@ const blockDefs = {
   },
   write_string: {
     name: 'Print string', tag: 'syscall', tagClass: 'badge-sys', desc: 'Write string to fd via syscall',
+    detail: {
+      what: 'Writes a text string to a file descriptor using the Linux write(2) syscall. The string is embedded inline after a short jump.',
+      composition: ['mov rax, 1 (syscall number)', 'mov rdi, fd', 'lea rsi, [rip+data]', 'mov rdx, length', 'syscall', 'jmp past_data', 'db "string"'],
+      crossPlatform: {}
+    },
     params: [
       {id:'fd',type:'fd',label:'fd',def:1},
       {id:'text',type:'text',label:'text',def:'Hello, World!'},
@@ -369,8 +652,8 @@ const blockDefs = {
     generate: p => {
       let text = p.text;
       if (p.newline) text += '\n';
-      const data = new TextEncoder().encode(text);
-      const len = data.length;
+      const textBytes = new TextEncoder().encode(text);
+      const len = textBytes.length;
       const fd = p.fd;
       if (len <= 127) {
         const disp = 11;
@@ -381,22 +664,39 @@ const blockDefs = {
           0x48,0xc7,0xc2, len&0xff,(len>>8)&0xff,(len>>16)&0xff,(len>>24)&0xff,
           0x0f,0x05,
           0xeb, len&0xff,
-          ...data
+          ...textBytes
         ]);
       } else {
         const disp = 14;
-        const jmpRel = len;
         return new Uint8Array([
           0x48,0xc7,0xc0, 0x01,0x00,0x00,0x00,
           0x48,0xc7,0xc7, fd&0xff,0x00,0x00,0x00,
           0x48,0x8d,0x35, disp&0xff,(disp>>8)&0xff,(disp>>16)&0xff,(disp>>24)&0xff,
           0x48,0xc7,0xc2, len&0xff,(len>>8)&0xff,(len>>16)&0xff,(len>>24)&0xff,
           0x0f,0x05,
-          0xe9, jmpRel&0xff,(jmpRel>>8)&0xff,(jmpRel>>16)&0xff,(jmpRel>>24)&0xff,
-          ...data
+          0xe9, len&0xff,(len>>8)&0xff,(len>>16)&0xff,(len>>24)&0xff,
+          ...textBytes
         ]);
       }
-    }
+    },
+    reads: () => [],
+    writes: () => ['rax','rdi','rsi','rdx']
+  },
+  data_hex: {
+    name: 'Hex data', tag: 'data', tagClass: 'badge-data', desc: 'Embed raw hex bytes in binary',
+    params: [{id:'hex',type:'text',label:'hex',def:'01000040'}],
+    asmPreview: p => `db 0x${p.hex.replace(/\s/g,'')}`,
+    generate: p => hexToBytes(p.hex),
+    reads: () => [],
+    writes: () => []
+  },
+  data_dword: {
+    name: 'Dword LE', tag: 'data', tagClass: 'badge-data', desc: 'Embed 32-bit value as little-endian bytes',
+    params: [{id:'val',type:'number',label:'val',def:0,min:0,max:0xffffffff}],
+    asmPreview: p => `dd 0x${(p.val>>>0).toString(16).padStart(8,'0')}`,
+    generate: p => new Uint8Array([p.val&0xff,(p.val>>8)&0xff,(p.val>>16)&0xff,(p.val>>24)&0xff]),
+    reads: () => [],
+    writes: () => []
   },
   syscall_write: {
     name: 'Syscall write', tag: 'syscall', tagClass: 'badge-sys', desc: 'Raw write(fd, buf, len) — rsi must be set before this block',
@@ -410,7 +710,9 @@ const blockDefs = {
       0x48,0xc7,0xc7, p.fd&0xff,0x00,0x00,0x00,
       0x48,0xc7,0xc2, p.len&0xff,(p.len>>8)&0xff,(p.len>>16)&0xff,(p.len>>24)&0xff,
       0x0f,0x05
-    ])
+    ]),
+    reads: () => ['rsi'],
+    writes: () => ['rax','rdi','rdx']
   },
   read_string: {
     name: 'Read string', tag: 'syscall', tagClass: 'badge-sys', desc: 'Read from fd into BSS buffer, strip trailing newline. Result: rbx=length, rsi=buffer',
@@ -438,7 +740,9 @@ const blockDefs = {
         0x75,0x03,
         0x48,0xff,0xcb
       ]);
-    }
+    },
+    reads: () => [],
+    writes: () => ['rax','rdi','rsi','rdx','rbx']
   },
   write_back: {
     name: 'Write back', tag: 'syscall', tagClass: 'badge-sys', desc: 'Write buffer using rbx as length (from Read string). rsi=buffer, rdx=rbx',
@@ -457,17 +761,215 @@ const blockDefs = {
         0x48,0x89,0xda,
         0x0f,0x05
       ]);
-    }
+    },
+    reads: () => ['rbx'],
+    writes: () => ['rax','rdi','rsi','rdx']
+  },
+  read_raw: {
+    name: 'Read raw', tag: 'syscall', tagClass: 'badge-sys', desc: 'Read N bytes from fd into BSS buffer. Result: rax=count, rsi=buf',
+    needsRWX: true,
+    leaPatchOffset: 17,
+    params: [
+      {id:'fd',type:'fd_read',label:'fd',def:0},
+      {id:'count',type:'number',label:'count',def:8,min:1,max:65535}
+    ],
+    asmPreview: p => `mov rax, 0\nmov rdi, ${p.fd}\nlea rsi, [rip+buf]\nmov rdx, ${p.count}\nsyscall  ; rax=bytes read`,
+    generate: p => {
+      const fd = p.fd;
+      const c = p.count;
+      return new Uint8Array([
+        0x48,0xc7,0xc0, 0x00,0x00,0x00,0x00,
+        0x48,0xc7,0xc7, fd&0xff,0x00,0x00,0x00,
+        0x48,0x8d,0x35, 0,0,0,0,
+        0x48,0xc7,0xc2, c&0xff,(c>>8)&0xff,(c>>16)&0xff,(c>>24)&0xff,
+        0x0f,0x05
+      ]);
+    },
+    reads: () => [],
+    writes: () => ['rax','rdi','rsi','rdx']
+  },
+  write_bytes: {
+    name: 'Write bytes', tag: 'syscall', tagClass: 'badge-sys', desc: 'Write raw hex data to fd via syscall',
+    params: [
+      {id:'fd',type:'fd',label:'fd',def:1},
+      {id:'hex',type:'text',label:'hex',def:'01000040'}
+    ],
+    asmPreview: p => {
+      const len = hexToBytes(p.hex).length;
+      return `mov rax, 1\nmov rdi, ${p.fd}\nlea rsi, [rip+data]\nmov rdx, ${len}\nsyscall\njmp past_data\ndata: ${len} bytes`;
+    },
+    generate: p => {
+      const data = hexToBytes(p.hex);
+      const len = data.length;
+      const fd = p.fd;
+      if (len <= 127) {
+        const disp = 11;
+        return new Uint8Array([
+          0x48,0xc7,0xc0, 0x01,0x00,0x00,0x00,
+          0x48,0xc7,0xc7, fd&0xff,0x00,0x00,0x00,
+          0x48,0x8d,0x35, disp&0xff,(disp>>8)&0xff,(disp>>16)&0xff,(disp>>24)&0xff,
+          0x48,0xc7,0xc2, len&0xff,(len>>8)&0xff,(len>>16)&0xff,(len>>24)&0xff,
+          0x0f,0x05,
+          0xeb, len&0xff,
+          ...data
+        ]);
+      } else {
+        const disp = 14;
+        return new Uint8Array([
+          0x48,0xc7,0xc0, 0x01,0x00,0x00,0x00,
+          0x48,0xc7,0xc7, fd&0xff,0x00,0x00,0x00,
+          0x48,0x8d,0x35, disp&0xff,(disp>>8)&0xff,(disp>>16)&0xff,(disp>>24)&0xff,
+          0x48,0xc7,0xc2, len&0xff,(len>>8)&0xff,(len>>16)&0xff,(len>>24)&0xff,
+          0x0f,0x05,
+          0xe9, len&0xff,(len>>8)&0xff,(len>>16)&0xff,(len>>24)&0xff,
+          ...data
+        ]);
+      }
+    },
+    reads: () => [],
+    writes: () => ['rax','rdi','rsi','rdx']
+  },
+  syscall_socket: {
+    name: 'Socket', tag: 'syscall', tagClass: 'badge-sys', desc: 'Create socket. Result: rax=fd',
+    params: [
+      {id:'domain',type:'socket_domain',label:'domain',def:1},
+      {id:'socktype',type:'socket_type',label:'type',def:1},
+      {id:'protocol',type:'number',label:'proto',def:0,min:0,max:255}
+    ],
+    asmPreview: p => {
+      const dn = {1:'AF_UNIX',2:'AF_INET',10:'AF_INET6'};
+      const tn = {1:'SOCK_STREAM',2:'SOCK_DGRAM'};
+      return `mov rax, 41\nmov rdi, ${dn[p.domain]||p.domain}\nmov rsi, ${tn[p.socktype]||p.socktype}\nmov rdx, ${p.protocol}\nsyscall  ; rax = socket fd`;
+    },
+    generate: p => new Uint8Array([
+      0x48,0xc7,0xc0, 41,0x00,0x00,0x00,
+      0x48,0xc7,0xc7, p.domain&0xff,0x00,0x00,0x00,
+      0x48,0xc7,0xc6, p.socktype&0xff,0x00,0x00,0x00,
+      0x48,0xc7,0xc2, p.protocol&0xff,0x00,0x00,0x00,
+      0x0f,0x05
+    ]),
+    reads: () => [],
+    writes: () => ['rax','rdi','rsi','rdx']
+  },
+  syscall_connect: {
+    name: 'Connect (UNIX)', tag: 'syscall', tagClass: 'badge-sys', desc: 'Connect socket to UNIX path. rdi must be set to fd before this block',
+    params: [
+      {id:'path',type:'text',label:'path',def:'/tmp/.X11-unix/X0'}
+    ],
+    asmPreview: p => {
+      const pb = new TextEncoder().encode(p.path);
+      const al = 2 + pb.length + 1;
+      return `mov rax, 42\nlea rsi, [rip+data]\nmov rdx, ${al}\nsyscall  ; rdi must be socket fd\njmp past_data\ndata: sockaddr_un{AF_UNIX, "${p.path.replace(/"/g,'\\"')}"}`;
+    },
+    generate: p => {
+      const pathBytes = new TextEncoder().encode(p.path);
+      const addrlen = 2 + pathBytes.length + 1;
+      const saData = [0x01, 0x00, ...pathBytes, 0x00];
+      if (addrlen <= 127) {
+        const disp = 11;
+        return new Uint8Array([
+          0x48,0xc7,0xc0, 0x2a,0x00,0x00,0x00,
+          0x48,0x8d,0x35, disp&0xff,(disp>>8)&0xff,(disp>>16)&0xff,(disp>>24)&0xff,
+          0x48,0xc7,0xc2, addrlen&0xff,(addrlen>>8)&0xff,(addrlen>>16)&0xff,(addrlen>>24)&0xff,
+          0x0f,0x05,
+          0xeb, saData.length&0xff,
+          ...saData
+        ]);
+      } else {
+        const disp = 14;
+        return new Uint8Array([
+          0x48,0xc7,0xc0, 0x2a,0x00,0x00,0x00,
+          0x48,0x8d,0x35, disp&0xff,(disp>>8)&0xff,(disp>>16)&0xff,(disp>>24)&0xff,
+          0x48,0xc7,0xc2, addrlen&0xff,(addrlen>>8)&0xff,(addrlen>>16)&0xff,(addrlen>>24)&0xff,
+          0x0f,0x05,
+          0xe9, saData.length&0xff,(saData.length>>8)&0xff,(saData.length>>16)&0xff,(saData.length>>24)&0xff,
+          ...saData
+        ]);
+      }
+    },
+    reads: () => ['rdi'],
+    writes: () => ['rax','rsi','rdx']
+  },
+  fb_create_window: {
+    name: 'Create window (framebuffer)', tag: 'fb', tagClass: 'badge-comp', desc: 'Open /dev/fb0, mmap framebuffer, clear to black, loop forever. RWX required.',
+    needsRWX: true,
+    leaPatchOffset: 60,
+    params: [],
+    asmPreview: () => `mov rax, 2\nlea rdi, [rip+path]\nmov rsi, 2\nxor rdx, rdx\nsyscall  ; open(/dev/fb0, O_RDWR)\njmp short past_path\npath: db "/dev/fb0", 0\npast_path:\nmov r8, rax\nmov rax, 16\nmov rdi, r8\nmov rsi, 0x4600\nlea rdx, [rip+buf]\nsyscall  ; ioctl(fd, FBIOGET_VSCREENINFO, buf)\nmov rbp, rdx\nmov eax, [rbp]\nimul eax, [rbp+4]\nimul eax, [rbp+24]\nshr eax, 3\nmov rsi, rax\nxor rdi, rdi\nmov rdx, 3\nmov r10d, 1\nxor r9, r9\nmov rax, 9\nsyscall  ; mmap(NULL, size, R|W, SHARED, fd, 0)\nmov rdi, rax\nmov rcx, rsi\nxor rax, rax\nrep stosb  ; clear to black\n.loop:\njmp .loop`,
+    generate: () => {
+      const pathStr = new TextEncoder().encode('/dev/fb0\x00');
+      return new Uint8Array([
+        0x48,0xc7,0xc0, 0x02,0x00,0x00,0x00,
+        0x48,0x8d,0x3d, 0x0e,0x00,0x00,0x00,
+        0x48,0xc7,0xc6, 0x02,0x00,0x00,0x00,
+        0x48,0x31,0xd2,
+        0x0f,0x05,
+        0xeb, pathStr.length,
+        ...pathStr,
+        0x49,0x89,0xc0,
+        0x48,0xc7,0xc0, 0x10,0x00,0x00,0x00,
+        0x4c,0x89,0xc7,
+        0x48,0xc7,0xc6, 0x00,0x46,0x00,0x00,
+        0x48,0x8d,0x15, 0x00,0x00,0x00,0x00,
+        0x0f,0x05,
+        0x48,0x89,0xd5,
+        0x8b,0x45,0x00,
+        0x0f,0xaf,0x45,0x04,
+        0x0f,0xaf,0x45,0x18,
+        0xc1,0xe8,0x03,
+        0x48,0x89,0xc6,
+        0x48,0x31,0xff,
+        0x48,0xc7,0xc2, 0x03,0x00,0x00,0x00,
+        0x41,0xba, 0x01,0x00,0x00,0x00,
+        0x4d,0x31,0xc9,
+        0x48,0xc7,0xc0, 0x09,0x00,0x00,0x00,
+        0x0f,0x05,
+        0x48,0x89,0xc7,
+        0x48,0x89,0xf1,
+        0x48,0x31,0xc0,
+        0xf3,0xaa,
+        0xeb,0xfe
+      ]);
+    },
+    reads: () => [],
+    writes: () => ['rax','rcx','rdx','rsi','rdi']
+  },
+  loop: {
+    name: 'Loop (dec+jnz)', tag: 'loop', tagClass: 'badge-flow', desc: 'Decrement register and jump back if not zero. Place at end of loop body',
+    detail: {
+      what: 'Decrements a register and jumps back to an earlier block if the result is not zero. This creates a simple counted loop.',
+      composition: ['dec reg', 'jnz target'],
+      notes: 'Place this block at the end of the loop body. The target should be the first block of the loop. The counter register must be initialized before the loop.',
+      crossPlatform: {}
+    },
+    params: [
+      {id:'reg',type:'reg',label:'reg',def:'rbx'},
+      {id:'target',type:'target',label:'back to',def:1}
+    ],
+    jumpPatch: {offsetInBlock: 5, size: 4},
+    asmPreview: p => `dec ${p.reg}\njnz block #${p.target}`,
+    generate: p => new Uint8Array([
+      0x48, 0xff, 0xc8|REG_MAP[p.reg],
+      0x0f, 0x85, 0,0,0,0
+    ]),
+    reads: p => [p.reg],
+    writes: p => [p.reg]
   },
   mov_imm: {
     name: 'MOV imm', tag: 'reg', tagClass: 'badge-reg', desc: 'Move immediate value to register',
+    detail: {
+      what: 'Moves a 32-bit immediate value into a 64-bit register with zero-extension. The most common way to load small constants.',
+      crossPlatform: {}
+    },
     params: [{id:'reg',type:'reg',label:'dst',def:'rax'},{id:'val',type:'number',label:'val',def:1,min:0,max:0x7fffffff}],
     asmPreview: p => `mov ${p.reg}, ${p.val}`,
     generate: p => {
       const r = REG_MAP[p.reg];
       const v = p.val;
       return new Uint8Array([0x48,0xc7, 0xc0|r, v&0xff,(v>>8)&0xff,(v>>16)&0xff,(v>>24)&0xff]);
-    }
+    },
+    reads: () => [],
+    writes: p => [p.reg]
   },
   mov_reg: {
     name: 'MOV reg', tag: 'reg', tagClass: 'badge-reg', desc: 'Move register to register',
@@ -477,7 +979,9 @@ const blockDefs = {
       const d = REG_MAP[p.dst];
       const s = REG_MAP[p.src];
       return new Uint8Array([0x48, 0x89, 0xc0|(s<<3)|d]);
-    }
+    },
+    reads: p => [p.src],
+    writes: p => [p.dst]
   },
   xor_zero: {
     name: 'XOR zero', tag: 'reg', tagClass: 'badge-reg', desc: 'Zero a register (xor reg, reg)',
@@ -486,31 +990,68 @@ const blockDefs = {
     generate: p => {
       const r = REG_MAP[p.reg];
       return new Uint8Array([0x48, 0x31, 0xc0|(r<<3)|r]);
-    }
+    },
+    reads: () => [],
+    writes: p => [p.reg]
   },
   inc_reg: {
     name: 'INC', tag: 'reg', tagClass: 'badge-reg', desc: 'Increment register',
     params: [{id:'reg',type:'reg',label:'reg',def:'rax'}],
     asmPreview: p => `inc ${p.reg}`,
-    generate: p => new Uint8Array([0x48, 0xff, 0xc0|REG_MAP[p.reg]])
+    generate: p => new Uint8Array([0x48, 0xff, 0xc0|REG_MAP[p.reg]]),
+    reads: p => [p.reg],
+    writes: p => [p.reg]
   },
   dec_reg: {
     name: 'DEC', tag: 'reg', tagClass: 'badge-reg', desc: 'Decrement register',
     params: [{id:'reg',type:'reg',label:'reg',def:'rax'}],
     asmPreview: p => `dec ${p.reg}`,
-    generate: p => new Uint8Array([0x48, 0xff, 0xc8|REG_MAP[p.reg]])
+    generate: p => new Uint8Array([0x48, 0xff, 0xc8|REG_MAP[p.reg]]),
+    reads: p => [p.reg],
+    writes: p => [p.reg]
+  },
+  mov_abs: {
+    name: 'MOVABS', tag: 'reg', tagClass: 'badge-reg', desc: 'Load 64-bit address/constant to register',
+    params: [{id:'reg',type:'reg',label:'dst',def:'rax'},{id:'val',type:'text',label:'val',def:'0x400000'}],
+    asmPreview: p => `movabs ${p.reg}, ${p.val}`,
+    generate: p => {
+      const r = REG_MAP[p.reg];
+      const v = parseInt(p.val.trim(), p.val.trim().startsWith('0x') ? 16 : 10) >>> 0;
+      const hi = Math.floor(parseInt(p.val.trim(), p.val.trim().startsWith('0x') ? 16 : 10) / 0x100000000) >>> 0;
+      return new Uint8Array([
+        0x48, 0xb8|r, v&0xff,(v>>8)&0xff,(v>>16)&0xff,(v>>24)&0xff,
+        hi&0xff,(hi>>8)&0xff,(hi>>16)&0xff,(hi>>24)&0xff
+      ]);
+    },
+    reads: () => [],
+    writes: p => [p.reg]
   },
   add_imm: {
     name: 'ADD imm', tag: 'arith', tagClass: 'badge-arith', desc: 'Add immediate to register',
     params: [{id:'reg',type:'reg',label:'reg',def:'rax'},{id:'val',type:'number',label:'val',def:1,min:-128,max:127}],
     asmPreview: p => `add ${p.reg}, ${p.val}`,
-    generate: p => new Uint8Array([0x48, 0x83, 0xc0|REG_MAP[p.reg], p.val&0xff])
+    generate: p => new Uint8Array([0x48, 0x83, 0xc0|REG_MAP[p.reg], p.val&0xff]),
+    reads: p => [p.reg],
+    writes: p => [p.reg]
   },
   sub_imm: {
     name: 'SUB imm', tag: 'arith', tagClass: 'badge-arith', desc: 'Subtract immediate from register',
     params: [{id:'reg',type:'reg',label:'reg',def:'rax'},{id:'val',type:'number',label:'val',def:1,min:-128,max:127}],
     asmPreview: p => `sub ${p.reg}, ${p.val}`,
-    generate: p => new Uint8Array([0x48, 0x83, 0xe8|REG_MAP[p.reg], p.val&0xff])
+    generate: p => new Uint8Array([0x48, 0x83, 0xe8|REG_MAP[p.reg], p.val&0xff]),
+    reads: p => [p.reg],
+    writes: p => [p.reg]
+  },
+  bswap: {
+    name: 'BSWAP', tag: 'byte', tagClass: 'badge-byte', desc: 'Byte-swap 32-bit register (convert MSB to LSB and vice versa)',
+    params: [{id:'reg',type:'reg',label:'reg',def:'rax'}],
+    asmPreview: p => `bswap ${p.reg}`,
+    generate: p => {
+      const r = REG_MAP[p.reg];
+      return new Uint8Array([0x0f, 0xc8|r]);
+    },
+    reads: p => [p.reg],
+    writes: p => [p.reg]
   },
   div_reg: {
     name: 'DIV reg', tag: 'arith', tagClass: 'badge-arith', desc: 'Divide rdx:rax by register. rax=quotient, rdx=remainder. Clobbers rax!',
@@ -519,13 +1060,41 @@ const blockDefs = {
     generate: p => {
       const r = REG_MAP[p.reg];
       return new Uint8Array([0x48, 0x31, 0xd2, 0x48, 0xf7, 0xf0|r]);
-    }
+    },
+    reads: p => ['rax', p.reg],
+    writes: () => ['rax','rdx']
+  },
+  and_imm32: {
+    name: 'AND imm32', tag: 'arith', tagClass: 'badge-arith', desc: 'AND register with 32-bit mask',
+    params: [{id:'reg',type:'reg',label:'reg',def:'rax'},{id:'val',type:'number',label:'mask',def:0xff,min:0,max:0xffffffff}],
+    asmPreview: p => `and ${p.reg}, 0x${(p.val>>>0).toString(16)}`,
+    generate: p => new Uint8Array([0x48, 0x81, 0xe0|REG_MAP[p.reg], p.val&0xff,(p.val>>8)&0xff,(p.val>>16)&0xff,(p.val>>24)&0xff]),
+    reads: p => [p.reg],
+    writes: p => [p.reg]
+  },
+  or_imm32: {
+    name: 'OR imm32', tag: 'arith', tagClass: 'badge-arith', desc: 'OR register with 32-bit value',
+    params: [{id:'reg',type:'reg',label:'reg',def:'rax'},{id:'val',type:'number',label:'val',def:0,min:0,max:0xffffffff}],
+    asmPreview: p => `or ${p.reg}, 0x${(p.val>>>0).toString(16)}`,
+    generate: p => new Uint8Array([0x48, 0x81, 0xc8|REG_MAP[p.reg], p.val&0xff,(p.val>>8)&0xff,(p.val>>16)&0xff,(p.val>>24)&0xff]),
+    reads: p => [p.reg],
+    writes: p => [p.reg]
+  },
+  shr_imm: {
+    name: 'SHR imm', tag: 'arith', tagClass: 'badge-arith', desc: 'Shift register right by N bits',
+    params: [{id:'reg',type:'reg',label:'reg',def:'rax'},{id:'val',type:'number',label:'n',def:8,min:0,max:63}],
+    asmPreview: p => `shr ${p.reg}, ${p.val}`,
+    generate: p => new Uint8Array([0x48, 0xc1, 0xe8|REG_MAP[p.reg], p.val&0xff]),
+    reads: p => [p.reg],
+    writes: p => [p.reg]
   },
   cmp_imm: {
     name: 'CMP imm8', tag: 'cmp', tagClass: 'badge-cmp', desc: 'Compare register with imm8 (-128..127)',
     params: [{id:'reg',type:'reg',label:'reg',def:'rax'},{id:'val',type:'number',label:'val',def:0,min:-128,max:127}],
     asmPreview: p => `cmp ${p.reg}, ${p.val}`,
-    generate: p => new Uint8Array([0x48, 0x83, 0xf8|REG_MAP[p.reg], p.val&0xff])
+    generate: p => new Uint8Array([0x48, 0x83, 0xf8|REG_MAP[p.reg], p.val&0xff]),
+    reads: p => [p.reg],
+    writes: () => []
   },
   cmp_imm32: {
     name: 'CMP imm32', tag: 'cmp', tagClass: 'badge-cmp', desc: 'Compare register with 32-bit immediate',
@@ -535,7 +1104,9 @@ const blockDefs = {
       const r = REG_MAP[p.reg];
       const v = p.val;
       return new Uint8Array([0x48, 0x81, 0xf8|r, v&0xff,(v>>8)&0xff,(v>>16)&0xff,(v>>24)&0xff]);
-    }
+    },
+    reads: p => [p.reg],
+    writes: () => []
   },
   test_zero: {
     name: 'TEST zero', tag: 'cmp', tagClass: 'badge-cmp', desc: 'Test register for zero',
@@ -544,14 +1115,65 @@ const blockDefs = {
     generate: p => {
       const r = REG_MAP[p.reg];
       return new Uint8Array([0x48, 0x85, 0xc0|(r<<3)|r]);
-    }
+    },
+    reads: p => [p.reg],
+    writes: () => []
+  },
+  cmp_byte: {
+    name: 'CMP byte[reg+N]', tag: 'cmp', tagClass: 'badge-cmp', desc: 'Compare byte at [reg+offset] with immediate (for event type dispatch)',
+    params: [{id:'reg',type:'reg',label:'base',def:'rsi'},{id:'offset',type:'number',label:'off',def:0,min:-128,max:127},{id:'value',type:'number',label:'val',def:0,min:0,max:255}],
+    asmPreview: p => `cmp byte [${p.reg}+${p.offset}], 0x${p.value.toString(16)}`,
+    generate: p => {
+      const r = REG_MAP[p.reg];
+      const off = p.offset & 0xff;
+      if (r === 4) {
+        return new Uint8Array([0x80, 0x3c, 0x24, off, p.value&0xff]);
+      }
+      return new Uint8Array([0x80, 0x78|r, off, p.value&0xff]);
+    },
+    reads: p => [p.reg],
+    writes: () => []
+  },
+  load_byte: {
+    name: 'Load byte', tag: 'mem', tagClass: 'badge-mem', desc: 'Load byte from [base+offset] into register (zero-extended to 64-bit)',
+    params: [{id:'dst',type:'reg',label:'dst',def:'rax'},{id:'base',type:'reg',label:'base',def:'rsi'},{id:'offset',type:'number',label:'off',def:0,min:0,max:127}],
+    asmPreview: p => `movzx ${p.dst}, byte [${p.base}+${p.offset}]`,
+    generate: p => {
+      const d = REG_MAP[p.dst];
+      const b = REG_MAP[p.base];
+      const off = p.offset & 0xff;
+      if (b === 4) {
+        return new Uint8Array([0x48, 0x0f, 0xb6, 0x44|(d<<3), 0x24, off]);
+      }
+      return new Uint8Array([0x48, 0x0f, 0xb6, 0x40|(d<<3)|b, off]);
+    },
+    reads: p => [p.base],
+    writes: p => [p.dst]
+  },
+  load_dword: {
+    name: 'Load dword', tag: 'mem', tagClass: 'badge-mem', desc: 'Load dword from [base+offset] into register (zero-extended to 64-bit)',
+    params: [{id:'dst',type:'reg',label:'dst',def:'rax'},{id:'base',type:'reg',label:'base',def:'rsi'},{id:'offset',type:'number',label:'off',def:0,min:0,max:127}],
+    asmPreview: p => `mov ${p.dst}, dword [${p.base}+${p.offset}]`,
+    generate: p => {
+      const d = REG_MAP[p.dst];
+      const b = REG_MAP[p.base];
+      const off = p.offset & 0xff;
+      if (b === 4) {
+        return new Uint8Array([0x8b, 0x44|(d<<3), 0x24, off]);
+      }
+      return new Uint8Array([0x8b, 0x40|(d<<3)|b, off]);
+    },
+    reads: p => [p.base],
+    writes: p => [p.dst]
   },
   jmp_block: {
     name: 'JMP to block', tag: 'flow', tagClass: 'badge-flow', desc: 'Unconditional jump to block number',
     params: [{id:'target',type:'target',label:'go to',def:1}],
     jumpPatch: {offsetInBlock: 1, size: 4},
     asmPreview: p => `jmp block #${p.target}`,
-    generate: p => new Uint8Array([0xe9, 0,0,0,0])
+    generate: p => new Uint8Array([0xe9, 0,0,0,0]),
+    reads: () => [],
+    writes: () => []
   },
   jcc_block: {
     name: 'Conditional jmp', tag: 'flow', tagClass: 'badge-flow', desc: 'Conditional jump to block number',
@@ -561,7 +1183,9 @@ const blockDefs = {
     generate: p => {
       const opcode = JCC_OPCODES[p.cond] || 0x85;
       return new Uint8Array([0x0f, opcode, 0,0,0,0]);
-    }
+    },
+    reads: () => [],
+    writes: () => []
   },
   data_string: {
     name: 'String data', tag: 'data', tagClass: 'badge-data', desc: 'Embed string data in binary',
@@ -573,7 +1197,7 @@ const blockDefs = {
     asmPreview: p => {
       let t = p.text;
       if (p.newline) t += '\\n';
-      if (p.nullterm) t += '\\0';
+      if (p.nullterm) t += '\0';
       return `db "${p.text.replace(/"/g,'\\"')}"${p.newline?' + \\n':''}${p.nullterm?' + \\0':''}`;
     },
     generate: p => {
@@ -581,11 +1205,158 @@ const blockDefs = {
       if (p.newline) text += '\n';
       if (p.nullterm) text += '\0';
       return new TextEncoder().encode(text);
-    }
+    },
+    reads: () => [],
+    writes: () => []
+  },
+  lea_buf: {
+    name: 'LEA buf', tag: 'mem', tagClass: 'badge-mem', desc: 'Load BSS buffer address into register',
+    needsRWX: true,
+    leaPatchOffset: 3,
+    params: [{id:'reg',type:'reg',label:'dst',def:'rsi'}],
+    asmPreview: p => `lea ${p.reg}, [rip+buf]`,
+    generate: p => {
+      const r = REG_MAP[p.reg];
+      const modrm = [0x05,0x0d,0x15,0x1d,0x2d,0x35,0x3d][r];
+      return new Uint8Array([0x48, 0x8d, modrm, 0,0,0,0]);
+    },
+    reads: () => [],
+    writes: p => [p.reg]
+  },
+  store_dword: {
+    name: 'Store dword', tag: 'mem', tagClass: 'badge-mem', desc: 'Store 32-bit register to [base+offset]',
+    params: [
+      {id:'src',type:'reg',label:'src',def:'rax'},
+      {id:'base',type:'reg',label:'base',def:'rsi'},
+      {id:'offset',type:'number',label:'off',def:0,min:-128,max:127}
+    ],
+    asmPreview: p => `mov dword [${p.base}+${p.offset}], ${p.src}`,
+    generate: p => {
+      const s = REG_MAP[p.src];
+      const b = REG_MAP[p.base];
+      const off = p.offset & 0xff;
+      if (b === 4) {
+        return new Uint8Array([0x89, 0x44|(s<<3), 0x24, off]);
+      }
+      return new Uint8Array([0x89, 0x40|(s<<3)|b, off]);
+    },
+    reads: p => [p.src, p.base],
+    writes: () => []
+  },
+  store_byte_imm: {
+    name: 'Store byte', tag: 'mem', tagClass: 'badge-mem', desc: 'Store immediate byte to [base+offset]',
+    params: [
+      {id:'base',type:'reg',label:'base',def:'rsi'},
+      {id:'offset',type:'number',label:'off',def:0,min:-128,max:127},
+      {id:'value',type:'number',label:'val',def:0,min:0,max:255}
+    ],
+    asmPreview: p => `mov byte [${p.base}+${p.offset}], 0x${p.value.toString(16)}`,
+    generate: p => {
+      const b = REG_MAP[p.base];
+      const off = p.offset & 0xff;
+      const val = p.value & 0xff;
+      if (b === 4) {
+        return new Uint8Array([0xc6, 0x44, 0x24, off, val]);
+      }
+      return new Uint8Array([0xc6, 0x40|b, off, val]);
+    },
+    reads: p => [p.base],
+    writes: () => []
+  },
+  read_raw_dyn: {
+    name: 'Read raw (fd←rdi)', tag: 'syscall', tagClass: 'badge-sys', desc: 'Read N bytes from fd in rdi into BSS buffer. Set rdi before this block',
+    needsRWX: true,
+    leaPatchOffset: 10,
+    params: [
+      {id:'count',type:'number',label:'count',def:8,min:1,max:65535}
+    ],
+    asmPreview: p => `; rdi must hold fd\nmov rax, 0\nlea rsi, [rip+buf]\nmov rdx, ${p.count}\nsyscall  ; rax=bytes read`,
+    generate: p => {
+      const c = p.count;
+      return new Uint8Array([
+        0x48,0xc7,0xc0, 0x00,0x00,0x00,0x00,
+        0x48,0x8d,0x35, 0,0,0,0,
+        0x48,0xc7,0xc2, c&0xff,(c>>8)&0xff,(c>>16)&0xff,(c>>24)&0xff,
+        0x0f,0x05
+      ]);
+    },
+    reads: () => ['rdi'],
+    writes: () => ['rax','rsi','rdx']
+  },
+  write_bytes_dyn: {
+    name: 'Write bytes (fd←rdi)', tag: 'syscall', tagClass: 'badge-sys', desc: 'Write raw hex data to fd in rdi. Set rdi before this block',
+    params: [
+      {id:'hex',type:'text',label:'hex',def:'01000040'}
+    ],
+    asmPreview: p => {
+      const len = hexToBytes(p.hex).length;
+      return `; rdi must hold fd\nmov rax, 1\nlea rsi, [rip+data]\nmov rdx, ${len}\nsyscall\njmp past_data\ndata: ${len} bytes`;
+    },
+    generate: p => {
+      const data = hexToBytes(p.hex);
+      const len = data.length;
+      if (len <= 127) {
+        const disp = 11;
+        return new Uint8Array([
+          0x48,0xc7,0xc0, 0x01,0x00,0x00,0x00,
+          0x48,0x8d,0x35, disp&0xff,(disp>>8)&0xff,(disp>>16)&0xff,(disp>>24)&0xff,
+          0x48,0xc7,0xc2, len&0xff,(len>>8)&0xff,(len>>16)&0xff,(len>>24)&0xff,
+          0x0f,0x05,
+          0xeb, len&0xff,
+          ...data
+        ]);
+      } else {
+        const disp = 14;
+        return new Uint8Array([
+          0x48,0xc7,0xc0, 0x01,0x00,0x00,0x00,
+          0x48,0x8d,0x35, disp&0xff,(disp>>8)&0xff,(disp>>16)&0xff,(disp>>24)&0xff,
+          0x48,0xc7,0xc2, len&0xff,(len>>8)&0xff,(len>>16)&0xff,(len>>24)&0xff,
+          0x0f,0x05,
+          0xe9, len&0xff,(len>>8)&0xff,(len>>16)&0xff,(len>>24)&0xff,
+          ...data
+        ]);
+      }
+    },
+    reads: () => ['rdi'],
+    writes: () => ['rax','rsi','rdx']
+  },
+  shl_imm: {
+    name: 'SHL imm', tag: 'arith', tagClass: 'badge-arith', desc: 'Shift register left by immediate bits',
+    params: [{id:'reg',type:'reg',label:'reg',def:'rax'},{id:'val',type:'number',label:'n',def:8,min:0,max:63}],
+    asmPreview: p => `shl ${p.reg}, ${p.val}`,
+    generate: p => new Uint8Array([0x48, 0xc1, 0xe0|REG_MAP[p.reg], p.val&0xff]),
+    reads: p => [p.reg],
+    writes: p => [p.reg]
+  },
+  or_reg: {
+    name: 'OR reg', tag: 'arith', tagClass: 'badge-arith', desc: 'OR src register into dst register (dst |= src)',
+    params: [{id:'dst',type:'reg',label:'dst',def:'rax'},{id:'src',type:'reg',label:'src',def:'rcx'}],
+    asmPreview: p => `or ${p.dst}, ${p.src}`,
+    generate: p => {
+      const d = REG_MAP[p.dst];
+      const s = REG_MAP[p.src];
+      return new Uint8Array([0x48, 0x09, 0xc0|(s<<3)|d]);
+    },
+    reads: p => [p.dst, p.src],
+    writes: p => [p.dst]
+  },
+  comment: {
+    name: 'Comment', tag: 'note', tagClass: 'badge-comment', desc: 'Non-executable comment block for documentation',
+    detail: {
+      what: 'A non-executable block used to document your program. Comments generate zero bytes and do not affect the binary, offsets, or jump targets.',
+      notes: 'Use comments to explain logic, mark sections, or leave TODOs. They are skipped during assembly and validation.',
+      crossPlatform: {}
+    },
+    params: [{id:'text',type:'text',label:'',def:'Add your comment here'}],
+    asmPreview: p => `; ${p.text}`,
+    generate: p => new Uint8Array([]),
+    reads: () => [],
+    writes: () => []
   }
 };
 
 function addBlock(type) {
+  pushUndo();
   const def = blockDefs[type];
   const params = {};
   def.params.forEach(p => { params[p.id] = p.def; });
@@ -595,6 +1366,7 @@ function addBlock(type) {
 }
 
 function removeBlock(id) {
+  pushUndo();
   program = program.filter(b => b.id !== id);
   render();
   assemble();
@@ -612,12 +1384,84 @@ function toggleBlock(id) {
   }
 }
 
+function showBlockDetail(id) {
+  const block = program.find(b => b.id === id);
+  if (!block) return;
+  const def = blockDefs[block.type];
+  const detail = def.detail || {};
+  const panel = document.getElementById('block-detail-panel');
+  const content = document.getElementById('block-detail-content');
+
+  let html = '';
+
+  if (detail.what) {
+    html += `<div class="block-detail-section"><h4>What it does</h4><p>${detail.what}</p></div>`;
+  }
+
+  if (detail.composition && detail.composition.length > 0) {
+    html += `<div class="block-detail-section"><h4>Composition</h4><ul>`;
+    detail.composition.forEach(c => {
+      html += `<li><span class="code">${c}</span></li>`;
+    });
+    html += `</ul></div>`;
+  }
+
+  if (detail.crossPlatform) {
+    html += `<div class="block-detail-section"><h4>Cross-Platform</h4>`;
+    if (detail.crossPlatform.arm) {
+      html += `<p>ARM: <span class="code">${detail.crossPlatform.arm}</span></p>`;
+    } else {
+      html += `<p class="todo">ARM equivalent — TODO</p>`;
+    }
+    if (detail.crossPlatform.windows) {
+      html += `<p>Windows: <span class="code">${detail.crossPlatform.windows}</span></p>`;
+    } else {
+      html += `<p class="todo">Windows equivalent — TODO</p>`;
+    }
+    html += `</div>`;
+  } else {
+    html += `<div class="block-detail-section"><h4>Cross-Platform</h4><p class="todo">Cross-platform equivalents — TODO</p></div>`;
+  }
+
+  if (detail.notes) {
+    html += `<div class="block-detail-section"><h4>Notes</h4><p>${detail.notes}</p></div>`;
+  }
+
+  content.innerHTML = html || '<p style="font-size:11px;color:var(--dim)">No additional details for this block.</p>';
+  panel.classList.add('visible');
+}
+
 function moveBlock(id, dir) {
+  pushUndo();
   const idx = program.findIndex(b => b.id === id);
   if (idx < 0) return;
   const newIdx = idx + dir;
   if (newIdx < 0 || newIdx >= program.length) return;
   [program[idx], program[newIdx]] = [program[newIdx], program[idx]];
+  render();
+  assemble();
+}
+
+function moveSelected(dir) {
+  if (selectedIds.size === 0) return;
+  pushUndo();
+  const selectedIndices = program
+    .map((b, i) => selectedIds.has(b.id) ? i : -1)
+    .filter(i => i >= 0)
+    .sort((a, b) => a - b);
+  if (selectedIndices.length === 0) return;
+  if (dir === -1 && selectedIndices[0] === 0) return;
+  if (dir === 1 && selectedIndices[selectedIndices.length - 1] === program.length - 1) return;
+  if (dir === -1) {
+    for (const idx of selectedIndices) {
+      [program[idx - 1], program[idx]] = [program[idx], program[idx - 1]];
+    }
+  } else {
+    for (let i = selectedIndices.length - 1; i >= 0; i--) {
+      const idx = selectedIndices[i];
+      [program[idx], program[idx + 1]] = [program[idx + 1], program[idx]];
+    }
+  }
   render();
   assemble();
 }
@@ -656,6 +1500,7 @@ function copySelected() {
 
 function cutSelected() {
   if (selectedIds.size === 0) return;
+  pushUndo();
   const sorted = program.filter(b => selectedIds.has(b.id));
   clipboard = sorted.map(b => ({type: b.type, params: {...b.params}}));
   program = program.filter(b => !selectedIds.has(b.id));
@@ -666,6 +1511,7 @@ function cutSelected() {
 
 function deleteSelected() {
   if (selectedIds.size === 0) return;
+  pushUndo();
   const n = selectedIds.size;
   program = program.filter(b => !selectedIds.has(b.id));
   selectedIds.clear();
@@ -678,15 +1524,12 @@ function showPasteDialog() {
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   overlay.id = 'paste-modal';
-  let opts = '<option value="0">Before block 1</option>';
-  program.forEach((b, i) => {
-    const def = blockDefs[b.type];
-    opts += `<option value="${i+1}"${i===program.length-1?' selected':''}>After block ${i+1} (${def.name})</option>`;
-  });
+  const defaultPos = program.length;
   overlay.innerHTML = `<div class="modal">
     <h3>Paste ${clipboard.length} block${clipboard.length>1?'s':''}</h3>
-    <label>Insert position</label>
-    <select id="paste-pos">${opts}</select>
+    <label>Insert after block # (0 = beginning)</label>
+    <input type="number" id="paste-pos" value="${defaultPos}" min="0" max="${program.length}" style="width:100%;margin-top:4px">
+    <div style="font-size:10px;color:var(--dim);margin-top:4px">Valid: 0 to ${program.length}</div>
     <div class="modal-actions">
       <button class="menu-btn" onclick="document.getElementById('paste-modal').remove()">Cancel</button>
       <button class="menu-btn" style="background:var(--sel);border-color:var(--blue);color:#fff" onclick="doPaste()">Paste</button>
@@ -694,10 +1537,13 @@ function showPasteDialog() {
   </div>`;
   overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
   document.body.appendChild(overlay);
+  document.getElementById('paste-pos').focus();
+  document.getElementById('paste-pos').select();
 }
 
 function doPaste() {
   if (!clipboard) return;
+  pushUndo();
   const pos = parseInt(document.getElementById('paste-pos').value);
   const overlay = document.getElementById('paste-modal');
   if (overlay) overlay.remove();
@@ -708,7 +1554,540 @@ function doPaste() {
   showToast(`Pasted ${clipboard.length} block${clipboard.length>1?'s':''}`, 'success');
 }
 
+let pendingBlockType = null;
+
+function showAddBlockModal(type) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'add-block-modal';
+  const def = blockDefs[type];
+  const selCount = selectedIds.size;
+  const selMax = program.length > 0 ? Math.max(...program.map((b,i) => selectedIds.has(b.id) ? i : -1)) + 1 : 0;
+  overlay.innerHTML = `<div class="modal">
+    <h3>Add: ${def.name}</h3>
+    <div class="position-options">
+      <label class="position-option selected" data-pos="end">
+        <input type="radio" name="pos" value="end" checked>
+        <div class="label">End <span style="color:var(--dim)">(+)</span></div>
+        <div class="desc">Append to bottom</div>
+      </label>
+      <label class="position-option" data-pos="start">
+        <input type="radio" name="pos" value="start">
+        <div class="label">Start <span style="color:var(--dim)">(top)</span></div>
+        <div class="desc">Insert at position 1</div>
+      </label>
+      ${selCount > 0 ? `
+      <label class="position-option" data-pos="after-sel">
+        <input type="radio" name="pos" value="after-sel">
+        <div class="label">After selection <span style="color:var(--dim)">(${selMax})</span></div>
+        <div class="desc">Insert after last selected block</div>
+      </label>` : ''}
+      <label class="position-option" data-pos="pos">
+        <input type="radio" name="pos" value="pos">
+        <div class="label">At position</div>
+        <input type="number" id="add-pos" value="${program.length + 1}" min="1" max="${Math.max(1, program.length + 1)}">
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button class="menu-btn" onclick="document.getElementById('add-block-modal').remove()">Cancel</button>
+      <button class="menu-btn" onclick="confirmAddBlock('${type}')" style="background:var(--sel);border-color:var(--blue);color:#fff">Add</button>
+    </div>
+  </div>`;
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+  document.querySelectorAll('#add-block-modal .position-option').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('#add-block-modal .position-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      const radio = el.querySelector('input[type="radio"]');
+      if (radio) radio.checked = true;
+      if (el.dataset.pos === 'pos') document.getElementById('add-pos').focus();
+    });
+  });
+}
+
+function confirmAddBlock(type) {
+  pushUndo();
+  const selected = document.querySelector('#add-block-modal input[name="pos"]:checked');
+  if (!selected) return;
+  
+  let pos;
+  if (selected.value === 'end') {
+    pos = program.length;
+  } else if (selected.value === 'start') {
+    pos = 0;
+  } else if (selected.value === 'after-sel') {
+    const indices = program.map((b,i) => selectedIds.has(b.id) ? i : -1).filter(i => i >= 0);
+    pos = indices.length > 0 ? Math.max(...indices) + 1 : program.length;
+  } else {
+    const posInput = document.getElementById('add-pos');
+    if (!posInput) return;
+    pos = parseInt(posInput.value) - 1;
+    pos = Math.max(0, Math.min(pos, program.length));
+  }
+  
+  const overlay = document.getElementById('add-block-modal');
+  if (overlay) overlay.remove();
+  
+  const def = blockDefs[type];
+  const params = {};
+  def.params.forEach(p => { params[p.id] = p.def; });
+  program.splice(pos, 0, { type, params, id: blockId++ });
+  render(); assemble();
+}
+
+function showMultiAddModal() {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'multi-add-modal';
+  const commonBlocks = ['exit_imm', 'write_string', 'mov_imm', 'syscall_write', 'read_string', 'jmp_block', 'jcc_block', 'cmp_imm', 'xor_zero', 'add_imm'];
+  const blockBtns = commonBlocks.map(t => {
+    const def = blockDefs[t];
+    return `<button onclick="showAddBlockModal('${t}')">${def.name}</button>`;
+  }).join('');
+  overlay.innerHTML = `<div class="modal" style="min-width:400px">
+    <h3>Quick Add Blocks</h3>
+    <div class="quick-add">${blockBtns}</div>
+    <div class="modal-actions">
+      <button class="menu-btn" onclick="document.getElementById('multi-add-modal').remove()">Close</button>
+    </div>
+  </div>`;
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+}
+
+let contextMenuTarget = null;
+
+function showContextMenu(e, id) {
+  e.preventDefault();
+  closeContextMenu();
+  contextMenuTarget = id;
+  const overlay = document.createElement('div');
+  overlay.className = 'context-menu';
+  overlay.id = 'ctx-menu';
+  const idx = program.findIndex(b => b.id === id);
+  const isFirst = idx === 0;
+  const isLast = idx === program.length - 1;
+  const def = blockDefs[program[idx].type];
+  overlay.innerHTML = `
+    <div class="context-menu-item" onclick="moveBlock(${id}, -1);closeContextMenu()" ${isFirst ? 'class="disabled"' : ''}>
+      <span>↑</span> Move up <span class="shortcut">Ctrl+↑</span>
+    </div>
+    <div class="context-menu-item" onclick="moveBlock(${id}, 1);closeContextMenu()" ${isLast ? 'class="disabled"' : ''}>
+      <span>↓</span> Move down <span class="shortcut">Ctrl+↓</span>
+    </div>
+    <div class="context-menu-separator"></div>
+    <div class="context-menu-item" onclick="duplicateBlock(${id});closeContextMenu()">
+      <span>⧉</span> Duplicate <span class="shortcut">Ctrl+D</span>
+    </div>
+    <div class="context-menu-item" onclick="toggleSelect(${id});closeContextMenu()">
+      <span>✓</span> ${selectedIds.has(id) ? 'Deselect' : 'Select'}
+    </div>
+    <div class="context-menu-item" onclick="selectRange(${idx});closeContextMenu()">
+      <span>⊞</span> Select range to here
+    </div>
+    <div class="context-menu-separator"></div>
+    <div class="context-menu-item" onclick="removeBlock(${id});closeContextMenu()">
+      <span style="color:var(--red)">✕</span> Delete <span class="shortcut">Del</span>
+    </div>
+  `;
+  overlay.style.left = Math.min(e.clientX, window.innerWidth - 180) + 'px';
+  overlay.style.top = Math.min(e.clientY, window.innerHeight - 200) + 'px';
+  document.body.appendChild(overlay);
+}
+
+function closeContextMenu() {
+  const m = document.getElementById('ctx-menu');
+  if (m) m.remove();
+  contextMenuTarget = null;
+}
+
+function duplicateBlock(id) {
+  pushUndo();
+  const idx = program.findIndex(b => b.id === id);
+  if (idx < 0) return;
+  const block = program[idx];
+  const newBlock = {type: block.type, params: {...block.params}, id: blockId++};
+  program.splice(idx + 1, 0, newBlock);
+  render(); assemble();
+  showToast(`Duplicated ${blockDefs[block.type].name}`, 'success');
+}
+
+let rangeStartIdx = -1;
+
+function selectRange(endIdx) {
+  if (rangeStartIdx < 0) return;
+  const start = Math.min(rangeStartIdx, endIdx);
+  const end = Math.max(rangeStartIdx, endIdx);
+  for (let i = start; i <= end; i++) {
+    selectedIds.add(program[i].id);
+  }
+  rangeStartIdx = -1;
+  render(); updateSelBar();
+}
+
+let draggedBlockId = null;
+
+function initCanvasEvents() {
+  const canvas = document.getElementById('canvas');
+  if (!canvas) return;
+  
+  canvas.addEventListener('dragstart', e => {
+    const block = e.target.closest('.program-block');
+    if (!block) return;
+    draggedBlockId = parseInt(block.dataset.id);
+    block.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  
+  canvas.addEventListener('dragend', e => {
+    const block = e.target.closest('.program-block');
+    if (block) block.classList.remove('dragging');
+    document.querySelectorAll('.drag-over, .drag-over-after').forEach(el => {
+      el.classList.remove('drag-over', 'drag-over-after');
+    });
+    draggedBlockId = null;
+  });
+  
+  canvas.addEventListener('dragover', e => {
+    e.preventDefault();
+    const block = e.target.closest('.program-block');
+    if (!block || parseInt(block.dataset.id) === draggedBlockId) return;
+    const rect = block.getBoundingClientRect();
+    const midY = rect.top + rect.height / 2;
+    document.querySelectorAll('.drag-over, .drag-over-after').forEach(el => {
+      el.classList.remove('drag-over', 'drag-over-after');
+    });
+    if (e.clientY < midY) {
+      block.classList.add('drag-over');
+    } else {
+      block.classList.add('drag-over-after');
+    }
+  });
+  
+  canvas.addEventListener('dragover', e => {
+    e.preventDefault();
+    const canvasWrap = document.getElementById('canvas-wrap');
+    canvasWrap.classList.add('drag-over');
+    const targetBlock = e.target.closest('.program-block');
+    if (targetBlock) {
+      document.querySelectorAll('.drag-over, .drag-over-after').forEach(el => {
+        el.classList.remove('drag-over', 'drag-over-after');
+      });
+      const rect = targetBlock.getBoundingClientRect();
+      if (e.clientY < rect.top + rect.height / 2) {
+        targetBlock.classList.add('drag-over');
+      } else {
+        targetBlock.classList.add('drag-over-after');
+      }
+    }
+  });
+  
+  canvas.addEventListener('dragleave', e => {
+    const canvasWrap = document.getElementById('canvas-wrap');
+    if (!canvasWrap.contains(e.relatedTarget)) {
+      canvasWrap.classList.remove('drag-over');
+    }
+  });
+  
+  canvas.addEventListener('drop', e => {
+    e.preventDefault();
+    const canvasWrap = document.getElementById('canvas-wrap');
+    canvasWrap.classList.remove('drag-over');
+    
+    if (draggedPaletteType) {
+      pushUndo();
+      const def = blockDefs[draggedPaletteType];
+      if (!def) return;
+      
+      const params = {};
+      def.params.forEach(p => { params[p.id] = p.def; });
+      
+      const targetBlock = e.target.closest('.program-block');
+      let insertIdx = program.length;
+      
+      if (targetBlock) {
+        const rect = targetBlock.getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
+        const targetIdx = parseInt(targetBlock.dataset.idx);
+        insertIdx = e.clientY < midY ? targetIdx : targetIdx + 1;
+      }
+      
+      program.splice(insertIdx, 0, { type: draggedPaletteType, params, id: blockId++ });
+      render();
+      assemble();
+      return;
+    }
+    
+    if (draggedCustomBlock) {
+      pushUndo();
+      const cb = getCustomBlocks()[draggedCustomBlock];
+      if (!cb) return;
+      
+      const targetBlock = e.target.closest('.program-block');
+      let insertIdx = program.length;
+      
+      if (targetBlock) {
+        const rect = targetBlock.getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
+        const targetIdx = parseInt(targetBlock.dataset.idx);
+        insertIdx = e.clientY < midY ? targetIdx : targetIdx + 1;
+      }
+      
+      const newBlocks = cb.blocks.map(b => ({type: b.type, params: {...b.params}, id: blockId++}));
+      program.splice(insertIdx, 0, ...newBlocks);
+      render();
+      assemble();
+      showToast(`Added ${cb.blocks.length} blocks`, 'success');
+      return;
+    }
+    
+    if (!draggedBlockId) return;
+    
+    pushUndo();
+    const targetBlock = e.target.closest('.program-block');
+    if (!targetBlock) return;
+    const targetId = parseInt(targetBlock.dataset.id);
+    if (targetId === draggedBlockId) return;
+    const draggedIdx = program.findIndex(b => b.id === draggedBlockId);
+    const targetIdx = program.findIndex(b => b.id === targetId);
+    if (draggedIdx < 0 || targetIdx < 0) return;
+    const rect = targetBlock.getBoundingClientRect();
+    const midY = rect.top + rect.height / 2;
+    const insertIdx = e.clientY < midY ? targetIdx : targetIdx + 1;
+    const [moved] = program.splice(draggedIdx, 1);
+    const finalIdx = insertIdx > draggedIdx ? insertIdx - 1 : insertIdx;
+    program.splice(finalIdx, 0, moved);
+    document.querySelectorAll('.drag-over, .drag-over-after').forEach(el => {
+      el.classList.remove('drag-over', 'drag-over-after');
+    });
+    draggedBlockId = null;
+    render(); assemble();
+  });
+  
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.context-menu')) {
+      closeContextMenu();
+    }
+    if (!e.target.closest('#canvas .program-block') && !e.target.closest('.context-menu') && !e.target.closest('.sel-btn') && !e.target.closest('#palette')) {
+      selectedIds.clear();
+      rangeStartIdx = -1;
+      document.querySelectorAll('#canvas .program-block.selected').forEach(b => b.classList.remove('selected'));
+      updateSelBar();
+    }
+  });
+  
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+    
+    if (e.key === 'Escape') {
+      closeContextMenu();
+      const m = document.getElementById('add-block-modal');
+      if (m) m.remove();
+      const m2 = document.getElementById('multi-add-modal');
+      if (m2) m2.remove();
+    }
+    
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      if (selectedIds.size > 0) {
+        deleteSelected();
+      }
+    }
+    
+    if (e.ctrlKey || e.metaKey) {
+      if (e.key === 'd' && selectedIds.size > 0) {
+        e.preventDefault();
+        const firstId = [...selectedIds][0];
+        duplicateBlock(firstId);
+      }
+      
+      if (e.key === 'a') {
+        e.preventDefault();
+        program.forEach(b => selectedIds.add(b.id));
+        render(); updateSelBar();
+      }
+      
+      if (e.key === 'c' && selectedIds.size > 0) {
+        copySelected();
+      }
+      
+      if (e.key === 'x' && selectedIds.size > 0) {
+        cutSelected();
+      }
+      
+      if (e.key === 'v' && clipboard) {
+        showPasteDialog();
+      }
+      
+      if (e.key === 'z') {
+        e.preventDefault();
+        undo();
+      }
+      
+      if (e.key === 'y') {
+        e.preventDefault();
+        redo();
+      }
+      
+      if (e.key === 'ArrowUp' && contextMenuTarget) {
+        e.preventDefault();
+        moveBlock(contextMenuTarget, -1);
+      }
+      
+      if (e.key === 'ArrowDown' && contextMenuTarget) {
+        e.preventDefault();
+        moveBlock(contextMenuTarget, 1);
+      }
+    }
+    
+    if (e.key === 'Insert') {
+      showMultiAddModal();
+    }
+    
+    if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
+      e.preventDefault();
+      togglePanel('palette');
+    }
+    
+    if ((e.ctrlKey || e.metaKey) && e.key === ']') {
+      e.preventDefault();
+      togglePanel('output');
+    }
+  });
+}
+
+function initAll() {
+  initCanvasEvents();
+  initPaletteEvents();
+  initResizeHandles();
+}
+
+function initResizeHandles() {
+  let activeHandle = null;
+  let startX = 0;
+  let startWidth = 0;
+  let targetPanel = null;
+  
+  document.querySelectorAll('.resize-handle').forEach(handle => {
+    handle.addEventListener('mousedown', e => {
+      e.preventDefault();
+      activeHandle = handle;
+      targetPanel = document.getElementById(handle.dataset.target);
+      if (!targetPanel) return;
+      startX = e.clientX;
+      startWidth = parseInt(getComputedStyle(targetPanel).width);
+      handle.classList.add('active');
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+    });
+  });
+  
+  document.addEventListener('mousemove', e => {
+    if (!activeHandle || !targetPanel) return;
+    const min = parseInt(activeHandle.dataset.min);
+    const max = parseInt(activeHandle.dataset.max);
+    const delta = activeHandle.classList.contains('palette-resize') ? e.clientX - startX : startX - e.clientX;
+    const newWidth = startWidth + delta;
+    const clamped = Math.max(min, Math.min(max, newWidth));
+    targetPanel.style.width = clamped + 'px';
+    targetPanel.style.minWidth = clamped + 'px';
+  });
+  
+  document.addEventListener('mouseup', () => {
+    if (activeHandle) activeHandle.classList.remove('active');
+    activeHandle = null;
+    targetPanel = null;
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+  });
+}
+
+function switchArch(arch) {
+  const tabs = document.querySelectorAll('.arch-tab');
+  tabs.forEach(tab => {
+    tab.classList.remove('active');
+    if (tab.dataset.arch === arch) {
+      tab.classList.add('active');
+    }
+  });
+  
+  currentArch = arch;
+  renderPalette();
+  
+  if (arch === 'x86_64') {
+    showToast('Currently editing: x86_64 Linux', 'success');
+  } else {
+    const existing = program.filter(b => blockWorksOnCurrentArch(b.type));
+    if (existing.length !== program.length && program.length > 0) {
+      showToast(`Switched to ${arch} — some blocks are incompatible with this architecture`, 'warning');
+    } else {
+      showToast(`Switched to ${arch} — this architecture is not yet implemented`, 'warning');
+    }
+  }
+}
+
+function togglePanel(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.toggle('collapsed');
+  const toggle = document.querySelector(`.${id === 'palette' ? 'palette' : 'output'}-toggle span`);
+  if (toggle) {
+    toggle.textContent = el.classList.contains('collapsed')
+      ? (id === 'palette' ? '▶' : '◀')
+      : (id === 'palette' ? '◀' : '▶');
+  }
+}
+
+function showAbout() {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'about-modal';
+  overlay.innerHTML = `<div class="modal" style="max-width:440px">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <img src="icon.svg" alt="slop-assembly" width="32" height="32">
+      <h3 style="margin:0">slop-assembly</h3>
+    </div>
+    <p style="font-size:11px;color:var(--dim);line-height:1.6;margin-bottom:12px">
+      A block-based visual programming tool for building minimal, standalone binaries.
+      Drag, drop, and snap together blocks to generate x86_64 ELF executables without
+      writing assembly or linking libraries.
+    </p>
+    <div style="font-size:10px;color:var(--dim);line-height:1.6;margin-bottom:12px">
+      <strong style="color:var(--accent)">Features:</strong>
+      <div style="margin-top:4px;padding-left:12px">
+        Block-based assembly programming<br>
+        Drag-and-drop block reordering<br>
+        Real-time validation & hex dump<br>
+        Custom block definitions<br>
+        Copy-ready printf shellcode
+      </div>
+    </div>
+    <div style="font-size:10px;color:var(--dim);line-height:1.6;margin-bottom:12px">
+      <strong style="color:var(--accent)">Roadmap (TODOs):</strong>
+      <div style="margin-top:4px;padding-left:12px;color:var(--warn)">
+        ARM64 Linux &#8226; x86 32-bit &#8226; x86_64 Windows<br>
+        ARM64 Windows &#8226; macOS Mach-O
+      </div>
+    </div>
+    <div style="font-size:10px;color:var(--dim);text-align:center">
+      Built with vanilla HTML/CSS/JS &#8226; No dependencies
+    </div>
+    <div class="modal-actions">
+      <button class="menu-btn" onclick="document.getElementById('about-modal').remove()">Close</button>
+    </div>
+  </div>`;
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initAll);
+} else {
+  initAll();
+}
+
 function updateParam(id, paramId, value) {
+  pushUndo();
   const block = program.find(b => b.id === id);
   if (!block) return;
   const pDef = blockDefs[block.type].params.find(p => p.id === paramId);
@@ -716,6 +2095,8 @@ function updateParam(id, paramId, value) {
   if (pDef && pDef.type === 'fd') value = parseInt(value) || 1;
   if (pDef && pDef.type === 'fd_read') value = parseInt(value) || 0;
   if (pDef && pDef.type === 'fd_write') value = parseInt(value) || 1;
+  if (pDef && pDef.type === 'socket_domain') value = parseInt(value) || 1;
+  if (pDef && pDef.type === 'socket_type') value = parseInt(value) || 1;
   if (pDef && pDef.type === 'checkbox') value = !!value;
   if (pDef && pDef.type === 'target') value = parseInt(value) || 0;
   if (pDef && pDef.type === 'condition') value = value;
@@ -726,7 +2107,15 @@ function updateParam(id, paramId, value) {
 function render() {
   const canvas = document.getElementById('canvas');
   if (program.length === 0) {
-    canvas.innerHTML = '<div class="empty-state"><div class="icon">+</div><div>Click blocks from the palette to add them here</div><div style="margin-top:4px;font-size:11px">Or load a preset from the dropdown</div></div>';
+    canvas.innerHTML = `<div class="empty-state">
+  <div class="icon">+</div>
+  <h2>Start Building</h2>
+  <p>Drag blocks from the palette to start creating your program</p>
+  <div class="hint">
+    <strong>Tip:</strong> Right-click palette blocks for quick options<br>
+    Drag blocks between others to insert at that position
+  </div>
+</div>`;
   } else {
     let offset = 0;
     canvas.innerHTML = program.map((block, i) => {
@@ -741,9 +2130,13 @@ function render() {
         } else if (p.type === 'fd') {
           paramsHtml += fdSelect(`p_${block.id}_${p.id}`, block.params[p.id]);
         } else if (p.type === 'fd_read') {
-          paramsHtml += `<select id="p_${block.id}_${p.id}"><option value="0"${block.params[p.id]==0?' selected':''}>0 (stdin)</option></select>`;
+          paramsHtml += `<select id="p_${block.id}_${p.id}"><option value="0"${block.params[p.id]==0?' selected':''}>0</option></select>`;
         } else if (p.type === 'fd_write') {
-          paramsHtml += `<select id="p_${block.id}_${p.id}"><option value="1"${block.params[p.id]==1?' selected':''}>1 (stdout)</option><option value="2"${block.params[p.id]==2?' selected':''}>2 (stderr)</option></select>`;
+          paramsHtml += `<select id="p_${block.id}_${p.id}"><option value="1"${block.params[p.id]==1?' selected':''}>1</option><option value="2"${block.params[p.id]==2?' selected':''}>2</option></select>`;
+        } else if (p.type === 'socket_domain') {
+          paramsHtml += `<select id="p_${block.id}_${p.id}"><option value="1"${block.params[p.id]==1?' selected':''}>1</option><option value="2"${block.params[p.id]==2?' selected':''}>2</option><option value="10"${block.params[p.id]==10?' selected':''}>10</option></select>`;
+        } else if (p.type === 'socket_type') {
+          paramsHtml += `<select id="p_${block.id}_${p.id}"><option value="1"${block.params[p.id]==1?' selected':''}>1</option><option value="2"${block.params[p.id]==2?' selected':''}>2</option></select>`;
         } else if (p.type === 'number') {
           paramsHtml += `<label>${p.label}</label>${numInput(`p_${block.id}_${p.id}`, block.params[p.id], p.min||0, p.max||255)}`;
         } else if (p.type === 'text') {
@@ -759,36 +2152,35 @@ function render() {
           paramsHtml += sel;
         }
       });
-      const tagColors = {
-        'badge-sys': {bg:'#1f6feb33',fg:'var(--blue)'},
-        'badge-reg': {bg:'#23863633',fg:'var(--green)'},
-        'badge-arith': {bg:'#9e6a0333',fg:'var(--orange)'},
-        'badge-cmp': {bg:'#8b5cf633',fg:'var(--purple)'},
-        'badge-data': {bg:'#39d2c033',fg:'var(--cyan)'},
-        'badge-flow': {bg:'#da363333',fg:'var(--red)'}
-      };
-      const tc = tagColors[def.tagClass] || {bg:'#30363d',fg:'var(--dim)'};
       const catClass = {
         'badge-sys':'cat-sys',
         'badge-reg':'cat-reg',
         'badge-arith':'cat-arith',
         'badge-cmp':'cat-cmp',
         'badge-data':'cat-data',
-        'badge-flow':'cat-flow'
+        'badge-flow':'cat-flow',
+        'badge-comp':'cat-comp',
+        'badge-mem':'cat-mem',
+        'badge-fb':'cat-fb',
+        'badge-comment':'cat-comment'
       }[def.tagClass] || '';
-      const rwxWarning = def.needsRWX ? ' <span class="rwx-warn">RWX</span>' : '';
-      return `<div class="program-block ${catClass}${selectedIds.has(block.id)?' selected':''}" data-id="${block.id}">
+      const rwxWarning = def.needsRWX ? '<span class="rwx-warn">RWX</span>' : '';
+      const isComment = block.type === 'comment';
+      const byteInfoHtml = isComment ? '' : `<span class="byte-info">${byteInfo}</span>`;
+      const expandBtn = isComment ? '' : `<span class="expand-btn" onclick="toggleBlock(${block.id})" title="Toggle assembly" id="expand-${block.id}">&#9662;</span>`;
+      const asmPreview = isComment ? '' : `<div class="asm-preview" id="asm-${block.id}">${def.asmPreview(block.params)}</div>`;
+      return `<div class="program-block ${catClass}${selectedIds.has(block.id)?' selected':''}" data-id="${block.id}" data-idx="${i}" draggable="true" oncontextmenu="showContextMenu(event,${block.id})" onclick="blockClick(event,${block.id})">
           <div class="block-main">
-            <input type="checkbox" class="block-check" id="chk-${block.id}"${selectedIds.has(block.id)?' checked':''} onchange="toggleSelect(${block.id},this.checked)">
-            <span class="block-num">${i+1}.</span>
-            <span class="tag" style="background:${tc.bg};color:${tc.fg}">${def.tag}</span>
+            <span class="block-num">${i+1}</span>
+            <span class="tag">${def.tag}</span>
             <span class="block-name">${def.name}${rwxWarning}</span>
-            <span class="byte-info">${byteInfo}</span>
-            <span class="expand-btn" onclick="toggleBlock(${block.id})" title="Toggle assembly" id="expand-${block.id}">&#9662;</span>
+            ${byteInfoHtml}
+            ${expandBtn}
             <div class="params">${paramsHtml}</div>
           </div>
-          <div class="asm-preview" id="asm-${block.id}">${def.asmPreview(block.params)}</div>
+          ${asmPreview}
           <div class="corner-actions">
+            <button onclick="showBlockDetail(${block.id})" title="Details">&#9432;</button>
             <button onclick="moveBlock(${block.id},-1)" title="Move up">&#9650;</button>
             <button onclick="moveBlock(${block.id},1)" title="Move down">&#9660;</button>
             <button class="del-btn" onclick="removeBlock(${block.id})" title="Delete">&#10005;</button>
@@ -804,12 +2196,50 @@ function render() {
       const parts = e.target.id.split('_');
       const bid = parseInt(parts[1]);
       const pid = parts.slice(2).join('_');
-      if (e.target.type === 'checkbox') {
-        updateParam(bid, pid, e.target.checked);
-      } else {
-        updateParam(bid, pid, e.target.value);
-      }
+      updateParam(bid, pid, e.target.value);
     });
+  });
+}
+
+function blockClick(e, id) {
+  if (e.target.closest('select, input, button')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  
+  if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
+    selectedIds.clear();
+    document.querySelectorAll('#canvas .program-block.selected').forEach(b => b.classList.remove('selected'));
+  }
+  if (e.shiftKey) {
+    const idx = program.findIndex(b => b.id === id);
+    if (rangeStartIdx >= 0) {
+      selectRange(idx);
+    } else {
+      rangeStartIdx = idx;
+      selectedIds.add(id);
+      const el = document.querySelector(`.program-block[data-id="${id}"]`);
+      if (el) el.classList.add('selected');
+      updateSelBar();
+    }
+    return;
+  }
+  if (selectedIds.has(id)) {
+    selectedIds.delete(id);
+    const el = document.querySelector(`.program-block[data-id="${id}"]`);
+    if (el) el.classList.remove('selected');
+  } else {
+    selectedIds.add(id);
+    const el = document.querySelector(`.program-block[data-id="${id}"]`);
+    if (el) el.classList.add('selected');
+  }
+  rangeStartIdx = -1;
+  updateSelBar();
+}
+
+function renderSelections() {
+  document.querySelectorAll('#canvas .program-block').forEach(b => {
+    const id = parseInt(b.dataset.id);
+    b.classList.toggle('selected', selectedIds.has(id));
   });
 }
 
@@ -822,6 +2252,7 @@ function assemble() {
     document.getElementById('info-buf').textContent = 'none';
     document.getElementById('hex-dump').textContent = 'Add blocks to generate a binary';
     document.getElementById('disasm').textContent = '\u2014';
+    document.getElementById('validation-panel').style.display = 'none';
     assembled = null;
     return;
   }
@@ -850,6 +2281,20 @@ function assemble() {
       if (block.params.newline) text += '\n';
       if (block.params.nullterm) text += '\0';
       dataBytes += new TextEncoder().encode(text).length;
+    } else if (block.type === 'data_hex') {
+      dataBytes += hexToBytes(block.params.hex).length;
+    } else if (block.type === 'write_bytes') {
+      dataBytes += hexToBytes(block.params.hex).length;
+    } else if (block.type === 'write_bytes_dyn') {
+      dataBytes += hexToBytes(block.params.hex).length;
+    } else if (block.type === 'syscall_connect') {
+      const pathBytes = new TextEncoder().encode(block.params.path);
+      dataBytes += 2 + pathBytes.length + 1;
+    } else if (block.type === 'create_window') {
+      const pathBytes = new TextEncoder().encode(block.params.path);
+      dataBytes += 2 + pathBytes.length + 1;
+    } else if (block.type === 'fb_create_window') {
+      dataBytes += 9; // /dev/fb0\0 inline string
     }
     if (def.needsRWX) needsRWX = true;
     codeBytes.push(...bytes);
@@ -924,6 +2369,184 @@ function assemble() {
 
   document.getElementById('status').textContent = `Assembled: ${totalSize} bytes, entry 0x400078, ${flags===5?'RX':'RWX'} segment${needsRWX?', BSS buffer at 0x'+(0x400078+totalCode).toString(16):''}`;
   document.getElementById('block-count').textContent = `${program.length} block${program.length!==1?'s':''}, ${totalCode}B code`;
+  
+  // Auto-validate on assemble
+  const issues = validateProgram();
+  const panel = document.getElementById('validation-panel');
+  const list = document.getElementById('validation-list');
+  const hasErrors = issues.some(i => i.type === 'error');
+  const hasWarnings = issues.some(i => i.type === 'warning');
+  panel.classList.toggle('has-errors', hasErrors);
+  panel.classList.toggle('has-warnings', hasWarnings && !hasErrors);
+  if (issues.length === 0) {
+    list.innerHTML = '<div class="validation-item validation-success">✓ No issues found</div>';
+    panel.style.display = 'block';
+  } else {
+    let html = '';
+    issues.forEach(issue => {
+      const cls = issue.type === 'error' ? 'validation-error' : 'validation-warning';
+      const blockRef = issue.block ? `<span class="block-ref">[block ${issue.block}]</span> ` : '';
+      html += `<div class="validation-item ${cls}">${blockRef}${issue.msg}</div>`;
+    });
+    list.innerHTML = html;
+    panel.style.display = 'block';
+  }
+}
+
+function validateProgram() {
+  const issues = [];
+  
+  if (program.length === 0) {
+    issues.push({type:'warning', msg:'No blocks in program'});
+    return issues;
+  }
+
+  // 1. Control flow analysis - find reachable blocks
+  const reachable = new Set();
+  const worklist = [0];
+  reachable.add(0);
+  
+  while (worklist.length > 0) {
+    const idx = worklist.pop();
+    const block = program[idx];
+    const def = blockDefs[block.type];
+    
+    if (block.type === 'jmp_block') {
+      const target = (block.params.target || 1) - 1;
+      if (target >= 0 && target < program.length && !reachable.has(target)) {
+        reachable.add(target);
+        worklist.push(target);
+      }
+    } else if (block.type === 'jcc_block') {
+      const target = (block.params.target || 1) - 1;
+      if (target >= 0 && target < program.length && !reachable.has(target)) {
+        reachable.add(target);
+        worklist.push(target);
+      }
+      if (idx + 1 < program.length && !reachable.has(idx + 1)) {
+        reachable.add(idx + 1);
+        worklist.push(idx + 1);
+      }
+    } else {
+      if (idx + 1 < program.length && !reachable.has(idx + 1)) {
+        reachable.add(idx + 1);
+        worklist.push(idx + 1);
+      }
+    }
+  }
+
+  // Dead code detection
+  for (let i = 0; i < program.length; i++) {
+    if (!reachable.has(i)) {
+      issues.push({type:'warning', block:i+1, msg:`Dead code: block ${i+1} is unreachable`});
+    }
+  }
+
+  // 2. Jump target validation
+  program.forEach((block, i) => {
+    const def = blockDefs[block.type];
+    if (def.jumpPatch) {
+      const target = (block.params.target || 1);
+      if (target < 1 || target > program.length) {
+        issues.push({type:'error', block:i+1, msg:`Invalid jump target: block ${target} does not exist`});
+      }
+    }
+  });
+
+  // 3. Register tracking for reachable blocks
+  let defined = new Set();
+  // Some registers are "defined" by the environment at startup
+  // (none really, but rsp is valid)
+  defined.add('rsp');
+  
+  for (let i = 0; i < program.length; i++) {
+    if (!reachable.has(i)) continue;
+    
+    const block = program[i];
+    if (block.type === 'comment') continue;
+    
+    const def = blockDefs[block.type];
+    
+    if (!def.reads || !def.writes) continue;
+    
+    const reads = def.reads(block.params);
+    const writes = def.writes(block.params);
+    
+    // Check if required registers are defined
+    for (const reg of reads) {
+      if (!defined.has(reg)) {
+        issues.push({type:'error', block:i+1, msg:`Register ${reg} used before initialization`});
+      }
+    }
+    
+    // Add written registers to defined set
+    for (const reg of writes) {
+      defined.add(reg);
+    }
+  }
+
+  // 4. Check for missing exit
+  let lastRealBlock = null;
+  for (let i = program.length - 1; i >= 0; i--) {
+    if (program[i].type !== 'comment') {
+      lastRealBlock = program[i];
+      break;
+    }
+  }
+  if (lastRealBlock && lastRealBlock.type !== 'exit_imm' && lastRealBlock.type !== 'exit_reg' && lastRealBlock.type !== 'fb_create_window') {
+    issues.push({type:'warning', msg:'Program does not end with an exit block (will fall through to undefined code)'});
+  }
+
+  // 5. RWX consistency check
+  const hasRWX = program.some(b => blockDefs[b.type].needsRWX);
+  const rwxBlocks = program.filter(b => blockDefs[b.type].needsRWX);
+  if (rwxBlocks.length > 0 && !hasRWX) {
+    issues.push({type:'error', msg:'RWX blocks present but RWX segment not enabled'});
+  }
+
+  // 6. Specific precondition checks
+  program.forEach((block, i) => {
+    if (block.type === 'syscall_connect') {
+      if (!defined.has('rdi')) {
+        issues.push({type:'error', block:i+1, msg:'Connect requires rdi to hold socket fd (use Socket or Create window first)'});
+      }
+    }
+    if (block.type === 'write_bytes_dyn' || block.type === 'read_raw_dyn') {
+      if (!defined.has('rdi')) {
+        issues.push({type:'error', block:i+1, msg:`${blockDefs[block.type].name} requires rdi to hold fd`});
+      }
+    }
+  });
+
+  return issues;
+}
+
+function validateAndShow() {
+  const issues = validateProgram();
+  const panel = document.getElementById('validation-panel');
+  const list = document.getElementById('validation-list');
+  const hasErrors = issues.some(i => i.type === 'error');
+  const hasWarnings = issues.some(i => i.type === 'warning');
+  panel.classList.toggle('has-errors', hasErrors);
+  panel.classList.toggle('has-warnings', hasWarnings && !hasErrors);
+  
+  if (issues.length === 0) {
+    list.innerHTML = '<div class="validation-item validation-success">✓ No issues found</div>';
+    panel.style.display = 'block';
+    showToast('Validation passed', 'success');
+  } else {
+    const errors = issues.filter(i => i.type === 'error').length;
+    const warnings = issues.filter(i => i.type === 'warning').length;
+    let html = '';
+    issues.forEach(issue => {
+      const cls = issue.type === 'error' ? 'validation-error' : 'validation-warning';
+      const blockRef = issue.block ? `<span class="block-ref">[block ${issue.block}]</span> ` : '';
+      html += `<div class="validation-item ${cls}">${blockRef}${issue.msg}</div>`;
+    });
+    list.innerHTML = html;
+    panel.style.display = 'block';
+    showToast(`${errors} error(s), ${warnings} warning(s)`, hasErrors ? 'error' : 'warning');
+  }
 }
 
 function formatHexDump(bytes) {
@@ -945,11 +2568,38 @@ function formatHexDump(bytes) {
             const bBytes = def.generate(block.params);
             if (blockOff >= cumOff && blockOff < cumOff + bBytes.length) {
               if (block.type === 'data_string') inData = true;
+              if (block.type === 'data_hex') inData = true;
               if (block.type === 'write_string') {
                 let text = block.params.text;
                 if (block.params.newline) text += '\n';
                 const textLen = new TextEncoder().encode(text).length;
                 const codeSz = textLen <= 127 ? 32 : 35;
+                if (blockOff >= cumOff + codeSz) inData = true;
+              }
+              if (block.type === 'write_bytes') {
+                const dataLen = hexToBytes(block.params.hex).length;
+                const codeSz = dataLen <= 127 ? 32 : 35;
+                if (blockOff >= cumOff + codeSz) inData = true;
+              }
+              if (block.type === 'write_bytes_dyn') {
+                const dataLen = hexToBytes(block.params.hex).length;
+                const codeSz = dataLen <= 127 ? 25 : 28;
+                if (blockOff >= cumOff + codeSz) inData = true;
+              }
+              if (block.type === 'syscall_connect') {
+                const pathBytes = new TextEncoder().encode(block.params.path);
+                const addrlen = 2 + pathBytes.length + 1;
+                const codeSz = addrlen <= 127 ? 25 : 28;
+                if (blockOff >= cumOff + codeSz) inData = true;
+              }
+              if (block.type === 'create_window') {
+                const pathBytes = new TextEncoder().encode(block.params.path);
+                const addrlen = 2 + pathBytes.length + 1;
+                const codeSz = addrlen <= 127 ? 58 : 61;
+                if (blockOff >= cumOff + codeSz) inData = true;
+              }
+              if (block.type === 'fb_create_window') {
+                const codeSz = 129;
                 if (blockOff >= cumOff + codeSz) inData = true;
               }
               break;
@@ -1050,7 +2700,352 @@ function copyPrintf() {
   });
 }
 
+// Custom blocks management
+const CUSTOM_BLOCKS_KEY = 'slop-assembly-custom-blocks';
+
+function getCustomBlocks() {
+  try {
+    const data = localStorage.getItem(CUSTOM_BLOCKS_KEY);
+    return data ? JSON.parse(data) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveCustomBlocks(blocks) {
+  localStorage.setItem(CUSTOM_BLOCKS_KEY, JSON.stringify(blocks));
+}
+
+function showCreateBlockDialog() {
+  if (program.length === 0) {
+    showToast('Add blocks to the canvas first', 'error');
+    return;
+  }
+  
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'create-block-modal';
+  
+  let blockList = '';
+  program.forEach((b, i) => {
+    const def = blockDefs[b.type];
+    blockList += `<label><input type="checkbox" class="cb-block" data-idx="${i}" checked> <span>${i+1}. ${def.name}</span></label>`;
+  });
+  
+  overlay.innerHTML = `<div class="modal">
+    <h3>Create Custom Block</h3>
+    <label>Name</label>
+    <input type="text" id="cb-name" placeholder="My Block" value="Custom ${Object.keys(getCustomBlocks()).length + 1}">
+    <label>Description (optional)</label>
+    <input type="text" id="cb-desc" placeholder="What does this block do?">
+    <label>Include blocks</label>
+    <div class="block-list">${blockList}</div>
+    <div class="modal-actions">
+      <button class="menu-btn" onclick="document.getElementById('create-block-modal').remove()">Cancel</button>
+      <button class="menu-btn" style="background:var(--sel);border-color:var(--blue);color:#fff" onclick="doCreateBlock()">Create</button>
+    </div>
+  </div>`;
+  
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+  document.getElementById('cb-name').focus();
+  document.getElementById('cb-name').select();
+}
+
+function doCreateBlock() {
+  const name = document.getElementById('cb-name').value.trim();
+  const desc = document.getElementById('cb-desc').value.trim();
+  
+  if (!name) {
+    showToast('Name is required', 'error');
+    return;
+  }
+  
+  const checked = document.querySelectorAll('.cb-block:checked');
+  if (checked.length === 0) {
+    showToast('Select at least one block', 'error');
+    return;
+  }
+  
+  const blocks = [];
+  checked.forEach(cb => {
+    const idx = parseInt(cb.dataset.idx);
+    const b = program[idx];
+    blocks.push({type: b.type, params: {...b.params}});
+  });
+  
+  const customBlocks = getCustomBlocks();
+  const key = 'custom_' + Date.now();
+  customBlocks[key] = {
+    name: name,
+    desc: desc || `Custom block with ${blocks.length} sub-block(s)`,
+    blocks: blocks
+  };
+  
+  saveCustomBlocks(customBlocks);
+  document.getElementById('create-block-modal').remove();
+  renderPalette();
+  showToast(`Created custom block "${name}"`, 'success');
+}
+
+const PALETTE_CATEGORIES = [
+  { id: 'cat-sys', label: 'Syscalls', types: ['exit_imm', 'exit_reg', 'write_string', 'syscall_write', 'read_string', 'write_back', 'syscall_socket', 'syscall_connect', 'read_raw', 'write_bytes', 'read_raw_dyn', 'write_bytes_dyn'] },
+  { id: 'cat-reg', label: 'Register', types: ['mov_imm', 'mov_reg', 'xor_zero', 'inc_reg', 'dec_reg', 'mov_abs'] },
+  { id: 'cat-arith', label: 'Arithmetic', types: ['add_imm', 'sub_imm', 'div_reg', 'and_imm32', 'or_imm32', 'shr_imm', 'shl_imm', 'or_reg'] },
+  { id: 'cat-cmp', label: 'Compare', types: ['cmp_imm', 'cmp_imm32', 'test_zero', 'cmp_byte'] },
+  { id: 'cat-flow', label: 'Control Flow', types: ['jmp_block', 'jcc_block', 'loop'] },
+  { id: 'cat-data', label: 'Data', types: ['data_string', 'data_hex', 'data_dword'] },
+  { id: 'cat-mem', label: 'Memory', types: ['load_byte', 'load_dword', 'lea_buf', 'store_dword', 'store_byte_imm'] },
+  { id: 'cat-fb', label: 'Framebuffer', types: ['fb_create_window'] },
+  { id: 'cat-comment', label: 'Meta', types: ['comment'] },
+];
+
+let draggedPaletteType = null;
+let paletteDragGhost = null;
+
+function renderPalette() {
+  const container = document.getElementById('palette-blocks');
+  if (!container) return;
+  
+  let html = '';
+  
+  PALETTE_CATEGORIES.forEach(cat => {
+    const blocksInCat = cat.types.filter(t => blockDefs[t]);
+    if (blocksInCat.length === 0) return;
+    
+    const visibleBlocks = blocksInCat.filter(t => blockWorksOnCurrentArch(t));
+    if (currentArch !== 'x86_64' && visibleBlocks.length === 0) return;
+    
+    html += `<h3 class="${cat.id}">${cat.label}</h3>`;
+    
+    blocksInCat.forEach(type => {
+      const def = blockDefs[type];
+      const worksOnArch = blockWorksOnCurrentArch(type);
+      const badgeClass = def.tagClass || 'badge-sys';
+      const badgeStyle = def.tagClass === 'badge-sys' && type.includes('raw') ? 'style="background:#9e6a0333;color:#d29922"' : '';
+      const size = def.params.length === 0 ? def.generate({}).length + 'B' : 'var';
+      const archClass = worksOnArch ? '' : 'block-incompatible';
+      const dragAttr = worksOnArch ? 'draggable="true"' : 'draggable="false"';
+      const titleText = worksOnArch
+        ? 'Drag to canvas or right-click for options'
+        : `Only available on: ${blockTypeArchs(type).join(', ')}`;
+      
+      html += `<div class="palette-block-btn ${archClass}" data-type="${type}" ${dragAttr} title="${titleText}">
+        <span class="badge ${badgeClass}" ${badgeStyle}>${def.tag}</span>
+        <span>${def.name}</span>
+        <span class="size">${def.asmPreview ? '...' : size}</span>
+      </div>`;
+    });
+  });
+  
+  const customBlocks = getCustomBlocks();
+  const customKeys = Object.keys(customBlocks);
+  if (customKeys.length > 0) {
+    html += `<h3 class="cat-custom">Custom Blocks</h3>`;
+    customKeys.forEach(key => {
+      const cb = customBlocks[key];
+      html += `<div class="palette-block-btn" data-custom="${key}" draggable="true" title="${cb.desc || ''}">
+        <span class="badge badge-custom">custom</span>
+        <span>${cb.name}</span>
+        <span class="size">${cb.blocks.length} blocks</span>
+      </div>`;
+    });
+  }
+  
+  container.innerHTML = html;
+}
+
+function initPaletteEvents() {
+  const palette = document.getElementById('palette');
+  if (!palette) return;
+  
+  palette.addEventListener('contextmenu', e => {
+    const btn = e.target.closest('.palette-block-btn');
+    if (!btn) return;
+    e.preventDefault();
+    showPaletteContextMenu(e, btn.dataset.type, btn.dataset.custom);
+  });
+  
+  let paletteMouseDown = false;
+  let paletteMouseMoved = false;
+  
+  palette.addEventListener('mousedown', e => {
+    const btn = e.target.closest('.palette-block-btn');
+    if (!btn) return;
+    paletteMouseDown = true;
+    paletteMouseMoved = false;
+  });
+  
+  palette.addEventListener('mousemove', () => {
+    if (paletteMouseDown) paletteMouseMoved = true;
+  });
+  
+  palette.addEventListener('mouseup', e => {
+    if (!paletteMouseDown) return;
+    paletteMouseDown = false;
+    if (paletteMouseMoved) return;
+    const btn = e.target.closest('.palette-block-btn');
+    if (!btn) return;
+    if (btn.classList.contains('block-incompatible')) return;
+    const type = btn.dataset.type;
+    const customKey = btn.dataset.custom;
+    if (customKey) {
+      addCustomBlockToEnd(customKey);
+    } else if (type) {
+      addPaletteBlock(type, 'end');
+    }
+  });
+  
+  palette.addEventListener('dragstart', e => {
+    const btn = e.target.closest('.palette-block-btn');
+    if (!btn) return;
+    if (btn.classList.contains('block-incompatible')) {
+      e.preventDefault();
+      showToast(`This block only works on: ${blockTypeArchs(btn.dataset.type).join(', ')}`, 'warning');
+      return;
+    }
+    draggedPaletteType = btn.dataset.type;
+    draggedCustomBlock = btn.dataset.custom || null;
+    e.dataTransfer.effectAllowed = 'copy';
+    e.dataTransfer.setData('text/plain', draggedPaletteType || draggedCustomBlock);
+    
+    paletteDragGhost = document.createElement('div');
+    paletteDragGhost.className = 'palette-drag-ghost';
+    paletteDragGhost.textContent = btn.querySelector('span:nth-child(2)').textContent;
+    document.body.appendChild(paletteDragGhost);
+    
+    setTimeout(() => btn.style.opacity = '0.5', 0);
+  });
+  
+  palette.addEventListener('dragend', e => {
+    const btn = e.target.closest('.palette-block-btn');
+    if (btn) btn.style.opacity = '';
+    if (paletteDragGhost) {
+      paletteDragGhost.remove();
+      paletteDragGhost = null;
+    }
+    draggedPaletteType = null;
+    draggedCustomBlock = null;
+  });
+  
+  document.addEventListener('dragover', e => {
+    if (paletteDragGhost) {
+      paletteDragGhost.style.left = (e.clientX + 10) + 'px';
+      paletteDragGhost.style.top = (e.clientY + 10) + 'px';
+    }
+  });
+}
+
+let draggedCustomBlock = null;
+
+function showPaletteContextMenu(e, type, customKey) {
+  closeContextMenu();
+  
+  const worksOnArch = type ? blockWorksOnCurrentArch(type) : true;
+  
+  const menu = document.createElement('div');
+  menu.className = 'context-menu';
+  menu.id = 'palette-ctx-menu';
+  menu.style.left = Math.min(e.clientX, window.innerWidth - 180) + 'px';
+  menu.style.top = Math.min(e.clientY, window.innerHeight - 150) + 'px';
+  
+  if (!worksOnArch) {
+    menu.innerHTML = `
+      <div class="context-menu-item disabled">
+        <span>⚠</span> Only available for: ${blockTypeArchs(type).join(', ')}
+      </div>
+    `;
+  } else if (customKey) {
+    const cb = getCustomBlocks()[customKey];
+    menu.innerHTML = `
+      <div class="context-menu-item" onclick="addCustomBlockToEnd('${customKey}')">
+        <span>+</span> Add to end
+      </div>
+      <div class="context-menu-item" onclick="addCustomBlockToStart('${customKey}')">
+        <span>+</span> Add to start
+      </div>
+    `;
+  } else {
+    menu.innerHTML = `
+      <div class="context-menu-item" onclick="addPaletteBlock('${type}', 'end')">
+        <span>+</span> Add to end
+      </div>
+      <div class="context-menu-item" onclick="addPaletteBlock('${type}', 'start')">
+        <span>+</span> Add to start
+      </div>
+      <div class="context-menu-separator"></div>
+      <div class="context-menu-item" onclick="addPaletteBlock('${type}', 'after-sel')" ${selectedIds.size === 0 ? 'class="disabled"' : ''}>
+        <span>+</span> Add after selection
+      </div>
+    `;
+  }
+  
+  document.body.appendChild(menu);
+  
+  setTimeout(() => {
+    document.addEventListener('click', closePaletteContextMenu, { once: true });
+  }, 0);
+}
+
+function closePaletteContextMenu() {
+  const m = document.getElementById('palette-ctx-menu');
+  if (m) m.remove();
+}
+
+function addPaletteBlock(type, position) {
+  closePaletteContextMenu();
+  const def = blockDefs[type];
+  const params = {};
+  def.params.forEach(p => { params[p.id] = p.def; });
+  
+  let pos;
+  if (position === 'end') {
+    pos = program.length;
+  } else if (position === 'start') {
+    pos = 0;
+  } else {
+    const indices = program.map((b,i) => selectedIds.has(b.id) ? i : -1).filter(i => i >= 0);
+    pos = indices.length > 0 ? Math.max(...indices) + 1 : program.length;
+  }
+  
+  program.splice(pos, 0, { type, params, id: blockId++ });
+  render();
+  assemble();
+}
+
+function addCustomBlockToEnd(key) {
+  pushUndo();
+  closePaletteContextMenu();
+  const cb = getCustomBlocks()[key];
+  cb.blocks.forEach(b => {
+    const params = {...b.params};
+    program.push({ type: b.type, params, id: blockId++ });
+  });
+  render();
+  assemble();
+  showToast(`Added ${cb.blocks.length} blocks`, 'success');
+}
+
+function addCustomBlockToStart(key) {
+  pushUndo();
+  closePaletteContextMenu();
+  const cb = getCustomBlocks()[key];
+  const newBlocks = cb.blocks.map(b => ({type: b.type, params: {...b.params}, id: blockId++}));
+  program.unshift(...newBlocks);
+  render();
+  assemble();
+  showToast(`Added ${cb.blocks.length} blocks`, 'success');
+}
+
+function deleteCustomBlock(key) {
+  const customBlocks = getCustomBlocks();
+  delete customBlocks[key];
+  saveCustomBlocks(customBlocks);
+  renderPalette();
+}
+
 function clearAll() {
+  pushUndo();
   program = [];
   assembled = null;
   render();
@@ -1058,6 +3053,7 @@ function clearAll() {
 }
 
 function loadPreset(name) {
+  pushUndo();
   program = [];
   blockId = 0;
   const presets = {
@@ -1129,6 +3125,15 @@ function loadPreset(name) {
       {type:'exit_imm', params:{code:1}},
       {type:'write_string', params:{fd:1,text:'eq\n',newline:false}},
       {type:'exit_imm', params:{code:0}}
+    ],
+    loop_print: [
+      {type:'mov_imm', params:{reg:'rbx',val:5}},
+      {type:'write_string', params:{fd:1,text:'*\n',newline:false}},
+      {type:'loop', params:{reg:'rbx',target:2}},
+      {type:'exit_imm', params:{code:0}}
+    ],
+    fb_window: [
+      {type:'fb_create_window', params:{}}
     ]
   };
   if (presets[name]) {
@@ -1147,6 +3152,162 @@ document.getElementById('presets').addEventListener('change', e => {
   }
 });
 
+// Block search functionality with filter support
+document.getElementById('block-search').addEventListener('input', e => {
+  const rawQuery = e.target.value.toLowerCase().trim();
+  const buttons = document.querySelectorAll('#palette .palette-block-btn');
+  const headers = document.querySelectorAll('#palette-blocks h3');
+  
+  if (!rawQuery) {
+    buttons.forEach(btn => btn.style.display = '');
+    headers.forEach(h => h.style.display = '');
+    return;
+  }
+  
+  // Parse filters: tag:syscall cat:arith rwx name:text
+  const filters = [];
+  const terms = [];
+  rawQuery.split(/\s+/).forEach(part => {
+    if (part.includes(':')) {
+      const [key, ...valParts] = part.split(':');
+      filters.push({key, val: valParts.join(':')});
+    } else if (part === 'rwx' || part === 'rwx:true') {
+      filters.push({key: 'rwx', val: 'true'});
+    } else {
+      terms.push(part);
+    }
+  });
+  
+  buttons.forEach(btn => {
+    const blockType = btn.dataset.type;
+    const customKey = btn.dataset.custom;
+    let def = blockType ? blockDefs[blockType] : null;
+    let text = btn.textContent.toLowerCase();
+    let badge = btn.querySelector('.badge')?.textContent.toLowerCase() || '';
+    
+    // For custom blocks, use their name as search text
+    if (customKey) {
+      const cb = getCustomBlocks()[customKey];
+      text = (cb?.name || '').toLowerCase();
+      badge = 'custom';
+    }
+    
+    let visible = true;
+    
+    // Apply filters
+    for (const f of filters) {
+      if (f.key === 'tag') {
+        if (!def || !def.tag.toLowerCase().includes(f.val)) visible = false;
+      } else if (f.key === 'cat' || f.key === 'category') {
+        const catMap = {'badge-sys':'syscall','badge-reg':'register','badge-arith':'arithmetic','badge-cmp':'compare','badge-flow':'control flow','badge-data':'data','badge-comp':'composite','badge-mem':'memory'};
+        const cat = def ? catMap[def.tagClass] : '';
+        if (!cat || !cat.includes(f.val)) visible = false;
+      } else if (f.key === 'rwx') {
+        if (!def || !def.needsRWX) visible = false;
+      }
+    }
+    
+    // Apply free text search
+    if (visible && terms.length > 0) {
+      const searchText = def ? `${def.name} ${def.tag} ${def.desc || ''}`.toLowerCase() : text;
+      visible = terms.every(t => searchText.includes(t) || badge.includes(t));
+    }
+    
+    btn.style.display = visible ? '' : 'none';
+  });
+  
+  // Hide category headers if no visible buttons in that category
+  headers.forEach(h => {
+    let next = h.nextElementSibling;
+    let hasVisible = false;
+    while (next && !next.matches('h3')) {
+      if (next.matches('.palette-block-btn') && next.style.display !== 'none') {
+        hasVisible = true;
+        break;
+      }
+      next = next.nextElementSibling;
+    }
+    h.style.display = hasVisible ? '' : 'none';
+  });
+});
+
+// Center search bar - filters program blocks
+document.getElementById('program-search').addEventListener('input', e => {
+  const query = e.target.value.toLowerCase().trim();
+  const blocks = document.querySelectorAll('#canvas .program-block');
+  
+  if (!query) {
+    blocks.forEach(b => b.style.display = '');
+    return;
+  }
+  
+  blocks.forEach(block => {
+    const name = block.querySelector('.block-name')?.textContent.toLowerCase() || '';
+    const tag = block.querySelector('.tag')?.textContent.toLowerCase() || '';
+    const text = name + ' ' + tag;
+    block.style.display = text.includes(query) ? '' : 'none';
+  });
+});
+
+// Ctrl+F focuses the search bar
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+    e.preventDefault();
+    document.getElementById('program-search').focus();
+  }
+});
+
+// Output search functionality
+document.getElementById('output-search').addEventListener('input', e => {
+  const query = e.target.value.toLowerCase().trim();
+  const hexDump = document.getElementById('hex-dump');
+  const disasm = document.getElementById('disasm');
+  
+  // Remove existing highlights
+  hexDump.querySelectorAll('.search-highlight').forEach(el => {
+    el.outerHTML = el.textContent;
+  });
+  disasm.querySelectorAll('.search-highlight').forEach(el => {
+    el.outerHTML = el.textContent;
+  });
+  
+  if (!query || query.length < 2) return;
+  
+  // Highlight in hex dump
+  highlightText(hexDump, query);
+  // Highlight in disassembly
+  highlightText(disasm, query);
+});
+
+function highlightText(element, query) {
+  if (!element.textContent.toLowerCase().includes(query)) return;
+  
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, null, false);
+  const nodesToReplace = [];
+  
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (node.parentElement.classList.contains('search-highlight')) continue;
+    const text = node.textContent.toLowerCase();
+    if (text.includes(query)) {
+      nodesToReplace.push(node);
+    }
+  }
+  
+  nodesToReplace.forEach(node => {
+    const text = node.textContent;
+    const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
+    const html = text.replace(regex, '<span class="search-highlight" style="background:var(--warn);color:#000;padding:1px 2px;border-radius:2px">$1</span>');
+    const span = document.createElement('span');
+    span.innerHTML = html;
+    node.parentNode.replaceChild(span, node);
+  });
+}
+
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function showToast(msg, type) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -1155,6 +3316,7 @@ function showToast(msg, type) {
   setTimeout(() => { t.style.opacity = 0; }, 2000);
 }
 
+renderPalette();
 render();
 assemble();
 </script>

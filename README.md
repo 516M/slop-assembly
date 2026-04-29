@@ -85,6 +85,14 @@ chmod +x program
 |-------|-------------|------|
 | String data | Embed raw string bytes | var |
 
+**Composite**
+
+| Block | Description | Size | RWX |
+|-------|-------------|------|-----|
+| Create window | Socket + connect UNIX domain | 58+N | |
+| X11 CreateWindow | Build/send CreateWindow request. Expects rdi=fd, root_reg=root, visual_reg=visual | 99B | yes |
+| Loop (dec+jnz) | Decrement register and jump back if not zero | 9B | |
+
 ## Presets
 
 | Name | Blocks | Output |
@@ -100,6 +108,78 @@ chmod +x program
 | Echo + newline | `write_string("Input: ")` + `read_string(fd=0)` + `write_back(fd=1)` + `write_string(1, "\n")` + `exit_imm(0)` | Echo with trailing newline |
 | Countdown | `mov(rbx,3)` + loop: `write_string(1, "!\n")` + `sub(rbx,1)` + `cmp(rbx,0)` + `jne(loop)` + `exit(0)` | Prints "!" 3 times |
 | CMP skip | `mov(rax,100)` + `cmp(rax,100)` + `je(exit_eq)` + `write_string(1, "ne\n")` + `exit(1)` + `exit_eq: write_string(1, "eq\n")` + `exit(0)` | Prints "eq" (100==100) |
+| X11 Window | `create_window(...)` + `write_bytes_dyn` + `read_raw_dyn` + `load_dword`×2 + `x11_create_window(...)` + `write_bytes_dyn` + event loop + `exit(0)` | Creates black X11 window, waits for keypress |
+
+## X11 Window Preset
+
+The **X11 Window** preset creates a 400×300 black window that stays open until you press any key.
+
+### Requirements
+
+- **Linux x86_64** system
+- **X11 server** running (check `echo $DISPLAY`)
+- If no X server is running, install and start one:
+  ```bash
+  # Debian/Ubuntu
+  sudo apt-get install xvfb
+  Xvfb :99 -screen 0 640x480x24 &
+  export DISPLAY=:99
+  
+  # Or use an existing X session (check `echo $DISPLAY`)
+  ```
+
+### How it works
+
+1. **Connects** to `/tmp/.X11-unix/X0` (or your `$DISPLAY`)
+2. **Handshake** — sends X11 setup request, reads server reply
+3. **Extracts** root window ID and visual ID from reply
+4. **Creates** window with black background (`bg_pixel=0`)
+5. **Maps** window (makes it visible)
+6. **Event loop** — blocks waiting for X11 events, exits on KeyPress
+
+### Troubleshooting
+
+- **"Broken pipe" or immediate exit**: No X server running. Start Xvfb or run from a graphical session.
+- **"Connection refused"**: Wrong display socket. Check `ls /tmp/.X11-unix/` and edit the `create_window` block path.
+- **"Protocol version mismatch"**: The X server rejected the version. Some X11 servers may require specific authentication or version negotiation.
+- **"Window doesn't appear"**: The window manager might not handle it. Try running with a simple WM or Xvfb.
+- **SIGPIPE errors**: X server closed the connection. This can happen if the window creation request is malformed or the server rejects the request. Check the window_id, root window, and visual ID values.
+
+### X11 Protocol Notes
+
+The X11 protocol uses little-endian byte order by default ('l' = 0x6c). Key opcodes:
+- CreateWindow: opcode 1
+- MapWindow: opcode 8
+
+Window IDs and resource IDs are CARD32 values stored in little-endian order.
+
+### Testing
+
+Use the included test scripts to verify your setup:
+
+```bash
+# Test X11 protocol implementation
+./test_x11_preset.sh
+
+# Test your generated binary
+./test_x11_window.sh ./program
+```
+
+### Verified Protocol Offsets
+
+Tested with Xvfb and typical Xorg setups. X11 Setup Reply structure:
+- **8-byte header** + **32-byte base setup** + **screen info**
+
+| Field | Offset from buffer | Description |
+|-------|-------------------|-------------|
+| Root window | 40 (32+8) | First screen's root window ID |
+| Default colormap | 44 (32+12) | Default colormap ID |
+| White pixel | 48 (32+16) | White pixel value |
+| Black pixel | 52 (32+20) | Black pixel value |
+| Root depth | 72 (32+40) | Bits per plane |
+| Root visual | 76 (32+44) | Default visual ID |
+
+Note: Offsets 40 and 88 are from the **buffer start**, not from the reply start. The load_dword instructions use these offsets directly on the rsi buffer pointer.
 
 ## How It Works
 
