@@ -304,8 +304,12 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .program-block{cursor:grab}
 .program-block:active{cursor:grabbing}
 .program-block.dragging{opacity:.5;border-style:dashed}
-.program-block.drag-over{border-top:3px solid var(--blue);margin-top:12px;box-shadow:0 -4px 12px rgba(88,166,255,.3);transition:margin .15s}
-.program-block.drag-over-after{border-bottom:3px solid var(--blue);margin-bottom:12px;box-shadow:0 4px 12px rgba(88,166,255,.3);transition:margin .15s}
+.program-block.drag-over::before{content:'';position:absolute;top:-4px;left:0;right:0;height:3px;background:var(--blue);border-radius:2px;z-index:200}
+.program-block.drag-over-after::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:3px;background:var(--blue);border-radius:2px;z-index:200}
+.program-block.drag-over{padding-top:44px}
+.program-block.drag-over::before{display:block}
+.program-block.drag-over-after{padding-bottom:44px}
+.program-block.drag-over-after::after{display:block}
 .program-block.range-select{background:var(--blue)33}
 
 #add-block-modal .position-options{display:flex;flex-direction:column;gap:6px}
