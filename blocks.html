@@ -58,6 +58,15 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .menu-dropdown-item{padding:6px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;border-radius:2px}
 .menu-dropdown-item:hover{background:var(--bg3)}
 .menu-dropdown-item .shortcut{color:var(--dim);font-size:11px;margin-left:auto}
+.menu-dropdown-item .arrow{color:var(--dim);font-size:10px;margin-left:auto}
+.menu-dropdown-item:hover .arrow{color:#fff}
+.menu-dropdown-item .check-icon{width:14px;height:14px;margin-right:4px;visibility:hidden}
+.menu-dropdown-item .check-icon::before{content:'✓';color:var(--green);font-size:12px}
+.menu-dropdown-item.checked .check-icon{visibility:visible}
+.menu-dropdown-item.checked::after{content:''}
+.menu-dropdown-submenu{position:relative}
+.menu-dropdown-submenu>.submenu{position:absolute;top:0;left:100%;min-width:180px;background:var(--bg2);border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,0.3);display:none;padding:4px 0}
+.menu-dropdown-submenu:hover>.submenu{display:block}
 .menu-dropdown-divider{height:1px;background:var(--border);margin:4px 0}
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:2000}
 .modal{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:20px;min-width:320px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
@@ -124,11 +133,17 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 #canvas-wrap{flex:1;overflow-y:auto;border-right:1px solid var(--border);background:var(--bg);position:relative}
 #canvas{background:var(--bg);position:relative;min-height:100%;padding:50px 20px 20px 60px;display:flex;flex-direction:column;gap:2px}
 .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--dim);text-align:center;padding:60px 40px}
-.empty-state .icon{font-size:64px;opacity:.3;margin-bottom:16px}
+.empty-state .icon{opacity:.4;margin-bottom:16px}
 .empty-state h2{font-size:18px;color:var(--text);margin-bottom:8px}
 .empty-state p{font-size:12px;color:var(--dim);line-height:1.6}
 .empty-state .hint{margin-top:16px;padding:12px 16px;background:var(--bg2);border-radius:6px;font-size:11px}
 .empty-state .hint strong{color:var(--accent)}
+.cpu-list{margin-top:20px;padding:16px 20px;background:var(--bg2);border-radius:8px;text-align:left;min-width:320px}
+.cpu-title{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.cpu-item{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:11px}
+.cpu-name{color:var(--text);font-weight:600}
+.cpu-arrow{color:var(--dim);font-size:10px}
+.cpu-desc{color:var(--warn);font-style:italic;font-size:10px}
 
 #arch-tabs{position:absolute;top:10px;left:20px;display:flex;gap:6px;z-index:10;padding-bottom:1px}
 #arch-tabs::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--border)}
@@ -190,12 +205,12 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .program-block .params select{cursor:pointer;height:18px}
 .program-block .params select option{background:var(--bg2);color:var(--text)}
 
-.program-block .corner-actions{position:absolute;top:-8px;right:-8px;display:flex;flex-direction:row;opacity:0;transition:opacity .15s}
+.program-block .corner-actions{position:absolute;top:50%;right:0;transform:translateY(-50%) translateX(100%);display:flex;flex-direction:row;gap:4px;opacity:0;transition:opacity .15s;margin-left:12px}
 .program-block:hover .corner-actions{opacity:1}
 .program-block .corner-actions button{background:var(--bg2);border:1px solid var(--border);color:var(--dim);cursor:pointer;font-size:11px;width:20px;height:20px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:4px}
 .program-block .corner-actions button:hover{color:#fff;background:var(--blue);border-color:var(--blue)}
 .program-block .corner-actions button.del-btn{color:var(--red)}
-.program-block .corner-actions button.del-btn:hover{background:var(--red);border-color:var(--red)}
+.program-block .corner-actions button.del-btn:hover{color:#fff;background:var(--red);border-color:var(--red)}
 
 .program-block .asm-preview{font-size:10px;color:rgba(255,255,255,.7);white-space:pre-wrap;line-height:1.3;padding:4px 8px;display:none;background:rgba(0,0,0,.2);border-radius:4px;margin-top:4px}
 .program-block.open .asm-preview{display:block}
@@ -210,11 +225,6 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .program-block .block-check{flex-shrink:0;accent-color:#fff;cursor:pointer;width:12px;height:12px;margin:0}
 
 .empty-state{background:var(--bg);border:2px dashed var(--border);border-radius:12px;padding:60px 40px}
-.empty-state .icon{font-size:64px;opacity:.3;margin-bottom:16px}
-.empty-state h2{font-size:18px;color:var(--text);margin-bottom:8px}
-.empty-state p{font-size:12px;color:var(--dim);line-height:1.6}
-.empty-state .hint{margin-top:16px;padding:12px 16px;background:var(--bg2);border-radius:6px;font-size:11px}
-.empty-state .hint strong{color:var(--accent)}
 
 #output{width:380px;min-width:380px;overflow-y:auto;overflow-x:hidden;background:var(--bg2);display:flex;flex-direction:column;position:relative}
 .output-section{padding:8px 12px;border-bottom:1px solid var(--border)}
@@ -222,6 +232,8 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .info-grid{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:11px}
 .info-grid dt{color:var(--dim)}
 .info-grid dd{color:var(--text)}
+#binary-name-input{background:transparent;border:none;color:var(--text);font-family:inherit;font-size:11px;width:100%;padding:0;outline:none}
+#binary-name-input:focus{border-bottom:1px solid var(--blue)}
 .hex-dump{font-size:10px;line-height:1.5;color:var(--text);white-space:pre;overflow-x:auto}
 .hex-dump .offset{color:var(--dim)}
 .hex-dump .ascii{color:var(--green)}
@@ -367,9 +379,12 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
       <div class="menu-item">
         <span onclick="toggleMenu(this)">View</span>
         <div class="menu-dropdown">
-          <div class="menu-dropdown-item" onclick="togglePanel('palette');closeMenus()" id="view-palette">Toggle Palette <span class="shortcut">Ctrl+B</span></div>
-          <div class="menu-dropdown-item" onclick="togglePanel('output');closeMenus()" id="view-output">Toggle Output <span class="shortcut">Ctrl+]</span></div>
+          <div class="menu-dropdown-item" onclick="togglePanel('palette');closeMenus()" id="view-palette"><span class="check-icon"></span> Palette</div>
+          <div class="menu-dropdown-item" onclick="togglePanel('output');closeMenus()" id="view-output"><span class="check-icon"></span> Output</div>
           <div class="menu-dropdown-divider"></div>
+          <div class="menu-dropdown-item" onclick="togglePanel('validation');closeMenus()" id="view-validation"><span class="check-icon"></span> Validation Panel</div>
+          <div class="menu-dropdown-divider"></div>
+          <div class="menu-dropdown-item" onclick="showSettings();closeMenus()">Settings...</div>
           <div class="menu-dropdown-item" onclick="resetLayout();closeMenus()">Reset Layout</div>
         </div>
       </div>
@@ -395,13 +410,17 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
       <div class="menu-item">
         <span onclick="toggleMenu(this)">Help</span>
         <div class="menu-dropdown">
-          <div class="menu-dropdown-item" onclick="window.open('https://www.felixcloutier.com/x86/','_blank');closeMenus()">ISA Reference: x86_64 Linux</div>
-          <div class="menu-dropdown-item" onclick="window.open('https://developer.arm.com/documentation/ddi0602/','_blank');closeMenus()">ISA Reference: ARM64 Linux</div>
-          <div class="menu-dropdown-item" onclick="window.open('https://www.felixcloutier.com/x86/','_blank');closeMenus()">ISA Reference: x86 32-bit</div>
-          <div class="menu-dropdown-item" onclick="window.open('https://learn.microsoft.com/en-us/windows-hardware/package-drivers/wdk/windows-x64-architecture','_blank');closeMenus()">ISA Reference: x86_64 Windows</div>
-          <div class="menu-dropdown-item" onclick="window.open('https://learn.microsoft.com/en-us/windows-hardware/drivers/developer/arm64-architecture','_blank');closeMenus()">ISA Reference: ARM64 Windows</div>
-          <div class="menu-dropdown-divider"></div>
-          <div class="menu-dropdown-item" onclick="window.open('REFERENCE.md','_blank');closeMenus()">Block Reference</div>
+          <div class="menu-dropdown-submenu">
+            <div class="menu-dropdown-item">ISA Reference <span class="arrow">&#9656;</span></div>
+            <div class="submenu">
+              <div class="menu-dropdown-item" onclick="window.open('https://www.felixcloutier.com/x86/','_blank');closeMenus()">x86_64 Linux</div>
+              <div class="menu-dropdown-item" onclick="window.open('https://developer.arm.com/documentation/ddi0602/','_blank');closeMenus()">ARM64 Linux</div>
+              <div class="menu-dropdown-item" onclick="window.open('https://www.felixcloutier.com/x86/','_blank');closeMenus()">x86 32-bit</div>
+              <div class="menu-dropdown-item" onclick="window.open('https://learn.microsoft.com/en-us/windows-hardware/package-drivers/wdk/windows-x64-architecture','_blank');closeMenus()">x86_64 Windows</div>
+              <div class="menu-dropdown-item" onclick="window.open('https://learn.microsoft.com/en-us/windows-hardware/drivers/developer/arm64-architecture','_blank');closeMenus()">ARM64 Windows</div>
+            </div>
+          </div>
+          <div class="menu-dropdown-item" onclick="window.open('https://github.com/516M/slop-assembly/blob/master/README.md','_blank');closeMenus()">Block Reference</div>
           <div class="menu-dropdown-divider"></div>
           <div class="menu-dropdown-item" onclick="showAbout();closeMenus()">About slop-assembly</div>
         </div>
@@ -436,12 +455,36 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
     </div>
     <div id="canvas">
 <div class="empty-state">
-  <div class="icon">+</div>
+  <svg class="icon" viewBox="0 0 100 100" width="80" height="80">
+    <rect x="25" y="25" width="50" height="50" rx="4" fill="none" stroke="currentColor" stroke-width="3"/>
+    <rect x="35" y="35" width="30" height="30" rx="2" fill="currentColor" opacity="0.3"/>
+    <line x1="15" y1="35" x2="25" y2="35" stroke="currentColor" stroke-width="3"/>
+    <line x1="15" y1="45" x2="25" y2="45" stroke="currentColor" stroke-width="3"/>
+    <line x1="15" y1="55" x2="25" y2="55" stroke="currentColor" stroke-width="3"/>
+    <line x1="15" y1="65" x2="25" y2="65" stroke="currentColor" stroke-width="3"/>
+    <line x1="75" y1="35" x2="85" y2="35" stroke="currentColor" stroke-width="3"/>
+    <line x1="75" y1="45" x2="85" y2="45" stroke="currentColor" stroke-width="3"/>
+    <line x1="75" y1="55" x2="85" y2="55" stroke="currentColor" stroke-width="3"/>
+    <line x1="75" y1="65" x2="85" y2="65" stroke="currentColor" stroke-width="3"/>
+    <line x1="35" y1="15" x2="35" y2="25" stroke="currentColor" stroke-width="3"/>
+    <line x1="45" y1="15" x2="45" y2="25" stroke="currentColor" stroke-width="3"/>
+    <line x1="55" y1="15" x2="55" y2="25" stroke="currentColor" stroke-width="3"/>
+    <line x1="65" y1="15" x2="65" y2="25" stroke="currentColor" stroke-width="3"/>
+    <line x1="35" y1="75" x2="35" y2="85" stroke="currentColor" stroke-width="3"/>
+    <line x1="45" y1="75" x2="45" y2="85" stroke="currentColor" stroke-width="3"/>
+    <line x1="55" y1="75" x2="55" y2="85" stroke="currentColor" stroke-width="3"/>
+    <line x1="65" y1="75" x2="65" y2="85" stroke="currentColor" stroke-width="3"/>
+  </svg>
   <h2>Start Building</h2>
   <p>Drag blocks from the palette to start creating your program</p>
-  <div class="hint">
-    <strong>Tip:</strong> Right-click palette blocks for quick options<br>
-    Drag blocks between others to insert at that position
+  <div class="cpu-list">
+    <div class="cpu-title">Commonly Used x86_64 CPUs</div>
+    <div class="cpu-item"><span class="cpu-name">Intel Core i7-12700K</span><span class="cpu-arrow">←</span>Alder Lake (2022)</div>
+    <div class="cpu-item"><span class="cpu-name">Intel Core i9-13900K</span><span class="cpu-arrow">←</span>Raptor Lake (2023)</div>
+    <div class="cpu-item"><span class="cpu-name">Intel Core Ultra 9 285K</span><span class="cpu-arrow">←</span>Arrow Lake (2024)</div>
+    <div class="cpu-item"><span class="cpu-name">AMD Ryzen 7 5800X</span><span class="cpu-arrow">←</span>Vermeer (2020)</div>
+    <div class="cpu-item"><span class="cpu-name">AMD Ryzen 9 7950X</span><span class="cpu-arrow">←</span>Raphael (2022)</div>
+    <div class="cpu-item"><span class="cpu-name">AMD Ryzen 9 9950X</span><span class="cpu-arrow">←</span>Zen 5 (2024)</div>
   </div>
 </div>
     </div>
@@ -467,6 +510,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
     <div class="output-section">
       <h3>Binary Info</h3>
       <dl class="info-grid" id="bin-info">
+        <dt>Name</dt><dd id="info-name"><input type="text" id="binary-name-input" style="background:transparent;border:none;color:var(--text);font-family:inherit;font-size:11px;width:100%;padding:0"></dd>
         <dt>Size</dt><dd id="info-size">&mdash;</dd>
         <dt>Entry</dt><dd id="info-entry">0x400078</dd>
         <dt>Flags</dt><dd id="info-flags">RX</dd>
@@ -562,6 +606,8 @@ let program = [];
 let assembled = null;
 let selectedIds = new Set();
 let clipboard = null;
+let binaryName = '';
+let previousBinaryName = '';
 
 let undoStack = [];
 let redoStack = [];
@@ -570,6 +616,31 @@ const MAX_HISTORY = Infinity;
 const PROGRAM_KEY = 'slop-assembly-v4-program';
 const BLOCKID_KEY = 'slop-assembly-v4-blockid';
 const UI_STATE_KEY = 'slop-assembly-ui-state';
+const BINARY_NAME_KEY = 'slop-assembly-binary-name';
+
+function saveBinaryName() {
+  try {
+    localStorage.setItem(BINARY_NAME_KEY, binaryName);
+  } catch(e) {}
+}
+
+function loadBinaryName() {
+  try {
+    const saved = localStorage.getItem(BINARY_NAME_KEY);
+    if (saved) {
+      binaryName = saved;
+      previousBinaryName = saved;
+      const input = document.getElementById('binary-name-input');
+      if (input) input.value = saved;
+    } else {
+      const defaultName = defaultFileName();
+      binaryName = defaultName;
+      previousBinaryName = defaultName;
+      const input = document.getElementById('binary-name-input');
+      if (input) input.value = defaultName;
+    }
+  } catch(e) {}
+}
 
 function saveProgram() {
   try {
@@ -608,11 +679,13 @@ function saveUIState() {
   try {
     const palette = document.getElementById('palette');
     const output = document.getElementById('output');
+    const validation = document.getElementById('validation-panel');
     const state = {
       paletteCollapsed: palette ? palette.classList.contains('collapsed') : false,
       outputCollapsed: output ? output.classList.contains('collapsed') : false,
       paletteWidth: palette ? parseInt(getComputedStyle(palette).width) : 220,
-      outputWidth: output ? parseInt(getComputedStyle(output).width) : 380
+      outputWidth: output ? parseInt(getComputedStyle(output).width) : 380,
+      validationVisible: validation ? validation.style.display !== 'none' : false
     };
     localStorage.setItem(UI_STATE_KEY, JSON.stringify(state));
   } catch(e) {}
@@ -643,6 +716,12 @@ function loadUIState() {
           output.style.width = state.outputWidth + 'px';
           output.style.minWidth = state.outputWidth + 'px';
           document.querySelector('.main').style.setProperty('--output-width', state.outputWidth + 'px');
+        }
+      }
+      if (state.validationVisible) {
+        const validation = document.getElementById('validation-panel');
+        if (validation) {
+          validation.style.display = 'block';
         }
       }
     }
@@ -731,7 +810,10 @@ function importProgram() {
 }
 
 function snapshot() {
-  return program.map(b => ({ type: b.type, params: JSON.parse(JSON.stringify(b.params)), id: b.id }));
+  return {
+    program: program.map(b => ({ type: b.type, params: JSON.parse(JSON.stringify(b.params)), id: b.id })),
+    selection: [...selectedIds]
+  };
 }
 
 function pushUndo() {
@@ -743,7 +825,9 @@ function pushUndo() {
 function undo() {
   if (undoStack.length === 0) return;
   redoStack.push(snapshot());
-  program = undoStack.pop();
+  const state = undoStack.pop();
+  program = state.program;
+  selectedIds = new Set(state.selection);
   blockId = program.length > 0 ? Math.max(...program.map(b => b.id)) + 1 : 0;
   updateUndoButtons();
   saveProgram();
@@ -754,7 +838,9 @@ function undo() {
 function redo() {
   if (redoStack.length === 0) return;
   undoStack.push(snapshot());
-  program = redoStack.pop();
+  const state = redoStack.pop();
+  program = state.program;
+  selectedIds = new Set(state.selection);
   blockId = program.length > 0 ? Math.max(...program.map(b => b.id)) + 1 : 0;
   updateUndoButtons();
   saveProgram();
@@ -1744,17 +1830,21 @@ function moveSelected(dir) {
 }
 
 function toggleSelect(id, checked) {
+  pushUndo();
   if (checked) selectedIds.add(id); else selectedIds.delete(id);
   const el = document.querySelector(`.program-block[data-id="${id}"]`);
   if (el) el.classList.toggle('selected', checked);
 }
 
 function selectAll() {
+  pushUndo();
   program.forEach(b => selectedIds.add(b.id));
   render(); assemble();
 }
 
 function deselectAll() {
+  if (selectedIds.size === 0) return;
+  pushUndo();
   selectedIds.clear();
   render(); assemble();
 }
@@ -1780,8 +1870,13 @@ function cutSelected() {
 
 function deleteSelected() {
   if (selectedIds.size === 0) return;
-  pushUndo();
   const n = selectedIds.size;
+  
+  if (currentSettings.confirmOnDelete && !confirm(`Delete ${n} block${n>1?'s':''}?`)) {
+    return;
+  }
+  
+  pushUndo();
   program = program.filter(b => !selectedIds.has(b.id));
   selectedIds.clear();
   saveProgram();
@@ -1996,7 +2091,7 @@ function showContextMenu(e, id) {
     <div class="context-menu-item" onclick="toggleSelect(${id});closeContextMenu()">
       <span>✓</span> ${selectedIds.has(id) ? 'Deselect' : 'Select'}
     </div>
-    <div class="context-menu-item" onclick="selectRange(${idx});closeContextMenu()">
+    <div class="context-menu-item" onclick="pushUndo();selectRangeFromStart(${idx}, ${idx});closeContextMenu()">
       <span>⊞</span> Select range to here
     </div>
   `;
@@ -2026,15 +2121,19 @@ function duplicateBlock(id) {
 }
 
 let rangeStartIdx = -1;
+let lastClickedIdx = -1;
 
-function selectRange(endIdx) {
-  if (rangeStartIdx < 0) return;
-  const start = Math.min(rangeStartIdx, endIdx);
-  const end = Math.max(rangeStartIdx, endIdx);
+function selectRangeFromStart(startIdx, endIdx) {
+  if (startIdx < 0) return;
+  selectedIds.clear();
+  document.querySelectorAll('#canvas .program-block.selected').forEach(b => b.classList.remove('selected'));
+  const start = Math.min(startIdx, endIdx);
+  const end = Math.max(startIdx, endIdx);
   for (let i = start; i <= end; i++) {
     selectedIds.add(program[i].id);
   }
-  rangeStartIdx = -1;
+  lastClickedIdx = endIdx;
+  rangeStartIdx = endIdx;
   render();
 }
 
@@ -2284,16 +2383,62 @@ function initCanvasEvents() {
       e.preventDefault();
       togglePanel('output');
     }
+    
+    if ((e.ctrlKey || e.metaKey) && e.key === 'l') {
+      e.preventDefault();
+      togglePanel('validation');
+    }
   });
 }
 
 function initAll() {
   loadUIState();
+  loadBinaryName();
+  currentSettings = loadSettings();
   loadProgram();
   renderPalette();
   initCanvasEvents();
   initPaletteEvents();
   initResizeHandles();
+  applySettings();
+  updateMenuChecks();
+  initBinaryNameInput();
+}
+
+function initBinaryNameInput() {
+  const input = document.getElementById('binary-name-input');
+  if (!input) return;
+  
+  input.addEventListener('focus', e => {
+    previousBinaryName = binaryName;
+  });
+  
+  input.addEventListener('change', e => {
+    const newName = e.target.value.trim();
+    if (newName === '') {
+      e.target.value = previousBinaryName;
+      binaryName = previousBinaryName;
+    } else {
+      binaryName = newName;
+      previousBinaryName = newName;
+    }
+    saveBinaryName();
+  });
+  
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const newName = e.target.value.trim();
+      if (newName === '') {
+        e.target.value = previousBinaryName;
+        binaryName = previousBinaryName;
+      } else {
+        binaryName = newName;
+        previousBinaryName = newName;
+      }
+      saveBinaryName();
+      e.target.blur();
+    }
+  });
 }
 
 function initResizeHandles() {
@@ -2367,6 +2512,38 @@ function switchArch(arch) {
 }
 
 function togglePanel(id) {
+  if (id === 'validation') {
+    const el = document.getElementById('validation-panel');
+    if (!el) return;
+    const isHidden = el.style.display === 'none';
+    el.style.display = isHidden ? 'block' : 'none';
+    
+    // If showing validation panel, run validation to update content
+    if (isHidden) {
+      const issues = validateProgram();
+      const list = document.getElementById('validation-list');
+      const hasErrors = issues.some(i => i.type === 'error');
+      const hasWarnings = issues.some(i => i.type === 'warning');
+      el.classList.toggle('has-errors', hasErrors);
+      el.classList.toggle('has-warnings', hasWarnings && !hasErrors);
+      if (issues.length === 0) {
+        list.innerHTML = '<div class="validation-item validation-success">✓ No issues found</div>';
+      } else {
+        let html = '';
+        issues.forEach(issue => {
+          const cls = issue.type === 'error' ? 'validation-error' : 'validation-warning';
+          const blockRef = issue.block ? `<span class="block-ref">[block ${issue.block}]</span> ` : '';
+          html += `<div class="validation-item ${cls}">${blockRef}${issue.msg}</div>`;
+        });
+        list.innerHTML = html;
+      }
+    }
+    
+    updateMenuChecks();
+    saveUIState();
+    return;
+  }
+  
   const el = document.getElementById(id);
   if (!el) return;
   el.classList.toggle('collapsed');
@@ -2380,21 +2557,124 @@ function togglePanel(id) {
         : (id === 'palette' ? '◀' : '▶');
     }
   }
+  updateMenuChecks();
   saveUIState();
 }
 
+function updateMenuChecks() {
+  const paletteEl = document.getElementById('palette');
+  const outputEl = document.getElementById('output');
+  const validationEl = document.getElementById('validation-panel');
+  
+  const paletteItem = document.getElementById('view-palette');
+  const outputItem = document.getElementById('view-output');
+  const validationItem = document.getElementById('view-validation');
+  
+  if (paletteItem) {
+    paletteItem.classList.toggle('checked', !paletteEl.classList.contains('collapsed'));
+  }
+  if (outputItem) {
+    outputItem.classList.toggle('checked', !outputEl.classList.contains('collapsed'));
+  }
+  if (validationItem) {
+    validationItem.classList.toggle('checked', validationEl && validationEl.style.display !== 'none');
+  }
+}
+
 function showProperties() {
+  const existing = document.getElementById('properties-modal');
+  if (existing) existing.remove();
+  
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   overlay.id = 'properties-modal';
-  overlay.innerHTML = `<div class="modal" style="max-width:400px">
+  
+  let totalCodeBytes = 0;
+  let totalDataBytes = 0;
+  let needsRWX = false;
+  let syscallCount = 0;
+  let jumpCount = 0;
+  
+  program.forEach(block => {
+    const def = blockDefs[block.type];
+    const bytes = def.generate(block.params);
+    if (block.type !== 'comment') {
+      totalCodeBytes += bytes.length;
+    }
+    if (block.type === 'write_string' || block.type === 'data_string' || block.type === 'data_hex' || block.type === 'write_bytes' || block.type === 'write_bytes_dyn' || block.type === 'syscall_connect') {
+      if (block.type === 'write_string') {
+        let text = block.params.text + (block.params.newline ? '\n' : '');
+        totalDataBytes += new TextEncoder().encode(text).length;
+      } else if (block.type === 'data_string') {
+        let text = block.params.text;
+        if (block.params.newline) text += '\n';
+        if (block.params.nullterm) text += '\0';
+        totalDataBytes += new TextEncoder().encode(text).length;
+      } else if (block.type === 'data_hex') {
+        totalDataBytes += hexToBytes(block.params.hex).length;
+      } else if (block.type === 'write_bytes' || block.type === 'write_bytes_dyn') {
+        totalDataBytes += hexToBytes(block.params.hex).length;
+      } else if (block.type === 'syscall_connect') {
+        totalDataBytes += 2 + new TextEncoder().encode(block.params.path).length + 1;
+      }
+    }
+    if (def.needsRWX) needsRWX = true;
+    if (block.type.includes('syscall')) syscallCount++;
+    if (block.type === 'jmp_block' || block.type === 'jcc_block' || block.type === 'loop') jumpCount++;
+  });
+  
+  const totalBinarySize = assembled ? assembled.length : 0;
+  const hasIssues = validateProgram();
+  const errorCount = hasIssues.filter(i => i.type === 'error').length;
+  const warnCount = hasIssues.filter(i => i.type === 'warning').length;
+  
+  let flagWarning = '';
+  if (needsRWX) {
+    flagWarning = '<span style="color:var(--warn)">RWX (executable stack)</span>';
+  } else {
+    flagWarning = '<span style="color:var(--green)">RX (read/execute only)</span>';
+  }
+  
+  overlay.innerHTML = `<div class="modal" style="max-width:440px">
     <h3>Program Properties</h3>
-    <div style="font-size:12px;color:var(--dim);margin-bottom:12px">
-      <p><strong>Architecture:</strong> x86_64 Linux</p>
-      <p><strong>Blocks:</strong> ${program.length}</p>
-      <p><strong>Binary Size:</strong> ${assembled ? assembled.length + ' bytes' : 'N/A'}</p>
+    <div style="margin-bottom:12px">
+      <h4 style="font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border)">Target</h4>
+      <div style="display:grid;grid-template-columns:100px 1fr;gap:4px 12px;font-size:12px">
+        <span style="color:var(--dim)">Architecture</span><span>x86_64 Linux</span>
+        <span style="color:var(--dim)">ABI</span><span>System V AMD64</span>
+        <span style="color:var(--dim)">Entry point</span><span style="font-family:monospace">0x400078</span>
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <h4 style="font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border)">Binary</h4>
+      <div style="display:grid;grid-template-columns:100px 1fr;gap:4px 12px;font-size:12px">
+        <span style="color:var(--dim)">Total size</span><span>${totalBinarySize} bytes</span>
+        <span style="color:var(--dim)">ELF header</span><span>120 bytes</span>
+        <span style="color:var(--dim)">Code size</span><span>${totalCodeBytes} bytes</span>
+        <span style="color:var(--dim)">Data size</span><span>${totalDataBytes} bytes</span>
+        <span style="color:var(--dim)">Flags</span><span>${flagWarning}</span>
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <h4 style="font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border)">Statistics</h4>
+      <div style="display:grid;grid-template-columns:100px 1fr;gap:4px 12px;font-size:12px">
+        <span style="color:var(--dim)">Total blocks</span><span>${program.length}</span>
+        <span style="color:var(--dim)">Syscalls</span><span>${syscallCount}</span>
+        <span style="color:var(--dim)">Jumps/branches</span><span>${jumpCount}</span>
+        <span style="color:var(--dim)">Comments</span><span>${program.filter(b => b.type === 'comment').length}</span>
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <h4 style="font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border)">Status</h4>
+      <div style="font-size:12px">
+        ${errorCount > 0 ? `<span style="color:var(--red)">&#10006; ${errorCount} error${errorCount !== 1 ? 's' : ''}</span>` : ''}
+        ${warnCount > 0 ? `<span style="color:${errorCount > 0 ? 'inherit' : 'var(--warn)'};margin-left:${errorCount > 0 ? '12px' : '0'}">&#9888; ${warnCount} warning${warnCount !== 1 ? 's' : ''}</span>` : ''}
+        ${errorCount === 0 && warnCount === 0 && program.length > 0 ? '<span style="color:var(--green)">&#10004; No issues detected</span>' : ''}
+        ${program.length === 0 ? '<span style="color:var(--dim)">No blocks added</span>' : ''}
+      </div>
     </div>
     <div class="modal-actions">
+      <button class="menu-btn" onclick="exportProgram()">Export JSON</button>
       <button class="menu-btn" onclick="document.getElementById('properties-modal').remove()">Close</button>
     </div>
   </div>`;
@@ -2402,16 +2682,102 @@ function showProperties() {
   document.body.appendChild(overlay);
 }
 
+const SETTINGS_KEY = 'slop-assembly-settings';
+const DEFAULT_SETTINGS = {
+  autoSave: true,
+  showByteOffsets: true,
+  showAsmPreview: false,
+  showBlockNumbers: true,
+  validationLevel: 'normal',
+  blockAnimation: true,
+  confirmOnDelete: true,
+  maxHistorySteps: 100
+};
+
+function loadSettings() {
+  try {
+    const saved = localStorage.getItem(SETTINGS_KEY);
+    if (saved) {
+      return { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
+    }
+  } catch (e) {}
+  return { ...DEFAULT_SETTINGS };
+}
+
+function saveSettings(settings) {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch (e) {}
+}
+
+let currentSettings = loadSettings();
+
 function showSettings() {
+  const existing = document.getElementById('settings-modal');
+  if (existing) existing.remove();
+  
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   overlay.id = 'settings-modal';
-  overlay.innerHTML = `<div class="modal" style="max-width:400px">
+  
+  overlay.innerHTML = `<div class="modal" style="max-width:420px">
     <h3>Settings</h3>
-    <div style="font-size:12px;color:var(--dim);margin-bottom:12px">
-      <p>Settings coming soon...</p>
+    <div style="max-height:60vh;overflow-y:auto">
+      <div style="margin-bottom:16px">
+        <h4 style="font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border)">Editor</h4>
+        <label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;font-size:12px">
+          <input type="checkbox" id="set-show-numbers" ${currentSettings.showBlockNumbers ? 'checked' : ''} onchange="updateSetting('showBlockNumbers', this.checked)">
+          Show block numbers
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;font-size:12px">
+          <input type="checkbox" id="set-show-preview" ${currentSettings.showAsmPreview ? 'checked' : ''} onchange="updateSetting('showAsmPreview', this.checked)">
+          Show ASM preview by default
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;font-size:12px">
+          <input type="checkbox" id="set-block-anim" ${currentSettings.blockAnimation ? 'checked' : ''} onchange="updateSetting('blockAnimation', this.checked)">
+          Animate block movements
+        </label>
+      </div>
+      <div style="margin-bottom:16px">
+        <h4 style="font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border)">Data</h4>
+        <label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;font-size:12px">
+          <input type="checkbox" id="set-auto-save" ${currentSettings.autoSave ? 'checked' : ''} onchange="updateSetting('autoSave', this.checked)">
+          Auto-save program to browser
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;font-size:12px">
+          <input type="checkbox" id="set-confirm-delete" ${currentSettings.confirmOnDelete ? 'checked' : ''} onchange="updateSetting('confirmOnDelete', this.checked)">
+          Confirm before delete
+        </label>
+      </div>
+      <div style="margin-bottom:16px">
+        <h4 style="font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border)">Validation</h4>
+        <label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px">
+          Validation level:
+          <select id="set-validation" style="font-family:inherit;font-size:11px;padding:4px 8px;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:4px" onchange="updateSetting('validationLevel', this.value)">
+            <option value="relaxed" ${currentSettings.validationLevel === 'relaxed' ? 'selected' : ''}>Relaxed (warnings only)</option>
+            <option value="normal" ${currentSettings.validationLevel === 'normal' ? 'selected' : ''}>Normal</option>
+            <option value="strict" ${currentSettings.validationLevel === 'strict' ? 'selected' : ''}>Strict (errors for all issues)</option>
+          </select>
+        </label>
+      </div>
+      <div style="margin-bottom:16px">
+        <h4 style="font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border)">Output</h4>
+        <label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;font-size:12px">
+          <input type="checkbox" id="set-show-offsets" ${currentSettings.showByteOffsets ? 'checked' : ''} onchange="updateSetting('showByteOffsets', this.checked)">
+          Show byte offsets in blocks
+        </label>
+      </div>
+      <div style="margin-bottom:16px">
+        <h4 style="font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border)">History</h4>
+        <label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px">
+          Max undo steps:
+          <input type="number" id="set-max-history" value="${currentSettings.maxHistorySteps}" min="10" max="1000" step="10" style="width:70px;font-family:inherit;font-size:11px;padding:4px 8px;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:4px" onchange="updateSetting('maxHistorySteps', parseInt(this.value) || 100)">
+        </label>
+      </div>
     </div>
-    <div class="modal-actions">
+    <div style="display:flex;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
+      <button class="menu-btn" onclick="resetSettings()" style="color:var(--warn)">Reset to Defaults</button>
+      <div style="flex:1"></div>
       <button class="menu-btn" onclick="document.getElementById('settings-modal').remove()">Close</button>
     </div>
   </div>`;
@@ -2419,39 +2785,72 @@ function showSettings() {
   document.body.appendChild(overlay);
 }
 
+function updateSetting(key, value) {
+  currentSettings[key] = value;
+  saveSettings(currentSettings);
+  applySettings();
+  showToast(`Setting updated`, 'success');
+}
+
+function applySettings() {
+  document.querySelectorAll('.program-block .block-num').forEach(el => {
+    el.style.display = currentSettings.showBlockNumbers ? '' : 'none';
+  });
+  document.querySelectorAll('.program-block .byte-info').forEach(el => {
+    el.style.display = currentSettings.showByteOffsets ? '' : 'none';
+  });
+  if (currentSettings.blockAnimation) {
+    document.querySelectorAll('.program-block').forEach(el => {
+      el.style.transition = 'transform .1s, box-shadow .1s';
+    });
+  } else {
+    document.querySelectorAll('.program-block').forEach(el => {
+      el.style.transition = 'none';
+    });
+  }
+}
+
+function resetSettings() {
+  currentSettings = { ...DEFAULT_SETTINGS };
+  saveSettings(currentSettings);
+  if (document.getElementById('settings-modal')) {
+    showSettings();
+  }
+  applySettings();
+  showToast('Settings reset to defaults', 'success');
+}
+
 function showAbout() {
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   overlay.id = 'about-modal';
-  overlay.innerHTML = `<div class="modal" style="max-width:440px">
+  overlay.innerHTML = `<div class="modal" style="max-width:420px">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
       <img src="icon.svg" alt="slop-assembly" width="32" height="32">
       <h3 style="margin:0">slop-assembly</h3>
     </div>
     <p style="font-size:11px;color:var(--dim);line-height:1.6;margin-bottom:12px">
-      A block-based visual programming tool for building minimal, standalone binaries.
-      Drag, drop, and snap together blocks to generate x86_64 ELF executables without
-      writing assembly or linking libraries.
+      Block-based visual assembler for x86_64 Linux ELF. Build standalone binaries by snapping together blocks — no compiler or linker required.
     </p>
     <div style="font-size:10px;color:var(--dim);line-height:1.6;margin-bottom:12px">
       <strong style="color:var(--accent)">Features:</strong>
       <div style="margin-top:4px;padding-left:12px">
-        Block-based assembly programming<br>
-        Drag-and-drop block reordering<br>
-        Real-time validation & hex dump<br>
-        Custom block definitions<br>
-        Copy-ready printf shellcode
+        Drag-and-drop block building<br>
+        Real-time hex dump & validation<br>
+        Download ELF or copy as printf<br>
+        Pre-built presets (X11, loops, syscall)
       </div>
     </div>
     <div style="font-size:10px;color:var(--dim);line-height:1.6;margin-bottom:12px">
-      <strong style="color:var(--accent)">Roadmap (TODOs):</strong>
-      <div style="margin-top:4px;padding-left:12px;color:var(--warn)">
-        ARM64 Linux &#8226; x86 32-bit &#8226; x86_64 Windows<br>
-        ARM64 Windows &#8226; macOS Mach-O
+      <strong style="color:var(--accent)">Output:</strong>
+      <div style="margin-top:4px;padding-left:12px">
+        Minimal ELF binaries — no section headers<br>
+        Runs on any Linux x86_64 system
       </div>
     </div>
     <div style="font-size:10px;color:var(--dim);text-align:center">
-      Built with vanilla HTML/CSS/JS &#8226; No dependencies
+      Built with vanilla HTML/CSS/JS &#8226; No dependencies<br>
+      <span style="color:var(--accent)">AI-generated</span>
     </div>
     <div class="modal-actions">
       <button class="menu-btn" onclick="document.getElementById('about-modal').remove()">Close</button>
@@ -2490,12 +2889,36 @@ function render() {
   const canvas = document.getElementById('canvas');
   if (program.length === 0) {
     canvas.innerHTML = `<div class="empty-state">
-  <div class="icon">+</div>
+  <svg class="icon" viewBox="0 0 100 100" width="80" height="80">
+    <rect x="25" y="25" width="50" height="50" rx="4" fill="none" stroke="currentColor" stroke-width="3"/>
+    <rect x="35" y="35" width="30" height="30" rx="2" fill="currentColor" opacity="0.3"/>
+    <line x1="15" y1="35" x2="25" y2="35" stroke="currentColor" stroke-width="3"/>
+    <line x1="15" y1="45" x2="25" y2="45" stroke="currentColor" stroke-width="3"/>
+    <line x1="15" y1="55" x2="25" y2="55" stroke="currentColor" stroke-width="3"/>
+    <line x1="15" y1="65" x2="25" y2="65" stroke="currentColor" stroke-width="3"/>
+    <line x1="75" y1="35" x2="85" y2="35" stroke="currentColor" stroke-width="3"/>
+    <line x1="75" y1="45" x2="85" y2="45" stroke="currentColor" stroke-width="3"/>
+    <line x1="75" y1="55" x2="85" y2="55" stroke="currentColor" stroke-width="3"/>
+    <line x1="75" y1="65" x2="85" y2="65" stroke="currentColor" stroke-width="3"/>
+    <line x1="35" y1="15" x2="35" y2="25" stroke="currentColor" stroke-width="3"/>
+    <line x1="45" y1="15" x2="45" y2="25" stroke="currentColor" stroke-width="3"/>
+    <line x1="55" y1="15" x2="55" y2="25" stroke="currentColor" stroke-width="3"/>
+    <line x1="65" y1="15" x2="65" y2="25" stroke="currentColor" stroke-width="3"/>
+    <line x1="35" y1="75" x2="35" y2="85" stroke="currentColor" stroke-width="3"/>
+    <line x1="45" y1="75" x2="45" y2="85" stroke="currentColor" stroke-width="3"/>
+    <line x1="55" y1="75" x2="55" y2="85" stroke="currentColor" stroke-width="3"/>
+    <line x1="65" y1="75" x2="65" y2="85" stroke="currentColor" stroke-width="3"/>
+  </svg>
   <h2>Start Building</h2>
   <p>Drag blocks from the palette to start creating your program</p>
-  <div class="hint">
-    <strong>Tip:</strong> Right-click palette blocks for quick options<br>
-    Drag blocks between others to insert at that position
+  <div class="cpu-list">
+    <div class="cpu-title">Commonly Used x86_64 CPUs</div>
+    <div class="cpu-item"><span class="cpu-name">Intel Core i7-12700K</span><span class="cpu-arrow">←</span>Alder Lake (2022)</div>
+    <div class="cpu-item"><span class="cpu-name">Intel Core i9-13900K</span><span class="cpu-arrow">←</span>Raptor Lake (2023)</div>
+    <div class="cpu-item"><span class="cpu-name">Intel Core Ultra 9 285K</span><span class="cpu-arrow">←</span>Arrow Lake (2024)</div>
+    <div class="cpu-item"><span class="cpu-name">AMD Ryzen 7 5800X</span><span class="cpu-arrow">←</span>Vermeer (2020)</div>
+    <div class="cpu-item"><span class="cpu-name">AMD Ryzen 9 7950X</span><span class="cpu-arrow">←</span>Raphael (2022)</div>
+    <div class="cpu-item"><span class="cpu-name">AMD Ryzen 9 9950X</span><span class="cpu-arrow">←</span>Zen 5 (2024)</div>
   </div>
 </div>`;
   } else {
@@ -2548,12 +2971,13 @@ function render() {
       }[def.tagClass] || '';
       const rwxWarning = def.needsRWX ? '<span class="rwx-warn">RWX</span>' : '';
       const isComment = block.type === 'comment';
-      const byteInfoHtml = isComment ? '' : `<span class="byte-info">${byteInfo}</span>`;
+      const byteInfoHtml = isComment || !currentSettings.showByteOffsets ? '' : `<span class="byte-info">${byteInfo}</span>`;
       const expandBtn = isComment ? '' : `<span class="expand-btn" onclick="toggleBlock(${block.id})" title="Toggle assembly" id="expand-${block.id}">&#9662;</span>`;
       const asmPreview = isComment ? '' : `<div class="asm-preview" id="asm-${block.id}">${def.asmPreview(block.params)}</div>`;
+      const blockNumStyle = currentSettings.showBlockNumbers ? '' : 'display:none';
       return `<div class="program-block ${catClass}${selectedIds.has(block.id)?' selected':''}" data-id="${block.id}" data-idx="${i}" draggable="true" oncontextmenu="showContextMenu(event,${block.id})" onclick="blockClick(event,${block.id})">
           <div class="block-main">
-            <span class="block-num">${i+1}</span>
+            <span class="block-num" style="${blockNumStyle}">${i+1}</span>
             <span class="tag">${def.tag}</span>
             <span class="block-name">${def.name}${rwxWarning}</span>
             ${byteInfoHtml}
@@ -2562,10 +2986,10 @@ function render() {
           </div>
           ${asmPreview}
           <div class="corner-actions">
+            <button class="del-btn" onclick="removeBlock(${block.id})" title="Delete">&#10005;</button>
             <button onclick="showBlockDetail(${block.id})" title="Details">&#9432;</button>
             <button onclick="moveBlock(${block.id},-1)" title="Move up">&#9650;</button>
             <button onclick="moveBlock(${block.id},1)" title="Move down">&#9660;</button>
-            <button class="del-btn" onclick="removeBlock(${block.id})" title="Delete">&#10005;</button>
           </div>
         </div>`;
     }).join('');
@@ -2584,35 +3008,45 @@ function render() {
 
 function blockClick(e, id) {
   if (e.target.closest('select, input, button')) return;
-  e.preventDefault();
-  e.stopPropagation();
+  if (e.target.closest('.corner-actions')) return;
   
-  if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
+  const idx = program.findIndex(b => b.id === id);
+  
+  if (e.shiftKey) {
+    e.preventDefault();
+    pushUndo();
+    const rangeStart = lastClickedIdx >= 0 ? lastClickedIdx : idx;
+    selectRangeFromStart(rangeStart, idx);
+    return;
+  }
+  
+  if (!e.ctrlKey && !e.metaKey) {
+    if (selectedIds.size > 0) {
+      pushUndo();
+    }
     selectedIds.clear();
     document.querySelectorAll('#canvas .program-block.selected').forEach(b => b.classList.remove('selected'));
   }
-  if (e.shiftKey) {
-    const idx = program.findIndex(b => b.id === id);
-    if (rangeStartIdx >= 0) {
-      selectRange(idx);
+  
+  if (e.ctrlKey || e.metaKey) {
+    pushUndo();
+    if (selectedIds.has(id)) {
+      selectedIds.delete(id);
     } else {
-      rangeStartIdx = idx;
       selectedIds.add(id);
-      const el = document.querySelector(`.program-block[data-id="${id}"]`);
-      if (el) el.classList.add('selected');
     }
-    return;
-  }
-  if (selectedIds.has(id)) {
-    selectedIds.delete(id);
-    const el = document.querySelector(`.program-block[data-id="${id}"]`);
-    if (el) el.classList.remove('selected');
   } else {
+    pushUndo();
     selectedIds.add(id);
-    const el = document.querySelector(`.program-block[data-id="${id}"]`);
-    if (el) el.classList.add('selected');
   }
-  rangeStartIdx = -1;
+  
+  lastClickedIdx = idx;
+  rangeStartIdx = idx;
+  
+  document.querySelectorAll('#canvas .program-block').forEach(b => {
+    const bid = parseInt(b.dataset.id);
+    b.classList.toggle('selected', selectedIds.has(bid));
+  });
 }
 
 function renderSelections() {
@@ -2749,26 +3183,28 @@ function assemble() {
   document.getElementById('status').textContent = `Assembled: ${totalSize} bytes, entry 0x400078, ${flags===5?'RX':'RWX'} segment${needsRWX?', BSS buffer at 0x'+(0x400078+totalCode).toString(16):''}`;
   document.getElementById('block-count').textContent = `${program.length} block${program.length!==1?'s':''}, ${totalCode}B code`;
   
-  // Auto-validate on assemble
+  // Auto-validate on assemble (only update if validation panel is visible)
   const issues = validateProgram();
   const panel = document.getElementById('validation-panel');
   const list = document.getElementById('validation-list');
-  const hasErrors = issues.some(i => i.type === 'error');
-  const hasWarnings = issues.some(i => i.type === 'warning');
-  panel.classList.toggle('has-errors', hasErrors);
-  panel.classList.toggle('has-warnings', hasWarnings && !hasErrors);
-  if (issues.length === 0) {
-    list.innerHTML = '<div class="validation-item validation-success">✓ No issues found</div>';
-    panel.style.display = 'block';
-  } else {
-    let html = '';
-    issues.forEach(issue => {
-      const cls = issue.type === 'error' ? 'validation-error' : 'validation-warning';
-      const blockRef = issue.block ? `<span class="block-ref">[block ${issue.block}]</span> ` : '';
-      html += `<div class="validation-item ${cls}">${blockRef}${issue.msg}</div>`;
-    });
-    list.innerHTML = html;
-    panel.style.display = 'block';
+  const isVisible = panel.style.display !== 'none';
+  
+  if (isVisible) {
+    const hasErrors = issues.some(i => i.type === 'error');
+    const hasWarnings = issues.some(i => i.type === 'warning');
+    panel.classList.toggle('has-errors', hasErrors);
+    panel.classList.toggle('has-warnings', hasWarnings && !hasErrors);
+    if (issues.length === 0) {
+      list.innerHTML = '<div class="validation-item validation-success">✓ No issues found</div>';
+    } else {
+      let html = '';
+      issues.forEach(issue => {
+        const cls = issue.type === 'error' ? 'validation-error' : 'validation-warning';
+        const blockRef = issue.block ? `<span class="block-ref">[block ${issue.block}]</span> ` : '';
+        html += `<div class="validation-item ${cls}">${blockRef}${issue.msg}</div>`;
+      });
+      list.innerHTML = html;
+    }
   }
 }
 
@@ -2776,7 +3212,6 @@ function validateProgram() {
   const issues = [];
   
   if (program.length === 0) {
-    issues.push({type:'warning', msg:'No blocks in program'});
     return issues;
   }
 
@@ -3008,7 +3443,26 @@ function defaultFileName() {
 }
 
 function newProject() {
-  if (program.length > 0 && !confirm('Start new project? Unsaved blocks will be lost.')) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'new-project-modal';
+  overlay.innerHTML = `<div class="modal" style="max-width:360px">
+    <h3>New Project</h3>
+    <p style="font-size:12px;color:var(--dim);margin-bottom:12px;line-height:1.5">
+      ${program.length > 0 ? 'Start a new project? Current blocks will be cleared.' : 'Start fresh with an empty program?'}
+    </p>
+    <div class="modal-actions">
+      <button class="menu-btn" onclick="document.getElementById('new-project-modal').remove()">Cancel</button>
+      <button class="menu-btn" onclick="doNewProject()" style="background:var(--red);border-color:var(--red);color:#fff">New Project</button>
+    </div>
+  </div>`;
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+}
+
+function doNewProject() {
+  const overlay = document.getElementById('new-project-modal');
+  if (overlay) overlay.remove();
   program = [];
   assembled = null;
   blockId = 0;
@@ -3018,12 +3472,13 @@ function newProject() {
   clearSavedProgram();
   render();
   assemble();
+  showToast('New project started', 'success');
 }
 
 function showSaveDialog() {
   if (!assembled) { assemble(); }
   if (!assembled) { showToast('Add blocks first', 'error'); return; }
-  const defaultName = defaultFileName();
+  const defaultName = binaryName || defaultFileName();
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   overlay.id = 'save-modal';
@@ -3049,6 +3504,12 @@ function doDownload() {
   const overlay = document.getElementById('save-modal');
   if (overlay) overlay.remove();
   if (!assembled) return;
+  
+  binaryName = name;
+  previousBinaryName = name;
+  saveBinaryName();
+  document.getElementById('binary-name-input').value = name;
+  
   const blob = new Blob([assembled], {type: 'application/octet-stream'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -3433,6 +3894,7 @@ function deleteCustomBlock(key) {
 }
 
 function clearAll() {
+  if (program.length > 0 && !confirm('Clear all blocks? This cannot be undone.')) return;
   pushUndo();
   program = [];
   assembled = null;
