@@ -430,7 +430,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
   </div>
 
   <div class="panel-toggle output-toggle" onclick="togglePanel('output')" title="Toggle output panel (Ctrl+])">
-    <span>&#9654;</span>
+    <span>&#9664;</span>
   </div>
 
   <div id="output">
@@ -2181,9 +2181,7 @@ function togglePanel(id) {
     toggle.classList.toggle('collapsed');
     const span = toggle.querySelector('span');
     if (span) {
-      span.textContent = el.classList.contains('collapsed')
-        ? (id === 'palette' ? '◀' : '▶')
-        : (id === 'palette' ? '▶' : '◀');
+      span.textContent = el.classList.contains('collapsed') ? '▶' : '◀';
     }
   }
 }
