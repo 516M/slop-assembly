@@ -730,12 +730,6 @@ let previousBinaryName = '';
 
 let undoStack = [];
 let redoStack = [];
-let listUndoStack = [];
-let listRedoStack = [];
-let graphUndoStack = [];
-let graphRedoStack = [];
-let codeUndoStack = [];
-let codeRedoStack = [];
 const MAX_HISTORY = Infinity;
 
 const PROGRAM_KEY = 'slop-assembly-v4-program';
@@ -744,23 +738,11 @@ const UI_STATE_KEY = 'slop-assembly-ui-state';
 const BINARY_NAME_KEY = 'slop-assembly-binary-name';
 const UNDO_HISTORY_KEY = 'slop-assembly-undo-history';
 const REDO_HISTORY_KEY = 'slop-assembly-redo-history';
-const LIST_UNDO_KEY = 'slop-assembly-list-undo';
-const LIST_REDO_KEY = 'slop-assembly-list-redo';
-const GRAPH_UNDO_KEY = 'slop-assembly-graph-undo';
-const GRAPH_REDO_KEY = 'slop-assembly-graph-redo';
-const CODE_UNDO_KEY = 'slop-assembly-code-undo';
-const CODE_REDO_KEY = 'slop-assembly-code-redo';
 
 function saveHistory() {
   try {
     localStorage.setItem(UNDO_HISTORY_KEY, JSON.stringify(undoStack));
     localStorage.setItem(REDO_HISTORY_KEY, JSON.stringify(redoStack));
-    localStorage.setItem(LIST_UNDO_KEY, JSON.stringify(listUndoStack));
-    localStorage.setItem(LIST_REDO_KEY, JSON.stringify(listRedoStack));
-    localStorage.setItem(GRAPH_UNDO_KEY, JSON.stringify(graphUndoStack));
-    localStorage.setItem(GRAPH_REDO_KEY, JSON.stringify(graphRedoStack));
-    localStorage.setItem(CODE_UNDO_KEY, JSON.stringify(codeUndoStack));
-    localStorage.setItem(CODE_REDO_KEY, JSON.stringify(codeRedoStack));
   } catch(e) {}
 }
 
@@ -776,31 +758,9 @@ function loadHistory() {
       redoStack = JSON.parse(redo);
       if (!Array.isArray(redoStack)) redoStack = [];
     }
-    
-    // Load mode-specific stacks
-    const listUndo = localStorage.getItem(LIST_UNDO_KEY);
-    const listRedo = localStorage.getItem(LIST_REDO_KEY);
-    if (listUndo) { listUndoStack = JSON.parse(listUndo) || []; }
-    if (listRedo) { listRedoStack = JSON.parse(listRedo) || []; }
-    
-    const graphUndo = localStorage.getItem(GRAPH_UNDO_KEY);
-    const graphRedo = localStorage.getItem(GRAPH_REDO_KEY);
-    if (graphUndo) { graphUndoStack = JSON.parse(graphUndo) || []; }
-    if (graphRedo) { graphRedoStack = JSON.parse(graphRedo) || []; }
-    
-    const codeUndo = localStorage.getItem(CODE_UNDO_KEY);
-    const codeRedo = localStorage.getItem(CODE_REDO_KEY);
-    if (codeUndo) { codeUndoStack = JSON.parse(codeUndo) || []; }
-    if (codeRedo) { codeRedoStack = JSON.parse(codeRedo) || []; }
   } catch(e) {
     undoStack = [];
     redoStack = [];
-    listUndoStack = [];
-    listRedoStack = [];
-    graphUndoStack = [];
-    graphRedoStack = [];
-    codeUndoStack = [];
-    codeRedoStack = [];
   }
   updateUndoButtons();
 }
@@ -1010,31 +970,13 @@ function importProgram() {
 function snapshot() {
   return {
     program: program.map(b => ({ type: b.type, params: JSON.parse(JSON.stringify(b.params)), id: b.id })),
-    selection: [...selectedIds],
-    viewMode: viewMode,
-    codeContent: document.getElementById('code-editor')?.value || ''
+    selection: [...selectedIds]
   };
 }
 
 function pushUndo() {
-  const state = snapshot();
-  
-  // Push to common stack
-  undoStack.push(state);
+  undoStack.push(snapshot());
   redoStack = [];
-  
-  // Push to mode-specific stack
-  if (viewMode === 'list') {
-    listUndoStack.push(state);
-    listRedoStack = [];
-  } else if (viewMode === 'graph') {
-    graphUndoStack.push(state);
-    graphRedoStack = [];
-  } else if (viewMode === 'code') {
-    codeUndoStack.push(state);
-    codeRedoStack = [];
-  }
-  
   saveHistory();
   updateUndoButtons();
 }
@@ -1042,46 +984,13 @@ function pushUndo() {
 let isUndoRedo = false;
 
 function undo() {
-  // Get the appropriate mode-specific stacks
-  let modeStack, modeRedoStack;
-  if (viewMode === 'list') {
-    modeStack = listUndoStack;
-    modeRedoStack = listRedoStack;
-  } else if (viewMode === 'graph') {
-    modeStack = graphUndoStack;
-    modeRedoStack = graphRedoStack;
-  } else if (viewMode === 'code') {
-    modeStack = codeUndoStack;
-    modeRedoStack = codeRedoStack;
-  }
-  
-  if (modeStack.length === 0) return;
-  
+  if (undoStack.length === 0) return;
   isUndoRedo = true;
-  
-  // Push current state to redo
-  const currentState = snapshot();
-  redoStack.push(currentState);
-  modeRedoStack.push(currentState);
-  
-  // Pop from undo
-  const state = modeStack.pop();
-  
+  redoStack.push(snapshot());
+  const state = undoStack.pop();
   program = state.program;
   selectedIds = new Set(state.selection);
   blockId = program.length > 0 ? Math.max(...program.map(b => b.id)) + 1 : 0;
-  
-  // Restore view mode if different
-  if (state.viewMode && state.viewMode !== viewMode) {
-    viewMode = state.viewMode;
-    setViewMode(viewMode);
-  }
-  
-  // Restore code content if in code mode
-  if (viewMode === 'code' && state.codeContent !== undefined) {
-    document.getElementById('code-editor').value = state.codeContent;
-  }
-  
   saveHistory();
   updateUndoButtons();
   saveProgram();
@@ -1091,46 +1000,13 @@ function undo() {
 }
 
 function redo() {
-  // Get the appropriate mode-specific stacks
-  let modeStack, modeRedoStack;
-  if (viewMode === 'list') {
-    modeStack = listUndoStack;
-    modeRedoStack = listRedoStack;
-  } else if (viewMode === 'graph') {
-    modeStack = graphUndoStack;
-    modeRedoStack = graphRedoStack;
-  } else if (viewMode === 'code') {
-    modeStack = codeUndoStack;
-    modeRedoStack = codeRedoStack;
-  }
-  
-  if (modeRedoStack.length === 0) return;
-  
+  if (redoStack.length === 0) return;
   isUndoRedo = true;
-  
-  // Push current state to undo
-  const currentState = snapshot();
-  undoStack.push(currentState);
-  modeStack.push(currentState);
-  
-  // Pop from redo
-  const state = modeRedoStack.pop();
-  
+  undoStack.push(snapshot());
+  const state = redoStack.pop();
   program = state.program;
   selectedIds = new Set(state.selection);
   blockId = program.length > 0 ? Math.max(...program.map(b => b.id)) + 1 : 0;
-  
-  // Restore view mode if different
-  if (state.viewMode && state.viewMode !== viewMode) {
-    viewMode = state.viewMode;
-    setViewMode(viewMode);
-  }
-  
-  // Restore code content if in code mode
-  if (viewMode === 'code' && state.codeContent !== undefined) {
-    document.getElementById('code-editor').value = state.codeContent;
-  }
-  
   saveHistory();
   updateUndoButtons();
   saveProgram();
@@ -1145,21 +1021,8 @@ function updateUndoButtons() {
   const toolbarUndo = document.getElementById('btn-undo');
   const toolbarRedo = document.getElementById('btn-redo');
   
-  // Use mode-specific stacks for button state
-  let modeUndoStack, modeRedoStack;
-  if (viewMode === 'list') {
-    modeUndoStack = listUndoStack;
-    modeRedoStack = listRedoStack;
-  } else if (viewMode === 'graph') {
-    modeUndoStack = graphUndoStack;
-    modeRedoStack = graphRedoStack;
-  } else if (viewMode === 'code') {
-    modeUndoStack = codeUndoStack;
-    modeRedoStack = codeRedoStack;
-  }
-  
-  const canUndo = modeUndoStack ? modeUndoStack.length > 0 : false;
-  const canRedo = modeRedoStack ? modeRedoStack.length > 0 : false;
+  const canUndo = undoStack.length > 0;
+  const canRedo = redoStack.length > 0;
   
   if (ub) ub.disabled = !canUndo;
   if (rb) rb.disabled = !canRedo;
