@@ -1010,7 +1010,6 @@ function undo() {
   updateUndoButtons();
   saveProgram();
   render();
-  updateSelectionVisuals();
   assemble();
   setTimeout(() => { isUndoRedo = false; }, 0);
 }
@@ -1027,7 +1026,6 @@ function redo() {
   updateUndoButtons();
   saveProgram();
   render();
-  updateSelectionVisuals();
   assemble();
   setTimeout(() => { isUndoRedo = false; }, 0);
 }
@@ -2332,7 +2330,6 @@ function selectRangeFromStart(startIdx, endIdx) {
   lastClickedIdx = endIdx;
   rangeStartIdx = endIdx;
   render();
-  updateSelectionVisuals();
   updateEditMenuItems();
 }
 
