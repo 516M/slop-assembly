@@ -227,7 +227,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
 .program-block.cat-comment{background:var(--bg3);opacity:.8;border:1px dashed var(--dim)}
 .program-block.cat-comment .block-name{color:var(--dim);font-style:italic}
 
-.program-block.selected{border:5px solid #fff!important;transform:translateX(6px)!important;z-index:10!important;filter:brightness(1.2)}
+.program-block.selected{border:5px solid #fff !important;outline:3px solid #fff !important;transform:translateX(6px);box-shadow:0 0 15px rgba(88,166,255,0.8) !important}
 
 .program-block::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:0;height:0;border-style:solid}
 .program-block:not(.cat-comment)::before{border-width:8px 0 8px 10px;border-color:transparent transparent transparent rgba(0,0,0,.3)}
@@ -3184,7 +3184,8 @@ function render() {
       const expandBtn = isComment ? '' : `<span class="expand-btn" onclick="toggleBlock(${block.id})" title="Toggle assembly" id="expand-${block.id}">&#9662;</span>`;
       const asmPreview = isComment ? '' : `<div class="asm-preview" id="asm-${block.id}">${def.asmPreview(block.params)}</div>`;
       const blockNumStyle = currentSettings.showBlockNumbers ? '' : 'display:none';
-      return `<div class="program-block ${catClass}${selectedIds.has(block.id)?' selected':''}${isModified?' modified':''}" data-id="${block.id}" data-idx="${i}" draggable="true" oncontextmenu="showContextMenu(event,${block.id})" onclick="blockClick(event,${block.id})">
+      const selectedStyle = selectedIds.has(block.id) ? 'border:5px solid #fff !important;transform:translateX(6px);' : '';
+      return `<div class="program-block ${catClass}${selectedIds.has(block.id)?' selected':''}${isModified?' modified':''}" style="${selectedStyle}" data-id="${block.id}" data-idx="${i}" draggable="true" oncontextmenu="showContextMenu(event,${block.id})" onclick="blockClick(event,${block.id})">
           <div class="block-main">
             <span class="block-num" style="${blockNumStyle}">${i+1}</span>
             <span class="tag">${def.tag}</span>
