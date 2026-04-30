@@ -157,8 +157,34 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
 .arch-tab:hover:not(.active):not(.todo){background:var(--bg2);color:var(--text)}
 .arch-tab.todo{cursor:not-allowed;opacity:.6}
 
-#canvas-wrap{flex:1;overflow-y:auto;overflow-x:hidden;background:var(--bg);position:relative;min-width:400px}
+#canvas-wrap{flex:1;overflow:hidden;background:var(--bg);position:relative;min-width:400px}
 #canvas{background:var(--bg);position:relative;min-height:100%;padding:55px 20px 60px 60px;display:flex;flex-direction:column;gap:2px}
+#canvas.graph-mode{position:absolute;top:0;left:0;right:0;bottom:0;padding:0;flex-direction:row;flex-wrap:wrap;align-content:flex-start;overflow:hidden}
+#graph-viewport{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;cursor:grab;background-color:var(--bg);background-image:radial-gradient(circle,var(--border) 1px,transparent 1px);background-size:20px 20px}
+#graph-viewport:active{cursor:grabbing}
+#graph-canvas{position:absolute;transform-origin:0 0;transition:transform .1s;width:5000px;height:5000px;left:-100px;top:-100px}
+.connection-line{stroke:var(--accent);stroke-width:2;fill:none;opacity:.7}
+.connection-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);position:absolute;cursor:crosshair;z-index:5}
+.connection-dot.input{left:-6px;top:50%;transform:translateY(-50%)}
+.connection-dot.output{right:-6px;top:50%;transform:translateY(-50%)}
+.connection-dot:hover{transform:translateY(-50%) scale(1.3)}
+.block-connector{position:absolute;left:-5px;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:var(--green);opacity:0;transition:opacity .2s;cursor:pointer}
+.block-output{right:-5px;left:auto;background:var(--blue)}
+.program-block:hover .block-connector{opacity:.8}
+#graph-zoom-controls{position:absolute;bottom:60px;right:16px;display:flex;flex-direction:column;gap:4px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:4px;z-index:15}
+#graph-zoom-controls button{width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:none;border:none;color:var(--dim);cursor:pointer;border-radius:4px;font-size:16px}
+#graph-zoom-controls button:hover{background:var(--bg3);color:var(--text)}
+#view-mode-toggle{position:absolute;top:10px;right:100px;z-index:10;display:flex;gap:4px}
+#view-mode-toggle button{padding:4px 10px;font-size:11px;background:var(--bg3);border:1px solid var(--border);color:var(--dim);cursor:pointer;border-radius:4px;display:flex;align-items:center;gap:5px}
+#view-mode-toggle button svg{flex-shrink:0}
+#view-mode-toggle button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+#view-mode-toggle button:hover:not(.active){background:var(--bg2);color:var(--text)}
+#code-view{position:absolute;top:50px;left:20px;right:20px;bottom:60px;display:none;flex-direction:column;gap:8px}
+#code-editor{width:100%;height:100%;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'SFMono-Regular','Consolas',monospace;font-size:12px;padding:12px;resize:none;outline:none;line-height:1.5}
+#code-editor:focus{border-color:var(--blue)}
+#code-status{position:absolute;bottom:20px;left:20px;font-size:11px;color:var(--dim)}
+.program-block.modified{filter:grayscale(0.7)brightness(1.1)}
+.program-block.modified .block-name{color:var(--warn)}
 #canvas-bottom-toolbar{position:absolute;bottom:12px;right:16px;display:flex;align-items:center;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:4px;z-index:10}
 #canvas-bottom-toolbar .toolbar-btn{width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:none;border:none;color:var(--dim);cursor:pointer;border-radius:4px;font-size:13px;transition:all .15s}
 #canvas-bottom-toolbar .toolbar-btn:hover{background:var(--bg3);color:var(--text)}
@@ -458,6 +484,20 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
   </div>
 
   <div id="canvas-wrap">
+    <div id="view-mode-toggle">
+      <button class="active" onclick="setViewMode('list')" title="List view">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="0" y1="2" x2="12" y2="2"/><line x1="0" y1="6" x2="12" y2="6"/><line x1="0" y1="10" x2="12" y2="10"/></svg>
+        List
+      </button>
+      <button onclick="setViewMode('graph')" title="Graph view">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="2" cy="2" r="1.5"/><circle cx="10" cy="2" r="1.5"/><circle cx="2" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><line x1="3.5" y1="2" x2="8.5" y2="2"/><line x1="2" y1="3.5" x2="2" y2="8.5"/><line x1="10" y1="3.5" x2="10" y2="8.5"/></svg>
+        Graph
+      </button>
+      <button onclick="setViewMode('code')" title="Code view">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4,3 1,6 4,9"/><polyline points="8,3 11,6 8,9"/><line x1="7" y1="1" x2="5" y2="11"/></svg>
+        Code
+      </button>
+    </div>
     <div id="arch-tabs">
       <div class="arch-tab active" data-arch="x86_64" onclick="switchArch('x86_64')">x86_64 Linux</div>
       <div class="arch-tab todo">ARM64 Linux</div>
@@ -511,6 +551,19 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
       <button class="toolbar-btn" onclick="doPaste()" title="Paste (Ctrl+V)">⧈</button>
       <div class="toolbar-sep"></div>
       <button class="toolbar-btn" onclick="clearAll()" title="Clear all blocks">✕</button>
+    </div>
+    <div id="graph-zoom-controls" style="display:none">
+      <button onclick="graphZoom(0.1)" title="Zoom in">+</button>
+      <button onclick="graphZoom(-0.1)" title="Zoom out">−</button>
+      <button onclick="graphResetZoom()" title="Reset view">⌂</button>
+    </div>
+    <div id="code-view">
+      <textarea id="code-editor" placeholder="Assembly code will appear here..." spellcheck="false"></textarea>
+      <div id="code-status">Press Ctrl+Enter to apply changes</div>
+    </div>
+    <div id="graph-viewport" style="display:none">
+      <div id="graph-canvas"></div>
+      <svg id="connections-svg" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none"></svg>
     </div>
   </div>
 
@@ -2919,6 +2972,8 @@ function render() {
   const canvas = document.getElementById('canvas');
   if (program.length === 0) {
     canvas.innerHTML = `<div class="empty-state">
+  <p>Drag blocks from the palette to start creating your program</p>
+  <div class="flash-group">
   <svg class="icon" viewBox="0 0 100 100" width="80" height="80">
     <rect x="25" y="25" width="50" height="50" rx="4" fill="none" stroke="currentColor" stroke-width="3"/>
     <rect x="35" y="35" width="30" height="30" rx="2" fill="currentColor" opacity="0.3"/>
@@ -2940,7 +2995,7 @@ function render() {
     <line x1="65" y1="75" x2="65" y2="85" stroke="currentColor" stroke-width="3"/>
   </svg>
   <h2>Start Building</h2>
-  <p>Drag blocks from the palette to start creating your program</p>
+  </div>
   <div class="cpu-list">
     <div class="cpu-title">Commonly Used x86_64 CPUs</div>
     <div class="cpu-item"><span class="cpu-name">Intel Core i7-12700K</span><span class="cpu-arrow">←</span>Alder Lake (2022)</div>
@@ -2987,6 +3042,7 @@ function render() {
           paramsHtml += sel;
         }
       });
+      const isModified = modifiedBlocks.has(block.id);
       const catClass = {
         'badge-sys':'cat-sys',
         'badge-reg':'cat-reg',
@@ -3005,11 +3061,11 @@ function render() {
       const expandBtn = isComment ? '' : `<span class="expand-btn" onclick="toggleBlock(${block.id})" title="Toggle assembly" id="expand-${block.id}">&#9662;</span>`;
       const asmPreview = isComment ? '' : `<div class="asm-preview" id="asm-${block.id}">${def.asmPreview(block.params)}</div>`;
       const blockNumStyle = currentSettings.showBlockNumbers ? '' : 'display:none';
-      return `<div class="program-block ${catClass}${selectedIds.has(block.id)?' selected':''}" data-id="${block.id}" data-idx="${i}" draggable="true" oncontextmenu="showContextMenu(event,${block.id})" onclick="blockClick(event,${block.id})">
+      return `<div class="program-block ${catClass}${selectedIds.has(block.id)?' selected':''}${isModified?' modified':''}" data-id="${block.id}" data-idx="${i}" draggable="true" oncontextmenu="showContextMenu(event,${block.id})" onclick="blockClick(event,${block.id})">
           <div class="block-main">
             <span class="block-num" style="${blockNumStyle}">${i+1}</span>
             <span class="tag">${def.tag}</span>
-            <span class="block-name">${def.name}${rwxWarning}</span>
+            <span class="block-name">${def.name}${isModified?' (Modified)':''}${rwxWarning}</span>
             ${byteInfoHtml}
             ${expandBtn}
             <div class="params">${paramsHtml}</div>
@@ -3034,6 +3090,10 @@ function render() {
       updateParam(bid, pid, e.target.value);
     });
   });
+  
+  if (viewMode === 'graph') {
+    renderGraphView();
+  }
 }
 
 function blockClick(e, id) {
@@ -4025,6 +4085,326 @@ document.getElementById('presets')?.addEventListener('change', e => {
   if (e.target.value) {
     loadPreset(e.target.value);
     e.target.value = '';
+  }
+});
+
+// Graph/Breadboard view mode
+let viewMode = 'list';
+let graphZoomLevel = 1;
+let graphPanX = 0;
+let graphPanY = 0;
+let isPanning = false;
+let panStartX = 0;
+let panStartY = 0;
+let connectingFrom = null;
+let codeModified = false;
+let modifiedBlocks = new Set();
+
+function setViewMode(mode) {
+  viewMode = mode;
+  const canvas = document.getElementById('canvas');
+  const viewport = document.getElementById('graph-viewport');
+  const zoomControls = document.getElementById('graph-zoom-controls');
+  const codeView = document.getElementById('code-view');
+  const toggleBtns = document.querySelectorAll('#view-mode-toggle button');
+  
+  toggleBtns.forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`#view-mode-toggle button[onclick="setViewMode('${mode}')"]`);
+  if (btn) btn.classList.add('active');
+  
+  if (mode === 'graph') {
+    canvas.classList.add('graph-mode');
+    viewport.style.display = 'block';
+    zoomControls.style.display = 'flex';
+    codeView.style.display = 'none';
+    
+    // Calculate center offset for first block
+    if (program.length > 0) {
+      const cols = Math.ceil(Math.sqrt(program.length));
+      const firstX = 100;
+      const firstY = 100;
+      const vpRect = viewport.getBoundingClientRect();
+      // Center the first block in the viewport
+      graphPanX = (vpRect.width / 2) - firstX;
+      graphPanY = (vpRect.height / 2) - firstY;
+    } else {
+      graphPanX = 0;
+      graphPanY = 0;
+    }
+    
+    renderGraphView();
+    initGraphPan();
+  } else if (mode === 'code') {
+    canvas.classList.remove('graph-mode');
+    viewport.style.display = 'none';
+    zoomControls.style.display = 'none';
+    codeView.style.display = 'flex';
+    cleanupGraphPan();
+    renderCodeView();
+  } else {
+    canvas.classList.remove('graph-mode');
+    viewport.style.display = 'none';
+    zoomControls.style.display = 'none';
+    codeView.style.display = 'none';
+    cleanupGraphPan();
+  }
+}
+
+function renderCodeView() {
+  const editor = document.getElementById('code-editor');
+  if (!editor || program.length === 0) return;
+  
+  let code = '';
+  program.forEach((block, i) => {
+    const def = blockDefs[block.type];
+    const modMarker = modifiedBlocks.has(block.id) ? ' [MODIFIED]' : '';
+    const preview = def.asmPreview(block.params);
+    code += `; Block ${i + 1}: ${def.name}${modMarker}\n`;
+    code += preview + '\n\n';
+  });
+  
+  editor.value = code;
+}
+
+function applyCodeChanges() {
+  if (!codeModified) return;
+  
+  pushUndo();
+  showToast('Code changes applied', 'success');
+  codeModified = false;
+  render();
+  assemble();
+}
+
+function renderGraphView() {
+  const canvasWrap = document.getElementById('canvas-wrap');
+  const canvas = document.getElementById('canvas');
+  const graphCanvas = document.getElementById('graph-canvas');
+  const emptyState = canvas.querySelector('.empty-state');
+  
+  if (program.length === 0) {
+    canvas.innerHTML = `<div class="empty-state">
+      <p>Drag blocks from the palette to start building</p>
+      <div class="flash-group">
+        <svg class="icon" viewBox="0 0 100 100" width="80" height="80"><rect x="25" y="25" width="50" height="50" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><rect x="35" y="35" width="30" height="30" rx="2" fill="currentColor" opacity="0.3"/><line x1="15" y1="35" x2="25" y2="35" stroke="currentColor" stroke-width="3"/><line x1="15" y1="45" x2="25" y2="45" stroke="currentColor" stroke-width="3"/><line x1="15" y1="55" x2="25" y2="55" stroke="currentColor" stroke-width="3"/><line x1="15" y1="65" x2="25" y2="65" stroke="currentColor" stroke-width="3"/><line x1="75" y1="35" x2="85" y2="35" stroke="currentColor" stroke-width="3"/><line x1="75" y1="45" x2="85" y2="45" stroke="currentColor" stroke-width="3"/><line x1="75" y1="55" x2="85" y2="55" stroke="currentColor" stroke-width="3"/><line x1="75" y1="65" x2="85" y2="65" stroke="currentColor" stroke-width="3"/><line x1="35" y1="15" x2="35" y2="25" stroke="currentColor" stroke-width="3"/><line x1="45" y1="15" x2="45" y2="25" stroke="currentColor" stroke-width="3"/><line x1="55" y1="15" x2="55" y2="25" stroke="currentColor" stroke-width="3"/><line x1="65" y1="15" x2="65" y2="25" stroke="currentColor" stroke-width="3"/><line x1="35" y1="75" x2="35" y2="85" stroke="currentColor" stroke-width="3"/><line x1="45" y1="75" x2="45" y2="85" stroke="currentColor" stroke-width="3"/><line x1="55" y1="75" x2="55" y2="85" stroke="currentColor" stroke-width="3"/><line x1="65" y1="75" x2="65" y2="85" stroke="currentColor" stroke-width="3"/></svg>
+        <h2>Start Building</h2>
+      </div>
+      <div class="cpu-list"><div class="cpu-title">Commonly Used x86_64 CPUs</div><div class="cpu-item"><span class="cpu-name">Intel Core i7-12700K</span><span class="cpu-arrow">←</span>Alder Lake (2022)</div><div class="cpu-item"><span class="cpu-name">Intel Core i9-13900K</span><span class="cpu-arrow">←</span>Raptor Lake (2023)</div></div>
+    </div>`;
+    return;
+  }
+  
+  // Clear and render blocks as graph nodes
+  graphCanvas.innerHTML = '';
+  graphCanvas.style.transform = `translate(${graphPanX}px, ${graphPanY}px) scale(${graphZoomLevel})`;
+  
+  // Get stored positions or set defaults
+  if (!window.graphPositions) window.graphPositions = {};
+  
+  program.forEach((block, idx) => {
+    const def = blockDefs[block.type];
+    if (!def) return;
+    
+    const node = document.createElement('div');
+    node.className = `program-block cat-${def.tagClass?.replace('badge-', '') || 'sys'}`;
+    node.dataset.idx = idx;
+    node.style.position = 'absolute';
+    
+    // Use stored position or calculate default grid position
+    const pos = window.graphPositions[block.id];
+    if (pos) {
+      node.style.left = pos.x + 'px';
+      node.style.top = pos.y + 'px';
+    } else {
+      // Default grid layout
+      const cols = Math.ceil(Math.sqrt(program.length));
+      const x = 100 + (idx % cols) * 220;
+      const y = 100 + Math.floor(idx / cols) * 90;
+      node.style.left = x + 'px';
+      node.style.top = y + 'px';
+      window.graphPositions[block.id] = { x, y };
+    }
+    node.style.cursor = 'move';
+    
+    // Connection points
+    const inputDot = document.createElement('div');
+    inputDot.className = 'block-connector';
+    inputDot.title = 'Input (connect from output)';
+    inputDot.onclick = (e) => { e.stopPropagation(); startConnection(idx, 'input'); };
+    
+    const outputDot = document.createElement('div');
+    outputDot.className = 'block-connector output';
+    outputDot.title = 'Output (connect to input)';
+    outputDot.onclick = (e) => { e.stopPropagation(); startConnection(idx, 'output'); };
+    
+    node.innerHTML = `
+      <span class="badge ${def.tagClass || 'badge-sys'}">${def.tag}</span>
+      <span>${def.name}</span>
+      <span style="opacity:.6">${def.params.length ? '...' : ''}</span>
+    `;
+    
+    node.appendChild(inputDot);
+    node.appendChild(outputDot);
+    
+    // Drag to move
+    let dragStartX, dragStartY, origLeft, origTop;
+    node.addEventListener('mousedown', (e) => {
+      if (e.target.classList.contains('block-connector')) return;
+      isPanning = false;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      origLeft = parseInt(node.style.left);
+      origTop = parseInt(node.style.top);
+      
+      const onMove = (e) => {
+        const dx = (e.clientX - dragStartX) / graphZoomLevel;
+        const dy = (e.clientY - dragStartY) / graphZoomLevel;
+        node.style.left = (origLeft + dx) + 'px';
+        node.style.top = (origTop + dy) + 'px';
+        updateConnections();
+      };
+      
+      const onUp = () => {
+        // Save position
+        const newX = parseInt(node.style.left);
+        const newY = parseInt(node.style.top);
+        if (!window.graphPositions) window.graphPositions = {};
+        window.graphPositions[block.id] = { x: newX, y: newY };
+        
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+      };
+      
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    });
+    
+    graphCanvas.appendChild(node);
+  });
+  
+  updateConnections();
+}
+
+function updateConnections() {
+  const svg = document.getElementById('connections-svg');
+  svg.innerHTML = '';
+  
+  if (!window.blockConnections) window.blockConnections = [];
+  
+  window.blockConnections.forEach(conn => {
+    const fromNode = document.querySelector(`[data-idx="${conn.from}"]`);
+    const toNode = document.querySelector(`[data-idx="${conn.to}"]`);
+    if (!fromNode || !toNode) return;
+    
+    const fromRect = fromNode.getBoundingClientRect();
+    const toRect = toNode.getBoundingClientRect();
+    const svgRect = svg.getBoundingClientRect();
+    
+    const x1 = (fromRect.right - svgRect.left) / graphZoomLevel;
+    const y1 = (fromRect.top + fromRect.height / 2 - svgRect.top) / graphZoomLevel;
+    const x2 = (toRect.left - svgRect.left) / graphZoomLevel;
+    const y2 = (toRect.top + toRect.height / 2 - svgRect.top) / graphZoomLevel;
+    
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const midX = (x1 + x2) / 2;
+    path.setAttribute('d', `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`);
+    path.setAttribute('class', 'connection-line');
+    path.setAttribute('stroke', 'var(--accent)');
+    path.setAttribute('stroke-width', '2');
+    path.setAttribute('fill', 'none');
+    svg.appendChild(path);
+  });
+}
+
+function startConnection(fromIdx, type) {
+  if (connectingFrom === null) {
+    connectingFrom = { idx: fromIdx, type };
+    document.body.style.cursor = 'crosshair';
+  } else {
+    if (connectingFrom.idx !== fromIdx) {
+      if (!window.blockConnections) window.blockConnections = [];
+      window.blockConnections.push({ from: connectingFrom.idx, to: fromIdx });
+      updateConnections();
+    }
+    connectingFrom = null;
+    document.body.style.cursor = '';
+  }
+}
+
+function graphZoom(delta) {
+  graphZoomLevel = Math.max(0.25, Math.min(2, graphZoomLevel + delta));
+  const graphCanvas = document.getElementById('graph-canvas');
+  if (graphCanvas) {
+    graphCanvas.style.transform = `translate(${graphPanX}px, ${graphPanY}px) scale(${graphZoomLevel})`;
+  }
+}
+
+function graphResetZoom() {
+  graphZoomLevel = 1;
+  graphPanX = 0;
+  graphPanY = 0;
+  const graphCanvas = document.getElementById('graph-canvas');
+  if (graphCanvas) {
+    graphCanvas.style.transform = `translate(0, 0) scale(1)`;
+  }
+}
+
+function initGraphPan() {
+  const viewport = document.getElementById('graph-viewport');
+  if (!viewport) return;
+  
+  viewport.addEventListener('mousedown', (e) => {
+    if (e.target.closest('.program-block')) return;
+    isPanning = true;
+    panStartX = e.clientX - graphPanX;
+    panStartY = e.clientY - graphPanY;
+    viewport.style.cursor = 'grabbing';
+  });
+  
+  document.addEventListener('mousemove', (e) => {
+    if (!isPanning) return;
+    graphPanX = e.clientX - panStartX;
+    graphPanY = e.clientY - panStartY;
+    const graphCanvas = document.getElementById('graph-canvas');
+    if (graphCanvas) {
+      graphCanvas.style.transform = `translate(${graphPanX}px, ${graphPanY}px) scale(${graphZoomLevel})`;
+    }
+  });
+  
+  document.addEventListener('mouseup', () => {
+    isPanning = false;
+    if (viewport) viewport.style.cursor = 'grab';
+  });
+  
+  viewport.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.1 : 0.1;
+    graphZoom(delta);
+  });
+}
+
+function cleanupGraphPan() {
+  isPanning = false;
+}
+
+// Code editor event listeners
+document.addEventListener('DOMContentLoaded', () => {
+  const editor = document.getElementById('code-editor');
+  if (editor) {
+    editor.addEventListener('input', () => {
+      if (!codeModified) {
+        codeModified = true;
+        document.getElementById('code-status').textContent = 'Modified - Press Ctrl+Enter to apply';
+        document.getElementById('code-status').style.color = 'var(--warn)';
+      }
+    });
+    
+    editor.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 'Enter') {
+        e.preventDefault();
+        applyCodeChanges();
+      }
+    });
   }
 });
 
