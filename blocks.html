@@ -130,8 +130,6 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
 .badge-fb{background:#c5855a33;color:var(--sienna)}
 .badge-comment{background:#8b949e33;color:var(--dim)}
 
-#canvas-wrap{flex:1;overflow-y:auto;border:1px solid var(--border);background:var(--bg);position:relative;border-radius:6px}
-#canvas{background:var(--bg);min-height:100%;padding:50px 20px 60px 60px;display:flex;flex-direction:column;gap:2px}
 .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--dim);text-align:center;padding:60px 40px}
 .empty-state .flash-group:hover .icon{opacity:1;transform:scale(1.15);color:var(--accent);animation:flash .4s ease-in-out infinite alternate}
 .empty-state .flash-group:hover h2{transform:scale(1.15);color:var(--accent);animation:flash .4s ease-in-out infinite alternate}
@@ -148,42 +146,53 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
 .cpu-arrow{color:var(--dim);font-size:10px}
 .cpu-desc{color:var(--warn);font-style:italic;font-size:10px}
 
-#arch-tabs{display:flex;gap:6px;padding-bottom:1px;margin-bottom:4px}
-#arch-tabs::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--border)}
-.arch-tab{padding:6px 14px;font-size:11px;font-weight:600;border-radius:6px 6px 0 0;cursor:pointer;transition:all .15s;border:1px solid var(--border);border-bottom:none;background:var(--bg3);color:var(--dim);position:relative}
-.arch-tab::before{content:'TODO';position:absolute;top:-2px;right:-2px;font-size:8px;background:#d29922;color:#000;padding:1px 3px;border-radius:3px;font-weight:700}
-.arch-tab.active{background:var(--bg);color:var(--text);border-color:var(--border);z-index:1}
-.arch-tab[data-arch="x86_64"]::before{content:'WIP';background:var(--blue);color:#fff}
-.arch-tab:hover:not(.active):not(.todo){background:var(--bg2);color:var(--text)}
-.arch-tab.todo{cursor:not-allowed;opacity:.6}
-
-#canvas-wrap{flex:1;background:var(--bg);min-width:400px;border:1px solid var(--border);border-radius:6px;overflow:hidden;box-sizing:border-box;position:relative}
-#canvas{background:var(--bg);width:100%;height:100%;padding:15px 20px 60px 60px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;box-sizing:border-box}
-#canvas.graph-mode{padding:15px 20px 60px 60px;flex-direction:row;flex-wrap:wrap;align-content:flex-start;overflow:auto;box-sizing:border-box}
-#graph-viewport{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;cursor:grab;background-color:var(--bg);background-image:radial-gradient(circle,var(--border) 1px,transparent 1px);background-size:20px 20px}
+#canvas{background:var(--bg);min-height:100%;display:flex;flex-direction:column;gap:2px}
+#canvas.graph-mode{flex-direction:row;flex-wrap:wrap;align-content:flex-start;overflow:auto;box-sizing:border-box}
+#graph-viewport{position:absolute;top:80px;left:0;right:0;bottom:0;overflow:hidden;cursor:grab;background-color:var(--bg);background-image:radial-gradient(circle,var(--border) 1.5px,transparent 1.5px);background-size:24px 24px;z-index:0;background-position:100px 100px}
 #graph-viewport:active{cursor:grabbing}
-#graph-canvas{position:absolute;transform-origin:0 0;transition:transform .1s;width:5000px;height:5000px;left:-100px;top:-100px}
+#graph-canvas{position:absolute;transform-origin:0 0;transition:transform .1s;width:100%;height:100%}
+.lego-block{position:absolute;width:180px;min-height:50px;border-radius:6px;cursor:grab;user-select:none;box-shadow:0 4px 8px rgba(0,0,0,.3)}
+.lego-block:active{cursor:grabbing}
+.lego-block.cat-sys{background:linear-gradient(135deg,#1f6feb 0%,#1559b8 100%)}
+.lego-block.cat-reg{background:linear-gradient(135deg,#238636 0%,#1a6b2a 100%)}
+.lego-block.cat-arith{background:linear-gradient(135deg,#d29922 0%,#b8861e 100%)}
+.lego-block.cat-cmp{background:linear-gradient(135deg,#8b5cf6 0%,#7048c9 100%)}
+.lego-block.cat-flow{background:linear-gradient(135deg,#da3633 0%,#b52d2a 100%)}
+.lego-block.cat-data{background:linear-gradient(135deg,#39d2c0 0%,#2fb3a6 100%)}
+.lego-block.cat-mem{background:linear-gradient(135deg,#c5855a 0%,#a66f48 100%)}
+.lego-nubs{display:flex;justify-content:space-around;padding:4px 12px 0}
+.lego-nub{width:16px;height:12px;background:rgba(255,255,255,.25);border-radius:4px 4px 0 0}
+.lego-content{padding:6px 12px;display:flex;flex-direction:column;gap:2px}
+.lego-tag{font-size:9px;text-transform:uppercase;font-weight:700;opacity:.7}
+.lego-name{font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.lego-port{height:12px;background:rgba(0,0,0,.2);border-radius:0 0 6px 6px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lego-port::after{content:'';width:20px;height:6px;background:rgba(255,255,255,.3);border-radius:3px}
+.lego-port:hover{background:rgba(0,0,0,.4)}
+.lego-port:hover::after{background:rgba(255,255,255,.6)}
+.graph-empty{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:var(--dim);padding:40px}
+.graph-empty p{margin:8px 0}
 .connection-line{stroke:var(--accent);stroke-width:2;fill:none;opacity:.7}
 .connection-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);position:absolute;cursor:crosshair;z-index:5}
 .connection-dot.input{left:-6px;top:50%;transform:translateY(-50%)}
 .connection-dot.output{right:-6px;top:50%;transform:translateY(-50%)}
 .connection-dot:hover{transform:translateY(-50%) scale(1.3)}
-.block-connector{position:absolute;left:-5px;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:var(--green);opacity:0;transition:opacity .2s;cursor:pointer}
+.block-connector{position:absolute;left:-5px;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:var(--green);opacity:0;transition:opacity .2s;cursor:pointer;z-index:5}
+.graph-block:hover .block-connector{opacity:.8}
 .block-output{right:-5px;left:auto;background:var(--blue)}
 .program-block:hover .block-connector{opacity:.8}
 #graph-zoom-controls{position:absolute;bottom:60px;right:16px;display:flex;flex-direction:column;gap:4px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:4px;z-index:15}
 #graph-zoom-controls button{width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:none;border:none;color:var(--dim);cursor:pointer;border-radius:4px;font-size:16px}
 #graph-zoom-controls button:hover{background:var(--bg3);color:var(--text)}
-#view-mode-toggle{display:flex;gap:4px;margin-left:auto}
+#view-mode-toggle{display:flex;gap:4px}
 #view-mode-toggle button{padding:4px 10px;font-size:11px;background:var(--bg3);border:1px solid var(--border);color:var(--dim);cursor:pointer;border-radius:4px;display:flex;align-items:center;gap:5px}
 #view-mode-toggle button svg{flex-shrink:0}
 #view-mode-toggle button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
 #view-mode-toggle button:hover:not(.active){background:var(--bg2);color:var(--text)}
-#canvas-info-bar{display:none;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--text);gap:12px;align-items:center}
+#canvas-info-bar{display:none;padding:6px 16px;font-size:11px;color:var(--text);gap:16px;align-items:center}
 #canvas-info-bar.visible{display:flex}
 #canvas-info-bar .info-item{display:flex;align-items:center;gap:4px;color:var(--dim)}
 #canvas-info-bar .info-item span{color:var(--accent)}
-#code-view{position:absolute;top:50px;left:20px;right:20px;bottom:60px;display:none;flex-direction:column;gap:8px}
+#code-view{position:absolute;top:80px;left:20px;right:20px;bottom:60px;display:none;flex-direction:column;gap:8px;z-index:5;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:12px}
 #code-editor{width:100%;height:100%;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'SFMono-Regular','Consolas',monospace;font-size:12px;padding:12px;resize:none;outline:none;line-height:1.5}
 #code-editor:focus{border-color:var(--blue)}
 #code-status{position:absolute;bottom:20px;left:20px;font-size:11px;color:var(--dim)}
@@ -323,6 +332,20 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
 .panel-toggle{position:absolute;width:20px;height:40px;background:var(--bg2);cursor:pointer;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:12px;z-index:600;transition:all .15s;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
 .panel-toggle:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
 .main{position:relative;--palette-width:220px;--output-width:380px}
+.canvas-container{display:flex;flex:1;min-width:0;overflow:hidden}
+#canvas-wrap{flex:1;border:1px solid var(--border);border-radius:6px;overflow:hidden;position:relative;box-sizing:border-box;background:var(--bg)}
+#arch-tabs{display:flex;gap:6px;padding:8px 12px 0;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;position:relative;z-index:10}
+#arch-tabs::after{display:none}
+#arch-tabs .arch-tab{display:inline-block;position:relative;border-radius:6px 6px 0 0;padding:6px 14px;font-size:11px;font-weight:600;border:1px solid transparent;border-bottom:none;background:transparent;color:var(--dim);cursor:pointer;transition:all .15s}
+#arch-tabs .arch-tab::before{content:none}
+#arch-tabs .arch-tab.active{background:var(--bg);color:var(--text);border-color:var(--border);border-bottom-color:var(--bg)}
+#arch-tabs .arch-tab.todo{opacity:.5;cursor:not-allowed}
+#arch-tabs .arch-tab:hover:not(.active):not(.todo){background:var(--bg3);color:var(--text)}
+#canvas-toolbar{display:flex;align-items:center;gap:12px;padding:6px 12px;background:var(--bg);border-bottom:1px solid var(--border);flex-shrink:0;position:relative;z-index:10}
+#canvas-info-bar{display:none;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--text);gap:12px;align-items:center}
+#canvas-info-bar.visible{display:flex}
+#canvas{padding:12px 16px 60px;flex-direction:column;gap:2px;overflow-y:auto;box-sizing:border-box;flex:1;position:relative;z-index:1}
+#canvas.graph-mode{display:none}
 .palette-toggle{top:50%;transform:translateY(-50%);left:calc(var(--palette-width) + 4px)}
 .palette-toggle.collapsed{left:4px}
 .output-toggle{top:50%;transform:translateY(-50%);right:calc(var(--output-width) + 4px)}
@@ -487,34 +510,37 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
     <span>&#9664;</span>
   </div>
 
-  <div id="arch-tabs">
-    <div class="arch-tab active" data-arch="x86_64" onclick="switchArch('x86_64')">x86_64 Linux</div>
-    <div class="arch-tab todo">ARM64 Linux</div>
-    <div class="arch-tab todo">x86 32-bit</div>
-    <div class="arch-tab todo">x86_64 Windows</div>
-    <div class="arch-tab todo">ARM64 Windows</div>
-  </div>
-  <div id="canvas-wrap">
-    <div id="canvas-info-bar">
-      <div class="info-item">Blocks: <span id="info-bar-count">0</span></div>
-      <div class="info-item">Size: <span id="info-bar-size">0B</span></div>
-      <div class="info-item">Entry: <span id="info-bar-entry">0x400078</span></div>
-    </div>
-    <div id="view-mode-toggle">
-      <button class="active" onclick="setViewMode('list')" title="List view">
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="0" y1="2" x2="12" y2="2"/><line x1="0" y1="6" x2="12" y2="6"/><line x1="0" y1="10" x2="12" y2="10"/></svg>
-        List
-      </button>
-      <button onclick="setViewMode('graph')" title="Graph view">
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="2" cy="2" r="1.5"/><circle cx="10" cy="2" r="1.5"/><circle cx="2" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><line x1="3.5" y1="2" x2="8.5" y2="2"/><line x1="2" y1="3.5" x2="2" y2="8.5"/><line x1="10" y1="3.5" x2="10" y2="8.5"/></svg>
-        Graph
-      </button>
-      <button onclick="setViewMode('code')" title="Code view">
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4,3 1,6 4,9"/><polyline points="8,3 11,6 8,9"/><line x1="7" y1="1" x2="5" y2="11"/></svg>
-        Code
-      </button>
-    </div>
-    <div id="canvas">
+  <div class="canvas-container">
+    <div id="canvas-wrap">
+      <div id="arch-tabs">
+        <div class="arch-tab active" data-arch="x86_64" onclick="switchArch('x86_64')">x86_64 Linux</div>
+        <div class="arch-tab todo">ARM64 Linux</div>
+        <div class="arch-tab todo">x86 32-bit</div>
+        <div class="arch-tab todo">x86_64 Windows</div>
+        <div class="arch-tab todo">ARM64 Windows</div>
+      </div>
+      <div id="canvas-toolbar">
+        <div id="canvas-info-bar">
+          <div class="info-item">Blocks: <span id="info-bar-count">0</span></div>
+          <div class="info-item">Size: <span id="info-bar-size">0B</span></div>
+          <div class="info-item">Entry: <span id="info-bar-entry">0x400078</span></div>
+        </div>
+        <div id="view-mode-toggle">
+          <button class="active" onclick="setViewMode('list')" title="List view">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="0" y1="2" x2="12" y2="2"/><line x1="0" y1="6" x2="12" y2="6"/><line x1="0" y1="10" x2="12" y2="10"/></svg>
+            List
+          </button>
+          <button onclick="setViewMode('graph')" title="Graph view">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="2" cy="2" r="1.5"/><circle cx="10" cy="2" r="1.5"/><circle cx="2" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><line x1="3.5" y1="2" x2="8.5" y2="2"/><line x1="2" y1="3.5" x2="2" y2="8.5"/><line x1="10" y1="3.5" x2="10" y2="8.5"/></svg>
+            Graph
+          </button>
+          <button onclick="setViewMode('code')" title="Code view">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4,3 1,6 4,9"/><polyline points="8,3 11,6 8,9"/><line x1="7" y1="1" x2="5" y2="11"/></svg>
+            Code
+          </button>
+        </div>
+      </div>
+      <div id="canvas">
 <div class="empty-state">
   <p>Drag blocks from the palette to start creating your program</p>
   <div class="flash-group">
@@ -574,6 +600,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
       <div id="graph-canvas"></div>
       <svg id="connections-svg" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none"></svg>
     </div>
+  </div>
   </div>
 
   <div class="panel-toggle output-toggle" onclick="togglePanel('output')" title="Toggle output panel (Ctrl+])">
@@ -4119,70 +4146,54 @@ let graphPanY = 0;
 let isPanning = false;
 let panStartX = 0;
 let panStartY = 0;
-let connectingFrom = null;
 let codeModified = false;
 let modifiedBlocks = new Set();
 
 function setViewMode(mode) {
   viewMode = mode;
   const canvas = document.getElementById('canvas');
-  const viewport = document.getElementById('graph-viewport');
-  const zoomControls = document.getElementById('graph-zoom-controls');
+  const graphViewport = document.getElementById('graph-viewport');
+  const graphCanvas = document.getElementById('graph-canvas');
   const codeView = document.getElementById('code-view');
+  const zoomControls = document.getElementById('graph-zoom-controls');
   const toggleBtns = document.querySelectorAll('#view-mode-toggle button');
   
   toggleBtns.forEach(b => b.classList.remove('active'));
   const btn = document.querySelector(`#view-mode-toggle button[onclick="setViewMode('${mode}')"]`);
   if (btn) btn.classList.add('active');
   
-  if (mode === 'graph') {
-    canvas.classList.add('graph-mode');
-    viewport.style.display = 'block';
-    zoomControls.style.display = 'flex';
+  cleanupGraphPan();
+  
+  if (mode === 'list') {
+    canvas.style.display = 'flex';
+    graphViewport.style.display = 'none';
     codeView.style.display = 'none';
-    document.getElementById('canvas-info-bar').style.display = 'none';
-    
-    // Calculate center offset for first block
-    if (program.length > 0) {
-      const cols = Math.ceil(Math.sqrt(program.length));
-      const firstX = 100;
-      const firstY = 100;
-      const vpRect = viewport.getBoundingClientRect();
-      // Center the first block in the viewport
-      graphPanX = (vpRect.width / 2) - firstX;
-      graphPanY = (vpRect.height / 2) - firstY;
-    } else {
-      graphPanX = 0;
-      graphPanY = 0;
-    }
-    
+    zoomControls.style.display = 'none';
+  } else if (mode === 'graph') {
+    canvas.style.display = 'none';
+    graphViewport.style.display = 'block';
+    codeView.style.display = 'none';
+    zoomControls.style.display = 'flex';
     renderGraphView();
     initGraphPan();
   } else if (mode === 'code') {
-    canvas.classList.remove('graph-mode');
-    viewport.style.display = 'none';
-    zoomControls.style.display = 'none';
+    canvas.style.display = 'none';
+    graphViewport.style.display = 'none';
     codeView.style.display = 'flex';
-    document.getElementById('canvas-info-bar').style.display = 'none';
-    cleanupGraphPan();
-    renderCodeView();
-  } else {
-    canvas.classList.remove('graph-mode');
-    viewport.style.display = 'none';
     zoomControls.style.display = 'none';
-    codeView.style.display = 'none';
-    cleanupGraphPan();
-    // Show info bar in list view
-    const infoBar = document.getElementById('canvas-info-bar');
-    if (program.length > 0) {
-      infoBar.style.display = 'flex';
-    }
+    renderCodeView();
   }
 }
 
 function renderCodeView() {
   const editor = document.getElementById('code-editor');
-  if (!editor || program.length === 0) return;
+  const codeView = document.getElementById('code-view');
+  if (!editor) return;
+  
+  if (program.length === 0) {
+    editor.value = '; No blocks yet\n; Add blocks from the palette to see assembly code';
+    return;
+  }
   
   let code = '';
   program.forEach((block, i) => {
@@ -4207,158 +4218,207 @@ function applyCodeChanges() {
 }
 
 function renderGraphView() {
-  const canvasWrap = document.getElementById('canvas-wrap');
-  const canvas = document.getElementById('canvas');
   const graphCanvas = document.getElementById('graph-canvas');
-  const emptyState = canvas.querySelector('.empty-state');
+  const graphViewport = document.getElementById('graph-viewport');
   
   if (program.length === 0) {
-    canvas.innerHTML = `<div class="empty-state">
+    graphCanvas.innerHTML = `<div class="graph-empty">
       <p>Drag blocks from the palette to start building</p>
-      <div class="flash-group">
-        <svg class="icon" viewBox="0 0 100 100" width="80" height="80"><rect x="25" y="25" width="50" height="50" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><rect x="35" y="35" width="30" height="30" rx="2" fill="currentColor" opacity="0.3"/><line x1="15" y1="35" x2="25" y2="35" stroke="currentColor" stroke-width="3"/><line x1="15" y1="45" x2="25" y2="45" stroke="currentColor" stroke-width="3"/><line x1="15" y1="55" x2="25" y2="55" stroke="currentColor" stroke-width="3"/><line x1="15" y1="65" x2="25" y2="65" stroke="currentColor" stroke-width="3"/><line x1="75" y1="35" x2="85" y2="35" stroke="currentColor" stroke-width="3"/><line x1="75" y1="45" x2="85" y2="45" stroke="currentColor" stroke-width="3"/><line x1="75" y1="55" x2="85" y2="55" stroke="currentColor" stroke-width="3"/><line x1="75" y1="65" x2="85" y2="65" stroke="currentColor" stroke-width="3"/><line x1="35" y1="15" x2="35" y2="25" stroke="currentColor" stroke-width="3"/><line x1="45" y1="15" x2="45" y2="25" stroke="currentColor" stroke-width="3"/><line x1="55" y1="15" x2="55" y2="25" stroke="currentColor" stroke-width="3"/><line x1="65" y1="15" x2="65" y2="25" stroke="currentColor" stroke-width="3"/><line x1="35" y1="75" x2="35" y2="85" stroke="currentColor" stroke-width="3"/><line x1="45" y1="75" x2="45" y2="85" stroke="currentColor" stroke-width="3"/><line x1="55" y1="75" x2="55" y2="85" stroke="currentColor" stroke-width="3"/><line x1="65" y1="75" x2="65" y2="85" stroke="currentColor" stroke-width="3"/></svg>
-        <h2>Start Building</h2>
-      </div>
-      <div class="cpu-list"><div class="cpu-title">Commonly Used x86_64 CPUs</div><div class="cpu-item"><span class="cpu-name">Intel Core i7-12700K</span><span class="cpu-arrow">←</span>Alder Lake (2022)</div><div class="cpu-item"><span class="cpu-name">Intel Core i9-13900K</span><span class="cpu-arrow">←</span>Raptor Lake (2023)</div></div>
+      <p style="opacity:.6">Blocks will appear as LEGO pieces you can connect</p>
     </div>`;
     return;
   }
   
-  // Clear and render blocks as graph nodes
   graphCanvas.innerHTML = '';
   graphCanvas.style.transform = `translate(${graphPanX}px, ${graphPanY}px) scale(${graphZoomLevel})`;
   
-  // Get stored positions or set defaults
-  if (!window.graphPositions) window.graphPositions = {};
+  // Initialize connections based on program order if not set
+  if (!window.graphConnections) window.graphConnections = [];
+  
+  // Clear stale connections
+  window.graphConnections = window.graphConnections.filter(conn => {
+    return program.findIndex(b => b.id === conn.fromId) !== -1 && 
+           program.findIndex(b => b.id === conn.toId) !== -1;
+  });
+  
+  // Position blocks vertically in center
+  const startX = 60;
+  const startY = 40;
+  const blockHeight = 50;
+  const blockGap = 8;
   
   program.forEach((block, idx) => {
     const def = blockDefs[block.type];
     if (!def) return;
     
-    const node = document.createElement('div');
-    node.className = `program-block cat-${def.tagClass?.replace('badge-', '') || 'sys'}`;
-    node.dataset.idx = idx;
-    node.style.position = 'absolute';
+    // Create LEGO-style block
+    const legoBlock = document.createElement('div');
+    legoBlock.className = `lego-block cat-${def.tagClass?.replace('badge-', '') || 'sys'}`;
+    legoBlock.dataset.idx = idx;
+    legoBlock.dataset.id = block.id;
     
-    // Use stored position or calculate default grid position
-    const pos = window.graphPositions[block.id];
-    if (pos) {
-      node.style.left = pos.x + 'px';
-      node.style.top = pos.y + 'px';
-    } else {
-      // Default grid layout
-      const cols = Math.ceil(Math.sqrt(program.length));
-      const x = 100 + (idx % cols) * 220;
-      const y = 100 + Math.floor(idx / cols) * 90;
-      node.style.left = x + 'px';
-      node.style.top = y + 'px';
-      window.graphPositions[block.id] = { x, y };
+    const x = startX;
+    const y = startY + idx * (blockHeight + blockGap);
+    legoBlock.style.left = x + 'px';
+    legoBlock.style.top = y + 'px';
+    
+    // LEGO nubs on top
+    const nubs = document.createElement('div');
+    nubs.className = 'lego-nubs';
+    for (let i = 0; i < 4; i++) {
+      const nub = document.createElement('div');
+      nub.className = 'lego-nub';
+      nubs.appendChild(nub);
     }
-    node.style.cursor = 'move';
+    legoBlock.appendChild(nubs);
     
-    // Connection points
-    const inputDot = document.createElement('div');
-    inputDot.className = 'block-connector';
-    inputDot.title = 'Input (connect from output)';
-    inputDot.onclick = (e) => { e.stopPropagation(); startConnection(idx, 'input'); };
+    // Block content
+    const content = document.createElement('div');
+    content.className = 'lego-content';
+    content.innerHTML = `<span class="lego-tag">${def.tag}</span><span class="lego-name">${def.name}</span>`;
+    legoBlock.appendChild(content);
     
-    const outputDot = document.createElement('div');
-    outputDot.className = 'block-connector output';
-    outputDot.title = 'Output (connect to input)';
-    outputDot.onclick = (e) => { e.stopPropagation(); startConnection(idx, 'output'); };
+    // Connection port at bottom
+    const port = document.createElement('div');
+    port.className = 'lego-port';
+    port.title = 'Click to connect to next block';
+    port.onclick = (e) => { e.stopPropagation(); handlePortClick(idx); };
+    legoBlock.appendChild(port);
     
-    node.innerHTML = `
-      <span class="badge ${def.tagClass || 'badge-sys'}">${def.tag}</span>
-      <span>${def.name}</span>
-      <span style="opacity:.6">${def.params.length ? '...' : ''}</span>
-    `;
+    // Right-click to disconnect
+    legoBlock.oncontextmenu = (e) => {
+      e.preventDefault();
+      disconnectBlock(idx);
+      renderGraphView();
+    };
     
-    node.appendChild(inputDot);
-    node.appendChild(outputDot);
-    
-    // Drag to move
-    let dragStartX, dragStartY, origLeft, origTop;
-    node.addEventListener('mousedown', (e) => {
-      if (e.target.classList.contains('block-connector')) return;
+    // Drag to reorder
+    let dragStartY, origTop;
+    legoBlock.addEventListener('mousedown', (e) => {
+      if (e.target.classList.contains('lego-port')) return;
+      e.stopPropagation();
       isPanning = false;
-      dragStartX = e.clientX;
       dragStartY = e.clientY;
-      origLeft = parseInt(node.style.left);
-      origTop = parseInt(node.style.top);
+      origTop = y;
       
-      const onMove = (e) => {
-        const dx = (e.clientX - dragStartX) / graphZoomLevel;
-        const dy = (e.clientY - dragStartY) / graphZoomLevel;
-        node.style.left = (origLeft + dx) + 'px';
-        node.style.top = (origTop + dy) + 'px';
-        updateConnections();
+      const onMove = (me) => {
+        const dy = (me.clientY - dragStartY) / graphZoomLevel;
+        legoBlock.style.top = (origTop + dy) + 'px';
+        updateLegoConnections();
       };
       
-      const onUp = () => {
-        // Save position
-        const newX = parseInt(node.style.left);
-        const newY = parseInt(node.style.top);
-        if (!window.graphPositions) window.graphPositions = {};
-        window.graphPositions[block.id] = { x: newX, y: newY };
-        
+      const onUp = (me) => {
         document.removeEventListener('mousemove', onMove);
         document.removeEventListener('mouseup', onUp);
+        reorderBlocksByPosition();
+        renderGraphView();
       };
       
       document.addEventListener('mousemove', onMove);
       document.addEventListener('mouseup', onUp);
     });
     
-    graphCanvas.appendChild(node);
+    graphCanvas.appendChild(legoBlock);
   });
   
-  updateConnections();
+  updateLegoConnections();
 }
 
-function updateConnections() {
+function handlePortClick(idx) {
+  const fromBlock = program[idx];
+  
+  // Find the next sequential block to connect
+  const nextIdx = idx + 1;
+  if (nextIdx < program.length) {
+    const toBlock = program[nextIdx];
+    
+    // Check if connection already exists
+    const exists = window.graphConnections.some(c => c.fromId === fromBlock.id && c.toId === toBlock.id);
+    if (!exists) {
+      // Remove any existing connection from this block
+      window.graphConnections = window.graphConnections.filter(c => c.fromId !== fromBlock.id);
+      // Add new connection
+      window.graphConnections.push({ fromId: fromBlock.id, toId: toBlock.id, fromIdx: idx, toIdx: nextIdx });
+    }
+  }
+  
+  renderGraphView();
+}
+
+function disconnectBlock(idx) {
+  const block = program[idx];
+  window.graphConnections = window.graphConnections.filter(c => c.fromId !== block.id && c.toId !== block.id);
+}
+
+function reorderBlocksByPosition() {
+  const graphCanvas = document.getElementById('graph-canvas');
+  const blocks = graphCanvas.querySelectorAll('.lego-block');
+  
+  // Sort blocks by top position
+  const sorted = Array.from(blocks).sort((a, b) => {
+    return parseInt(a.style.top) - parseInt(b.style.top);
+  });
+  
+  // Reorder program array based on new positions
+  const newProgramOrder = sorted.map(block => {
+    return program.find(b => b.id === block.dataset.id);
+  }).filter(Boolean);
+  
+  // Update program order
+  program.length = 0;
+  program.push(...newProgramOrder);
+  
+  // Update connection indices
+  window.graphConnections.forEach(conn => {
+    conn.fromIdx = program.findIndex(b => b.id === conn.fromId);
+    conn.toIdx = program.findIndex(b => b.id === conn.toId);
+  });
+  
+  render();
+  assemble();
+}
+
+function updateLegoConnections() {
   const svg = document.getElementById('connections-svg');
   svg.innerHTML = '';
   
-  if (!window.blockConnections) window.blockConnections = [];
+  const graphCanvas = document.getElementById('graph-canvas');
+  const canvasRect = graphCanvas.getBoundingClientRect();
+  const viewportRect = document.getElementById('graph-viewport').getBoundingClientRect();
   
-  window.blockConnections.forEach(conn => {
-    const fromNode = document.querySelector(`[data-idx="${conn.from}"]`);
-    const toNode = document.querySelector(`[data-idx="${conn.to}"]`);
-    if (!fromNode || !toNode) return;
+  window.graphConnections.forEach(conn => {
+    const fromBlock = graphCanvas.querySelector(`[data-id="${conn.fromId}"]`);
+    const toBlock = graphCanvas.querySelector(`[data-id="${conn.toId}"]`);
+    if (!fromBlock || !toBlock) return;
     
-    const fromRect = fromNode.getBoundingClientRect();
-    const toRect = toNode.getBoundingClientRect();
-    const svgRect = svg.getBoundingClientRect();
+    const fromRect = fromBlock.getBoundingClientRect();
+    const toRect = toBlock.getBoundingClientRect();
     
-    const x1 = (fromRect.right - svgRect.left) / graphZoomLevel;
-    const y1 = (fromRect.top + fromRect.height / 2 - svgRect.top) / graphZoomLevel;
-    const x2 = (toRect.left - svgRect.left) / graphZoomLevel;
-    const y2 = (toRect.top + toRect.height / 2 - svgRect.top) / graphZoomLevel;
+    // Calculate positions relative to graph canvas
+    const x1 = parseFloat(fromBlock.style.left) + fromBlock.offsetWidth / 2;
+    const y1 = parseFloat(fromBlock.style.top) + fromBlock.offsetHeight;
+    const x2 = parseFloat(toBlock.style.left) + toBlock.offsetWidth / 2;
+    const y2 = parseFloat(toBlock.style.top);
     
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    const midX = (x1 + x2) / 2;
-    path.setAttribute('d', `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`);
-    path.setAttribute('class', 'connection-line');
-    path.setAttribute('stroke', 'var(--accent)');
-    path.setAttribute('stroke-width', '2');
-    path.setAttribute('fill', 'none');
-    svg.appendChild(path);
+    // Draw connection line
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x1);
+    line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2);
+    line.setAttribute('y2', y2);
+    line.setAttribute('stroke', 'var(--accent)');
+    line.setAttribute('stroke-width', '3');
+    line.setAttribute('stroke-dasharray', '6,4');
+    svg.appendChild(line);
+    
+    // Draw connector nub at end
+    const nub = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    nub.setAttribute('cx', x2);
+    nub.setAttribute('cy', y2 - 8);
+    nub.setAttribute('r', '6');
+    nub.setAttribute('fill', 'var(--accent)');
+    svg.appendChild(nub);
   });
-}
-
-function startConnection(fromIdx, type) {
-  if (connectingFrom === null) {
-    connectingFrom = { idx: fromIdx, type };
-    document.body.style.cursor = 'crosshair';
-  } else {
-    if (connectingFrom.idx !== fromIdx) {
-      if (!window.blockConnections) window.blockConnections = [];
-      window.blockConnections.push({ from: connectingFrom.idx, to: fromIdx });
-      updateConnections();
-    }
-    connectingFrom = null;
-    document.body.style.cursor = '';
-  }
 }
 
 function graphZoom(delta) {
@@ -4383,12 +4443,16 @@ function initGraphPan() {
   const viewport = document.getElementById('graph-viewport');
   if (!viewport) return;
   
-  viewport.addEventListener('mousedown', (e) => {
-    if (e.target.closest('.program-block')) return;
+  // Remove old listeners by cloning
+  const newViewport = viewport.cloneNode(true);
+  viewport.parentNode.replaceChild(newViewport, viewport);
+  
+  newViewport.addEventListener('mousedown', (e) => {
+    if (e.target.closest('.lego-block')) return;
     isPanning = true;
     panStartX = e.clientX - graphPanX;
     panStartY = e.clientY - graphPanY;
-    viewport.style.cursor = 'grabbing';
+    newViewport.style.cursor = 'grabbing';
   });
   
   document.addEventListener('mousemove', (e) => {
@@ -4398,15 +4462,16 @@ function initGraphPan() {
     const graphCanvas = document.getElementById('graph-canvas');
     if (graphCanvas) {
       graphCanvas.style.transform = `translate(${graphPanX}px, ${graphPanY}px) scale(${graphZoomLevel})`;
+      updateLegoConnections();
     }
   });
   
   document.addEventListener('mouseup', () => {
     isPanning = false;
-    if (viewport) viewport.style.cursor = 'grab';
+    if (newViewport) newViewport.style.cursor = 'grab';
   });
   
-  viewport.addEventListener('wheel', (e) => {
+  newViewport.addEventListener('wheel', (e) => {
     e.preventDefault();
     const delta = e.deltaY > 0 ? -0.1 : 0.1;
     graphZoom(delta);
