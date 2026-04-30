@@ -2484,7 +2484,7 @@ function initCanvasEvents() {
         pushUndo();
         selectedIds.clear();
         rangeStartIdx = -1;
-        document.querySelectorAll('#canvas .program-block.selected').forEach(b => b.classList.remove('selected'));
+        render();
         updateEditMenuItems();
       }
     }
