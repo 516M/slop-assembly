@@ -130,8 +130,8 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
 .badge-fb{background:#c5855a33;color:var(--sienna)}
 .badge-comment{background:#8b949e33;color:var(--dim)}
 
-#canvas-wrap{flex:1;overflow-y:auto;border:1px solid var(--border);background:var(--bg);position:relative;border-radius:6px;margin:4px}
-#canvas{background:var(--bg);position:relative;min-height:100%;padding:50px 20px 20px 60px;display:flex;flex-direction:column;gap:2px}
+#canvas-wrap{flex:1;overflow-y:auto;border:1px solid var(--border);background:var(--bg);position:relative;border-radius:6px}
+#canvas{background:var(--bg);min-height:100%;padding:50px 20px 60px 60px;display:flex;flex-direction:column;gap:2px}
 .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--dim);text-align:center;padding:60px 40px}
 .empty-state .flash-group:hover .icon{opacity:1;transform:scale(1.15);color:var(--accent);animation:flash .4s ease-in-out infinite alternate}
 .empty-state .flash-group:hover h2{transform:scale(1.15);color:var(--accent);animation:flash .4s ease-in-out infinite alternate}
@@ -148,7 +148,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
 .cpu-arrow{color:var(--dim);font-size:10px}
 .cpu-desc{color:var(--warn);font-style:italic;font-size:10px}
 
-#arch-tabs{position:absolute;top:8px;left:20px;display:flex;gap:6px;z-index:25;padding-bottom:1px}
+#arch-tabs{display:flex;gap:6px;padding-bottom:1px;margin-bottom:4px}
 #arch-tabs::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--border)}
 .arch-tab{padding:6px 14px;font-size:11px;font-weight:600;border-radius:6px 6px 0 0;cursor:pointer;transition:all .15s;border:1px solid var(--border);border-bottom:none;background:var(--bg3);color:var(--dim);position:relative}
 .arch-tab::before{content:'TODO';position:absolute;top:-2px;right:-2px;font-size:8px;background:#d29922;color:#000;padding:1px 3px;border-radius:3px;font-weight:700}
@@ -157,10 +157,10 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
 .arch-tab:hover:not(.active):not(.todo){background:var(--bg2);color:var(--text)}
 .arch-tab.todo{cursor:not-allowed;opacity:.6}
 
-#canvas-wrap{flex:1;background:var(--bg);position:relative;min-width:400px;border:1px solid var(--border);margin:4px;border-radius:6px;overflow:hidden;box-sizing:border-box}
-#canvas{background:var(--bg);position:absolute;top:45px;left:0;right:0;bottom:0;padding:15px 20px 60px 60px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;box-sizing:border-box}
-#canvas.graph-mode{position:absolute;top:45px;left:0;right:0;bottom:0;padding:15px 20px 60px 60px;flex-direction:row;flex-wrap:wrap;align-content:flex-start;overflow:auto;box-sizing:border-box}
-#graph-viewport{position:absolute;top:55px;left:0;right:0;bottom:0;overflow:hidden;cursor:grab;background-color:var(--bg);background-image:radial-gradient(circle,var(--border) 1px,transparent 1px);background-size:20px 20px}
+#canvas-wrap{flex:1;background:var(--bg);min-width:400px;border:1px solid var(--border);border-radius:6px;overflow:hidden;box-sizing:border-box;position:relative}
+#canvas{background:var(--bg);width:100%;height:100%;padding:15px 20px 60px 60px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;box-sizing:border-box}
+#canvas.graph-mode{padding:15px 20px 60px 60px;flex-direction:row;flex-wrap:wrap;align-content:flex-start;overflow:auto;box-sizing:border-box}
+#graph-viewport{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;cursor:grab;background-color:var(--bg);background-image:radial-gradient(circle,var(--border) 1px,transparent 1px);background-size:20px 20px}
 #graph-viewport:active{cursor:grabbing}
 #graph-canvas{position:absolute;transform-origin:0 0;transition:transform .1s;width:5000px;height:5000px;left:-100px;top:-100px}
 .connection-line{stroke:var(--accent);stroke-width:2;fill:none;opacity:.7}
@@ -174,12 +174,12 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
 #graph-zoom-controls{position:absolute;bottom:60px;right:16px;display:flex;flex-direction:column;gap:4px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:4px;z-index:15}
 #graph-zoom-controls button{width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:none;border:none;color:var(--dim);cursor:pointer;border-radius:4px;font-size:16px}
 #graph-zoom-controls button:hover{background:var(--bg3);color:var(--text)}
-#view-mode-toggle{position:absolute;top:45px;right:100px;z-index:10;display:flex;gap:4px}
+#view-mode-toggle{display:flex;gap:4px;margin-left:auto}
 #view-mode-toggle button{padding:4px 10px;font-size:11px;background:var(--bg3);border:1px solid var(--border);color:var(--dim);cursor:pointer;border-radius:4px;display:flex;align-items:center;gap:5px}
 #view-mode-toggle button svg{flex-shrink:0}
 #view-mode-toggle button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
 #view-mode-toggle button:hover:not(.active){background:var(--bg2);color:var(--text)}
-#canvas-info-bar{display:none;position:absolute;top:45px;left:70px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--text);z-index:10;gap:12px;align-items:center}
+#canvas-info-bar{display:none;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--text);gap:12px;align-items:center}
 #canvas-info-bar.visible{display:flex}
 #canvas-info-bar .info-item{display:flex;align-items:center;gap:4px;color:var(--dim)}
 #canvas-info-bar .info-item span{color:var(--accent)}
@@ -487,6 +487,13 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
     <span>&#9664;</span>
   </div>
 
+  <div id="arch-tabs">
+    <div class="arch-tab active" data-arch="x86_64" onclick="switchArch('x86_64')">x86_64 Linux</div>
+    <div class="arch-tab todo">ARM64 Linux</div>
+    <div class="arch-tab todo">x86 32-bit</div>
+    <div class="arch-tab todo">x86_64 Windows</div>
+    <div class="arch-tab todo">ARM64 Windows</div>
+  </div>
   <div id="canvas-wrap">
     <div id="canvas-info-bar">
       <div class="info-item">Blocks: <span id="info-bar-count">0</span></div>
@@ -506,13 +513,6 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4,3 1,6 4,9"/><polyline points="8,3 11,6 8,9"/><line x1="7" y1="1" x2="5" y2="11"/></svg>
         Code
       </button>
-    </div>
-    <div id="arch-tabs">
-      <div class="arch-tab active" data-arch="x86_64" onclick="switchArch('x86_64')">x86_64 Linux</div>
-      <div class="arch-tab todo">ARM64 Linux</div>
-      <div class="arch-tab todo">x86 32-bit</div>
-      <div class="arch-tab todo">x86_64 Windows</div>
-      <div class="arch-tab todo">ARM64 Windows</div>
     </div>
     <div id="canvas">
 <div class="empty-state">
