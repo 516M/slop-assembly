@@ -2490,10 +2490,13 @@ function initCanvasEvents() {
     if (e.target.closest('header')) return;
     closeMenus();
     if (!isUndoRedo && !e.target.closest('#canvas .program-block') && !e.target.closest('.context-menu') && !e.target.closest('.sel-btn') && !e.target.closest('#palette')) {
-      selectedIds.clear();
-      rangeStartIdx = -1;
-      document.querySelectorAll('#canvas .program-block.selected').forEach(b => b.classList.remove('selected'));
-      updateEditMenuItems();
+      if (selectedIds.size > 0) {
+        pushUndo();
+        selectedIds.clear();
+        rangeStartIdx = -1;
+        document.querySelectorAll('#canvas .program-block.selected').forEach(b => b.classList.remove('selected'));
+        updateEditMenuItems();
+      }
     }
   });
   
@@ -3244,9 +3247,7 @@ function blockClick(e, id) {
   }
   
   if (!e.ctrlKey && !e.metaKey) {
-    if (selectedIds.size > 0) {
-      pushUndo();
-    }
+    pushUndo();
     selectedIds.clear();
     document.querySelectorAll('#canvas .program-block.selected').forEach(b => b.classList.remove('selected'));
     selectedIds.add(id);
