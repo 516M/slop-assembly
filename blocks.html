@@ -17,7 +17,7 @@ body{background:var(--bg);color:var(--text);font-family:'SFMono-Regular','Consol
 ::-webkit-scrollbar-corner{background:var(--bg)}
 @-moz-document url-prefix(){*{scrollbar-width:thin;scrollbar-color:var(--border) var(--bg)}}
 
-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;position:relative;z-index:100}
 .rwx-badge{font-size:10px;padding:2px 6px;border-radius:3px;background:#9e6a0333;color:var(--warn);margin-left:8px}
 .menubar{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;height:40px;padding:0}
 .menubar .logo{display:flex;align-items:center;gap:8px;padding:0 16px;height:100%;border-right:1px solid var(--border);cursor:pointer;transition:background .15s}
@@ -40,7 +40,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .menu-group select{font-family:inherit;font-size:11px;padding:4px 10px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer;margin:0 8px}
 .menu-sep{width:1px;height:20px;background:var(--border);margin:0 4px}
 
-.menu-bar{display:flex;align-items:center;background:var(--bg2);border-bottom:1px solid var(--border);height:40px;font-size:12px}
+.menu-bar{display:flex;align-items:center;background:var(--bg2);border-bottom:1px solid var(--border);height:40px;font-size:12px;position:relative;z-index:100}
 .menu-bar .logo{display:flex;align-items:center;gap:8px;padding:0 16px;height:100%;border-right:1px solid var(--border);cursor:pointer;transition:background .15s}
 .menu-bar .logo:hover{background:var(--bg3)}
 .menu-bar .logo img{width:24px;height:24px}
@@ -92,7 +92,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .main{flex:1;display:flex;overflow:hidden}
 .panel{display:flex;flex-direction:column;overflow:hidden}
 
-#palette{width:220px;min-width:220px;border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;background:var(--bg2);position:relative}
+#palette{width:220px;min-width:220px;border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;background:var(--bg2);position:relative;z-index:10}
 #palette h3{padding:6px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);border-left:3px solid var(--dim);background:var(--bg3);margin:0}
 .palette-search{padding:8px 12px;border-bottom:1px solid var(--border);background:var(--bg3);position:sticky;top:0;z-index:10}
 .palette-search input{width:100%;font-family:inherit;font-size:12px;padding:5px 8px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;outline:none}
@@ -133,8 +133,11 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 #canvas-wrap{flex:1;overflow-y:auto;border-right:1px solid var(--border);background:var(--bg);position:relative}
 #canvas{background:var(--bg);position:relative;min-height:100%;padding:50px 20px 20px 60px;display:flex;flex-direction:column;gap:2px}
 .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--dim);text-align:center;padding:60px 40px}
-.empty-state .icon{opacity:.4;margin-bottom:16px}
-.empty-state h2{font-size:18px;color:var(--text);margin-bottom:8px}
+.empty-state .flash-group:hover .icon{opacity:1;transform:scale(1.15);color:var(--accent);animation:flash .4s ease-in-out infinite alternate}
+.empty-state .flash-group:hover h2{transform:scale(1.15);color:var(--accent);animation:flash .4s ease-in-out infinite alternate}
+.empty-state .icon{opacity:.4;margin-bottom:16px;transition:transform .2s,opacity .2s,color .2s;color:var(--dim)}
+.empty-state h2{font-size:18px;color:var(--text);margin-bottom:8px;transition:transform .2s,color .2s}
+@keyframes flash{0%{opacity:.7}100%{opacity:1}}
 .empty-state p{font-size:12px;color:var(--dim);line-height:1.6}
 .empty-state .hint{margin-top:16px;padding:12px 16px;background:var(--bg2);border-radius:6px;font-size:11px}
 .empty-state .hint strong{color:var(--accent)}
@@ -155,7 +158,12 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 .arch-tab.todo{cursor:not-allowed;opacity:.6}
 
 #canvas-wrap{flex:1;overflow-y:auto;overflow-x:hidden;background:var(--bg);position:relative;min-width:400px}
-#canvas{background:var(--bg);position:relative;min-height:100%;padding:55px 20px 20px 60px;display:flex;flex-direction:column;gap:2px}
+#canvas{background:var(--bg);position:relative;min-height:100%;padding:55px 20px 60px 60px;display:flex;flex-direction:column;gap:2px}
+#canvas-bottom-toolbar{position:absolute;bottom:12px;right:16px;display:flex;align-items:center;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:4px;z-index:10}
+#canvas-bottom-toolbar .toolbar-btn{width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:none;border:none;color:var(--dim);cursor:pointer;border-radius:4px;font-size:13px;transition:all .15s}
+#canvas-bottom-toolbar .toolbar-btn:hover{background:var(--bg3);color:var(--text)}
+#canvas-bottom-toolbar .toolbar-btn:active{transform:scale(.95)}
+#canvas-bottom-toolbar .toolbar-sep{width:1px;height:18px;background:var(--border);margin:0 2px}
 
 .palette-block-btn{display:flex;align-items:center;gap:6px;width:100%;padding:5px 10px;text-align:left;background:none;border:none;color:var(--text);cursor:grab;font-family:inherit;font-size:11px;transition:background .1s,transform .1s;border-radius:4px;margin-bottom:2px}
 .palette-block-btn:hover{background:var(--bg3);transform:translateX(2px)}
@@ -282,7 +290,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
 #palette.collapsed{width:0;min-width:0;overflow-y:hidden;border-right:none}
 #palette.collapsed > *{display:none}
 
-.panel-toggle{position:absolute;width:20px;height:40px;background:var(--bg2);cursor:pointer;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:12px;z-index:100;transition:all .15s;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+.panel-toggle{position:absolute;width:20px;height:40px;background:var(--bg2);cursor:pointer;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:12px;z-index:600;transition:all .15s;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
 .panel-toggle:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
 .main{position:relative;--palette-width:220px;--output-width:380px}
 .palette-toggle{top:50%;transform:translateY(-50%);left:calc(var(--palette-width) + 4px)}
@@ -351,7 +359,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
     </div>
     <div class="menu-items">
       <div class="menu-item">
-        <span onclick="toggleMenu(this)">File</span>
+        <span onclick="toggleMenu(event)">File</span>
         <div class="menu-dropdown">
           <div class="menu-dropdown-item" onclick="newProject();closeMenus()">New Project <span class="shortcut">Ctrl+N</span></div>
           <div class="menu-dropdown-divider"></div>
@@ -364,16 +372,16 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
         </div>
       </div>
       <div class="menu-item">
-        <span onclick="toggleMenu(this)">Edit</span>
+        <span onclick="toggleMenu(event)">Edit</span>
         <div class="menu-dropdown">
           <div class="menu-dropdown-item" onclick="undo();closeMenus()" id="menu-undo">Undo <span class="shortcut">Ctrl+Z</span></div>
           <div class="menu-dropdown-item" onclick="redo();closeMenus()" id="menu-redo">Redo <span class="shortcut">Ctrl+Y</span></div>
           <div class="menu-dropdown-divider"></div>
           <div class="menu-dropdown-item" onclick="selectAll();closeMenus()">Select All <span class="shortcut">Ctrl+A</span></div>
-          <div class="menu-dropdown-item" onclick="copySelected();closeMenus()">Copy <span class="shortcut">Ctrl+C</span></div>
-          <div class="menu-dropdown-item" onclick="cutSelected();closeMenus()">Cut <span class="shortcut">Ctrl+X</span></div>
+          <div class="menu-dropdown-item" id="menu-copy" onclick="copySelected();closeMenus()">Copy <span class="shortcut">Ctrl+C</span></div>
+          <div class="menu-dropdown-item" id="menu-cut" onclick="cutSelected();closeMenus()">Cut <span class="shortcut">Ctrl+X</span></div>
           <div class="menu-dropdown-item" onclick="showPasteDialog();closeMenus()">Paste... <span class="shortcut">Ctrl+V</span></div>
-          <div class="menu-dropdown-item" onclick="deleteSelected();closeMenus()">Delete <span class="shortcut">Del</span></div>
+          <div class="menu-dropdown-item" id="menu-delete" onclick="deleteSelected();closeMenus()">Delete <span class="shortcut">Del</span></div>
           <div class="menu-dropdown-divider"></div>
           <div class="menu-dropdown-item" onclick="showHistory();closeMenus()">History...</div>
           <div class="menu-dropdown-divider"></div>
@@ -381,7 +389,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
         </div>
       </div>
       <div class="menu-item">
-        <span onclick="toggleMenu(this)">View</span>
+        <span onclick="toggleMenu(event)">View</span>
         <div class="menu-dropdown">
           <div class="menu-dropdown-item" onclick="togglePanel('palette');closeMenus()" id="view-palette"><span class="check-icon"></span> Palette</div>
           <div class="menu-dropdown-item" onclick="togglePanel('output');closeMenus()" id="view-output"><span class="check-icon"></span> Output</div>
@@ -393,7 +401,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
         </div>
       </div>
       <div class="menu-item">
-        <span onclick="toggleMenu(this)">Presets</span>
+        <span onclick="toggleMenu(event)">Presets</span>
         <div class="menu-dropdown">
           <div class="menu-dropdown-item" onclick="loadPreset('hello');closeMenus()">Hello World</div>
           <div class="menu-dropdown-item" onclick="loadPreset('exit42');closeMenus()">Exit(42)</div>
@@ -412,7 +420,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
         </div>
       </div>
       <div class="menu-item">
-        <span onclick="toggleMenu(this)">Help</span>
+        <span onclick="toggleMenu(event)">Help</span>
         <div class="menu-dropdown">
           <div class="menu-dropdown-submenu">
             <div class="menu-dropdown-item">ISA Reference <span class="arrow">&#9656;</span></div>
@@ -459,6 +467,8 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
     </div>
     <div id="canvas">
 <div class="empty-state">
+  <p>Drag blocks from the palette to start creating your program</p>
+  <div class="flash-group">
   <svg class="icon" viewBox="0 0 100 100" width="80" height="80">
     <rect x="25" y="25" width="50" height="50" rx="4" fill="none" stroke="currentColor" stroke-width="3"/>
     <rect x="35" y="35" width="30" height="30" rx="2" fill="currentColor" opacity="0.3"/>
@@ -480,7 +490,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
     <line x1="65" y1="75" x2="65" y2="85" stroke="currentColor" stroke-width="3"/>
   </svg>
   <h2>Start Building</h2>
-  <p>Drag blocks from the palette to start creating your program</p>
+  </div>
   <div class="cpu-list">
     <div class="cpu-title">Commonly Used x86_64 CPUs</div>
     <div class="cpu-item"><span class="cpu-name">Intel Core i7-12700K</span><span class="cpu-arrow">←</span>Alder Lake (2022)</div>
@@ -491,6 +501,16 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0}
     <div class="cpu-item"><span class="cpu-name">AMD Ryzen 9 9950X</span><span class="cpu-arrow">←</span>Zen 5 (2024)</div>
   </div>
 </div>
+    </div>
+    <div id="canvas-bottom-toolbar">
+      <button class="toolbar-btn" onclick="undo()" title="Undo (Ctrl+Z)">↶</button>
+      <button class="toolbar-btn" onclick="redo()" title="Redo (Ctrl+Shift+Z)">↷</button>
+      <div class="toolbar-sep"></div>
+      <button class="toolbar-btn" onclick="cutSelected()" title="Cut (Ctrl+X)">✂</button>
+      <button class="toolbar-btn" onclick="copySelected()" title="Copy (Ctrl+C)">⧉</button>
+      <button class="toolbar-btn" onclick="doPaste()" title="Paste (Ctrl+V)">⧈</button>
+      <div class="toolbar-sep"></div>
+      <button class="toolbar-btn" onclick="clearAll()" title="Clear all blocks">✕</button>
     </div>
   </div>
 
@@ -736,13 +756,26 @@ function closeMenus() {
   document.querySelectorAll('.menu-dropdown').forEach(d => d.style.display = '');
 }
 
-function toggleMenu(el) {
+function toggleMenu(e) {
+  e.stopPropagation();
+  const el = e.currentTarget;
   const dropdown = el.nextElementSibling;
   const isOpen = dropdown.style.display === 'block';
   closeMenus();
   if (!isOpen) {
     dropdown.style.display = 'block';
+    updateEditMenuItems();
   }
+}
+
+function updateEditMenuItems() {
+  const hasSelection = selectedIds.size > 0;
+  const copyItem = document.getElementById('menu-copy');
+  const cutItem = document.getElementById('menu-cut');
+  const deleteItem = document.getElementById('menu-delete');
+  if (copyItem) copyItem.style.opacity = hasSelection ? '' : '0.4';
+  if (cutItem) cutItem.style.opacity = hasSelection ? '' : '0.4';
+  if (deleteItem) deleteItem.style.opacity = hasSelection ? '' : '0.4';
 }
 
 function resetLayout() {
@@ -989,12 +1022,6 @@ const blockDefs = {
     generate: () => new Uint8Array([0x48,0xc7,0xc0,0x3c,0x00,0x00,0x00, 0x0f,0x05]),
     reads: () => ['rdi'],
     writes: () => []
-  },
-  exit_reg: {
-    name: 'Exit (rdi)', tag: 'syscall', tagClass: 'badge-sys', desc: 'Exit with code from rdi',
-    params: [],
-    asmPreview: () => `mov rax, 60\nsyscall`,
-    generate: () => new Uint8Array([0x48,0xc7,0xc0,0x3c,0x00,0x00,0x00, 0x0f,0x05])
   },
   write_string: {
     name: 'Print string', tag: 'syscall', tagClass: 'badge-sys', desc: 'Write string to fd via syscall',
@@ -1838,12 +1865,14 @@ function toggleSelect(id, checked) {
   if (checked) selectedIds.add(id); else selectedIds.delete(id);
   const el = document.querySelector(`.program-block[data-id="${id}"]`);
   if (el) el.classList.toggle('selected', checked);
+  updateEditMenuItems();
 }
 
 function selectAll() {
   pushUndo();
   program.forEach(b => selectedIds.add(b.id));
   render(); assemble();
+  updateEditMenuItems();
 }
 
 function deselectAll() {
@@ -1851,6 +1880,7 @@ function deselectAll() {
   pushUndo();
   selectedIds.clear();
   render(); assemble();
+  updateEditMenuItems();
 }
 
 function copySelected() {
@@ -2139,6 +2169,7 @@ function selectRangeFromStart(startIdx, endIdx) {
   lastClickedIdx = endIdx;
   rangeStartIdx = endIdx;
   render();
+  updateEditMenuItems();
 }
 
 let draggedBlockId = null;
@@ -2282,13 +2313,13 @@ function initCanvasEvents() {
     if (!e.target.closest('.context-menu')) {
       closeContextMenu();
     }
-    if (!e.target.closest('.menu-item')) {
-      closeMenus();
-    }
+    if (e.target.closest('header')) return;
+    closeMenus();
     if (!e.target.closest('#canvas .program-block') && !e.target.closest('.context-menu') && !e.target.closest('.sel-btn') && !e.target.closest('#palette')) {
       selectedIds.clear();
       rangeStartIdx = -1;
       document.querySelectorAll('#canvas .program-block.selected').forEach(b => b.classList.remove('selected'));
+      updateEditMenuItems();
     }
   });
   
@@ -2849,7 +2880,7 @@ function showAbout() {
     </div>
     <div style="font-size:10px;color:var(--dim);text-align:center">
       Built with vanilla HTML/CSS/JS &#8226; No dependencies<br>
-      <span style="color:var(--accent)">AI-generated</span>
+      <span style="color:var(--accent)">AI Slop certified</span>
     </div>
     <div class="modal-actions">
       <button class="menu-btn" onclick="document.getElementById('about-modal').remove()">Close</button>
@@ -3046,13 +3077,7 @@ function blockClick(e, id) {
     const bid = parseInt(b.dataset.id);
     b.classList.toggle('selected', selectedIds.has(bid));
   });
-}
-
-function renderSelections() {
-  document.querySelectorAll('#canvas .program-block').forEach(b => {
-    const id = parseInt(b.dataset.id);
-    b.classList.toggle('selected', selectedIds.has(id));
-  });
+  updateEditMenuItems();
 }
 
 function assemble() {
@@ -3996,7 +4021,7 @@ function loadPreset(name) {
   assemble();
 }
 
-document.getElementById('presets').addEventListener('change', e => {
+document.getElementById('presets')?.addEventListener('change', e => {
   if (e.target.value) {
     loadPreset(e.target.value);
     e.target.value = '';
