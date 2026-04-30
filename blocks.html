@@ -2495,10 +2495,7 @@ function initCanvasEvents() {
     
     if (e.key === 'Escape') {
       closeContextMenu();
-      const m = document.getElementById('add-block-modal');
-      if (m) m.remove();
-      const m2 = document.getElementById('multi-add-modal');
-      if (m2) m2.remove();
+      document.querySelectorAll('.modal-overlay').forEach(m => m.remove());
     }
     
     if (e.key === 'Delete' || e.key === 'Backspace') {
