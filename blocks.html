@@ -996,8 +996,11 @@ function pushUndo() {
   updateUndoButtons();
 }
 
+let isUndoRedo = false;
+
 function undo() {
   if (undoStack.length === 0) return;
+  isUndoRedo = true;
   redoStack.push(snapshot());
   const state = undoStack.pop();
   program = state.program;
@@ -1009,10 +1012,12 @@ function undo() {
   render();
   updateSelectionVisuals();
   assemble();
+  setTimeout(() => { isUndoRedo = false; }, 0);
 }
 
 function redo() {
   if (redoStack.length === 0) return;
+  isUndoRedo = true;
   undoStack.push(snapshot());
   const state = redoStack.pop();
   program = state.program;
@@ -1024,6 +1029,7 @@ function redo() {
   render();
   updateSelectionVisuals();
   assemble();
+  setTimeout(() => { isUndoRedo = false; }, 0);
 }
 
 function updateSelectionVisuals() {
@@ -2483,7 +2489,7 @@ function initCanvasEvents() {
     }
     if (e.target.closest('header')) return;
     closeMenus();
-    if (!e.target.closest('#canvas .program-block') && !e.target.closest('.context-menu') && !e.target.closest('.sel-btn') && !e.target.closest('#palette')) {
+    if (!isUndoRedo && !e.target.closest('#canvas .program-block') && !e.target.closest('.context-menu') && !e.target.closest('.sel-btn') && !e.target.closest('#palette')) {
       selectedIds.clear();
       rangeStartIdx = -1;
       document.querySelectorAll('#canvas .program-block.selected').forEach(b => b.classList.remove('selected'));
