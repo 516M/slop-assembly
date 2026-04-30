@@ -3231,42 +3231,38 @@ function render() {
 }
 
 function blockClick(e, id) {
+  e.stopPropagation();
   if (e.target.closest('select, input, button')) return;
   if (e.target.closest('.corner-actions')) return;
   
-  const idx = program.findIndex(b => b.id === id);
-  
-  if (!e.ctrlKey && !e.metaKey) {
-    pushUndo();
-    selectedIds.clear();
-    selectedIds.add(id);
-  } else {
-    pushUndo();
+  if (e.ctrlKey || e.metaKey) {
     if (selectedIds.has(id)) {
       selectedIds.delete(id);
     } else {
       selectedIds.add(id);
     }
+  } else {
+    selectedIds.clear();
+    selectedIds.add(id);
   }
-  
-  console.log('Multi-select: selectedIds =', [...selectedIds]);
   
   render();
   
-  // Force update selection visuals
-  const blocks = document.querySelectorAll('#canvas .program-block');
-  console.log('Found', blocks.length, 'blocks in DOM');
-  blocks.forEach(b => {
-    const bid = parseInt(b.dataset.id);
-    const isSelected = selectedIds.has(bid);
-    b.classList.toggle('selected', isSelected);
-    if (isSelected) {
-      b.style.border = '5px solid #fff';
-    }
-    console.log('Block', bid, 'selected:', isSelected);
-  });
-  
-  updateEditMenuItems();
+  // Direct DOM manipulation after render
+  setTimeout(() => {
+    document.querySelectorAll('#canvas .program-block').forEach(b => {
+      const bid = parseInt(b.dataset.id);
+      if (selectedIds.has(bid)) {
+        b.classList.add('selected');
+        b.style.border = '8px solid yellow';
+        b.style.background = 'orange';
+      } else {
+        b.classList.remove('selected');
+        b.style.border = '';
+        b.style.background = '';
+      }
+    });
+  }, 0);
 }
 
 function assemble() {
