@@ -1032,13 +1032,6 @@ function redo() {
   setTimeout(() => { isUndoRedo = false; }, 0);
 }
 
-function updateSelectionVisuals() {
-  document.querySelectorAll('#canvas .program-block').forEach(b => {
-    const id = parseInt(b.dataset.id);
-    b.classList.toggle('selected', selectedIds.has(id));
-  });
-}
-
 function updateUndoButtons() {
   const ub = document.getElementById('undo-btn');
   const rb = document.getElementById('redo-btn');
@@ -3184,7 +3177,7 @@ function render() {
       const expandBtn = isComment ? '' : `<span class="expand-btn" onclick="toggleBlock(${block.id})" title="Toggle assembly" id="expand-${block.id}">&#9662;</span>`;
       const asmPreview = isComment ? '' : `<div class="asm-preview" id="asm-${block.id}">${def.asmPreview(block.params)}</div>`;
       const blockNumStyle = currentSettings.showBlockNumbers ? '' : 'display:none';
-      const selectedStyle = selectedIds.has(block.id) ? 'border:8px solid yellow !important;background:orange !important;transform:translateX(10px);' : '';
+      const selectedStyle = selectedIds.has(block.id) ? 'border:5px solid #fff !important;transform:translateX(6px);' : '';
       return `<div class="program-block ${catClass}${selectedIds.has(block.id)?' selected':''}${isModified?' modified':''}" style="${selectedStyle}" data-id="${block.id}" data-idx="${i}" draggable="true" oncontextmenu="showContextMenu(event,${block.id})" onclick="blockClick(event,${block.id})">
           <div class="block-main">
             <span class="block-num" style="${blockNumStyle}">${i+1}</span>
@@ -3247,22 +3240,6 @@ function blockClick(e, id) {
   }
   
   render();
-  
-  // Direct DOM manipulation after render
-  setTimeout(() => {
-    document.querySelectorAll('#canvas .program-block').forEach(b => {
-      const bid = parseInt(b.dataset.id);
-      if (selectedIds.has(bid)) {
-        b.classList.add('selected');
-        b.style.border = '8px solid yellow';
-        b.style.background = 'orange';
-      } else {
-        b.classList.remove('selected');
-        b.style.border = '';
-        b.style.background = '';
-      }
-    });
-  }, 0);
 }
 
 function assemble() {
@@ -4760,24 +4737,6 @@ function showToast(msg, type) {
   t.className = `toast ${type}`;
   t.style.opacity = 1;
   setTimeout(() => { t.style.opacity = 0; }, 2000);
-}
-
-// Test function - call from console: testSelection()
-function testSelection() {
-  if (program.length > 0) {
-    selectedIds.clear();
-    selectedIds.add(program[0].id);
-    render();
-    setTimeout(() => {
-      const block = document.querySelector('#canvas .program-block');
-      if (block) {
-        block.classList.add('selected');
-        block.style.border = '10px solid yellow';
-        block.style.background = 'orange';
-        showToast('Test: Block should be orange with yellow border!', 'success');
-      }
-    }, 0);
-  }
 }
 </script>
 </body>
