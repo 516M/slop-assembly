@@ -3228,17 +3228,32 @@ function blockClick(e, id) {
   if (e.target.closest('select, input, button')) return;
   if (e.target.closest('.corner-actions')) return;
   
-  if (e.ctrlKey || e.metaKey) {
+  const idx = program.findIndex(b => b.id === id);
+  
+  if (e.shiftKey && lastClickedIdx >= 0) {
+    // Range selection
+    pushUndo();
+    const start = Math.min(lastClickedIdx, idx);
+    const end = Math.max(lastClickedIdx, idx);
+    for (let i = start; i <= end; i++) {
+      selectedIds.add(program[i].id);
+    }
+  } else if (e.ctrlKey || e.metaKey) {
+    // Toggle selection
+    pushUndo();
     if (selectedIds.has(id)) {
       selectedIds.delete(id);
     } else {
       selectedIds.add(id);
     }
   } else {
+    // Single selection
+    pushUndo();
     selectedIds.clear();
     selectedIds.add(id);
   }
   
+  lastClickedIdx = idx;
   render();
 }
 
