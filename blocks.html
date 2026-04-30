@@ -347,6 +347,8 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
 .toolbar-btn:hover{background:var(--bg3);color:var(--text);border-color:var(--border)}
 .toolbar-btn:active{transform:scale(.95)}
 .toolbar-btn.danger:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.toolbar-btn:disabled{opacity:0.4;cursor:not-allowed}
+.toolbar-btn:disabled:hover{background:none;border-color:transparent}
 .toolbar-btn svg{pointer-events:none}
 .toolbar-sep{width:1px;height:20px;background:var(--border);margin:0 4px}
 #canvas-info-bar{display:none;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--text);gap:12px;align-items:center}
@@ -749,6 +751,34 @@ const PROGRAM_KEY = 'slop-assembly-v4-program';
 const BLOCKID_KEY = 'slop-assembly-v4-blockid';
 const UI_STATE_KEY = 'slop-assembly-ui-state';
 const BINARY_NAME_KEY = 'slop-assembly-binary-name';
+const UNDO_HISTORY_KEY = 'slop-assembly-undo-history';
+const REDO_HISTORY_KEY = 'slop-assembly-redo-history';
+
+function saveHistory() {
+  try {
+    localStorage.setItem(UNDO_HISTORY_KEY, JSON.stringify(undoStack));
+    localStorage.setItem(REDO_HISTORY_KEY, JSON.stringify(redoStack));
+  } catch(e) {}
+}
+
+function loadHistory() {
+  try {
+    const undo = localStorage.getItem(UNDO_HISTORY_KEY);
+    const redo = localStorage.getItem(REDO_HISTORY_KEY);
+    if (undo) {
+      undoStack = JSON.parse(undo);
+      if (!Array.isArray(undoStack)) undoStack = [];
+    }
+    if (redo) {
+      redoStack = JSON.parse(redo);
+      if (!Array.isArray(redoStack)) redoStack = [];
+    }
+  } catch(e) {
+    undoStack = [];
+    redoStack = [];
+  }
+  updateUndoButtons();
+}
 
 function saveBinaryName() {
   try {
@@ -790,8 +820,6 @@ function loadProgram() {
       if (Array.isArray(loaded) && loaded.length > 0) {
         program = loaded;
         blockId = savedId ? parseInt(savedId) || 0 : 0;
-        undoStack = [];
-        redoStack = [];
         updateUndoButtons();
         render();
         assemble();
@@ -964,6 +992,7 @@ function snapshot() {
 function pushUndo() {
   undoStack.push(snapshot());
   redoStack = [];
+  saveHistory();
   updateUndoButtons();
 }
 
@@ -974,6 +1003,7 @@ function undo() {
   program = state.program;
   selectedIds = new Set(state.selection);
   blockId = program.length > 0 ? Math.max(...program.map(b => b.id)) + 1 : 0;
+  saveHistory();
   updateUndoButtons();
   saveProgram();
   render();
@@ -987,6 +1017,7 @@ function redo() {
   program = state.program;
   selectedIds = new Set(state.selection);
   blockId = program.length > 0 ? Math.max(...program.map(b => b.id)) + 1 : 0;
+  saveHistory();
   updateUndoButtons();
   saveProgram();
   render();
@@ -996,8 +1027,24 @@ function redo() {
 function updateUndoButtons() {
   const ub = document.getElementById('undo-btn');
   const rb = document.getElementById('redo-btn');
-  if (ub) ub.disabled = undoStack.length === 0;
-  if (rb) rb.disabled = redoStack.length === 0;
+  const toolbarUndo = document.getElementById('btn-undo');
+  const toolbarRedo = document.getElementById('btn-redo');
+  
+  const canUndo = undoStack.length > 0;
+  const canRedo = redoStack.length > 0;
+  
+  if (ub) ub.disabled = !canUndo;
+  if (rb) rb.disabled = !canRedo;
+  if (toolbarUndo) {
+    toolbarUndo.disabled = !canUndo;
+    toolbarUndo.style.opacity = canUndo ? '1' : '0.4';
+    toolbarUndo.style.cursor = canUndo ? 'pointer' : 'not-allowed';
+  }
+  if (toolbarRedo) {
+    toolbarRedo.disabled = !canRedo;
+    toolbarRedo.style.opacity = canRedo ? '1' : '0.4';
+    toolbarRedo.style.cursor = canRedo ? 'pointer' : 'not-allowed';
+  }
 }
 
 function showHistory() {
@@ -2534,6 +2581,7 @@ function initAll() {
   loadBinaryName();
   currentSettings = loadSettings();
   loadProgram();
+  loadHistory();
   renderPalette();
   initCanvasEvents();
   initPaletteEvents();
@@ -2541,6 +2589,7 @@ function initAll() {
   applySettings();
   updateMenuChecks();
   initBinaryNameInput();
+  updateUndoButtons();
 }
 
 function initBinaryNameInput() {
