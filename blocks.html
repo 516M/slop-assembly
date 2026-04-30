@@ -995,6 +995,7 @@ function undo() {
   updateUndoButtons();
   saveProgram();
   render();
+  if (viewMode === 'code') renderCodeView();
   assemble();
   setTimeout(() => { isUndoRedo = false; }, 0);
 }
@@ -1011,6 +1012,7 @@ function redo() {
   updateUndoButtons();
   saveProgram();
   render();
+  if (viewMode === 'code') renderCodeView();
   assemble();
   setTimeout(() => { isUndoRedo = false; }, 0);
 }
