@@ -3273,7 +3273,11 @@ function blockClick(e, id) {
   if (clickedBlock) {
     console.log('Found block in DOM, adding selected class');
     clickedBlock.classList.add('selected');
+    // Also try inline style
+    clickedBlock.style.border = '5px solid #fff';
+    clickedBlock.style.background = '#ff0000'; // Red to test
     console.log('Block className after adding selected:', clickedBlock.className);
+    console.log('Block style:', clickedBlock.style.cssText);
   } else {
     console.log('Could not find block in DOM!');
   }
