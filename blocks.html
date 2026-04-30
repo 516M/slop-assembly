@@ -179,6 +179,10 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
 #view-mode-toggle button svg{flex-shrink:0}
 #view-mode-toggle button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
 #view-mode-toggle button:hover:not(.active){background:var(--bg2);color:var(--text)}
+#canvas-info-bar{display:none;position:absolute;top:8px;left:70px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--text);z-index:10;gap:12px;align-items:center}
+#canvas-info-bar.visible{display:flex}
+#canvas-info-bar .info-item{display:flex;align-items:center;gap:4px;color:var(--dim)}
+#canvas-info-bar .info-item span{color:var(--accent)}
 #code-view{position:absolute;top:50px;left:20px;right:20px;bottom:60px;display:none;flex-direction:column;gap:8px}
 #code-editor{width:100%;height:100%;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'SFMono-Regular','Consolas',monospace;font-size:12px;padding:12px;resize:none;outline:none;line-height:1.5}
 #code-editor:focus{border-color:var(--blue)}
@@ -484,6 +488,11 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
   </div>
 
   <div id="canvas-wrap">
+    <div id="canvas-info-bar">
+      <div class="info-item">Blocks: <span id="info-bar-count">0</span></div>
+      <div class="info-item">Size: <span id="info-bar-size">0B</span></div>
+      <div class="info-item">Entry: <span id="info-bar-entry">0x400078</span></div>
+    </div>
     <div id="view-mode-toggle">
       <button class="active" onclick="setViewMode('list')" title="List view">
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="0" y1="2" x2="12" y2="2"/><line x1="0" y1="6" x2="12" y2="6"/><line x1="0" y1="10" x2="12" y2="10"/></svg>
@@ -3081,6 +3090,16 @@ function render() {
     }).join('');
   }
   document.getElementById('block-count').textContent = `${program.length} block${program.length!==1?'s':''}`;
+  
+  // Update info bar
+  const infoBar = document.getElementById('canvas-info-bar');
+  if (program.length > 0) {
+    infoBar.classList.add('visible');
+    document.getElementById('info-bar-count').textContent = program.length;
+    document.getElementById('info-bar-size').textContent = assembled ? `${assembled.length}B` : '0B';
+  } else {
+    infoBar.classList.remove('visible');
+  }
 
   document.querySelectorAll('#canvas input, #canvas select').forEach(el => {
     el.addEventListener('change', e => {
@@ -3266,6 +3285,10 @@ function assemble() {
 
   document.getElementById('status').textContent = `Assembled: ${totalSize} bytes, entry 0x400078, ${flags===5?'RX':'RWX'} segment${needsRWX?', BSS buffer at 0x'+(0x400078+totalCode).toString(16):''}`;
   document.getElementById('block-count').textContent = `${program.length} block${program.length!==1?'s':''}, ${totalCode}B code`;
+  
+  // Update info bar size
+  const infoBarSize = document.getElementById('info-bar-size');
+  if (infoBarSize) infoBarSize.textContent = `${totalSize}B`;
   
   // Auto-validate on assemble (only update if validation panel is visible)
   const issues = validateProgram();
@@ -4117,6 +4140,7 @@ function setViewMode(mode) {
     viewport.style.display = 'block';
     zoomControls.style.display = 'flex';
     codeView.style.display = 'none';
+    document.getElementById('canvas-info-bar').style.display = 'none';
     
     // Calculate center offset for first block
     if (program.length > 0) {
@@ -4139,6 +4163,7 @@ function setViewMode(mode) {
     viewport.style.display = 'none';
     zoomControls.style.display = 'none';
     codeView.style.display = 'flex';
+    document.getElementById('canvas-info-bar').style.display = 'none';
     cleanupGraphPan();
     renderCodeView();
   } else {
@@ -4147,6 +4172,11 @@ function setViewMode(mode) {
     zoomControls.style.display = 'none';
     codeView.style.display = 'none';
     cleanupGraphPan();
+    // Show info bar in list view
+    const infoBar = document.getElementById('canvas-info-bar');
+    if (program.length > 0) {
+      infoBar.style.display = 'flex';
+    }
   }
 }
 
