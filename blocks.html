@@ -3249,18 +3249,13 @@ function blockClick(e, id) {
     }
     selectedIds.clear();
     document.querySelectorAll('#canvas .program-block.selected').forEach(b => b.classList.remove('selected'));
-  }
-  
-  if (e.ctrlKey || e.metaKey) {
+  } else {
     pushUndo();
     if (selectedIds.has(id)) {
       selectedIds.delete(id);
     } else {
       selectedIds.add(id);
     }
-  } else {
-    pushUndo();
-    selectedIds.add(id);
   }
   
   lastClickedIdx = idx;
