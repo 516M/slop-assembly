@@ -3268,6 +3268,16 @@ function blockClick(e, id) {
   
   console.log('selectedIds after click:', [...selectedIds]);
   
+  // Debug: directly add selected class to clicked block
+  const clickedBlock = document.querySelector(`#canvas .program-block[data-id="${id}"]`);
+  if (clickedBlock) {
+    console.log('Found block in DOM, adding selected class');
+    clickedBlock.classList.add('selected');
+    console.log('Block className after adding selected:', clickedBlock.className);
+  } else {
+    console.log('Could not find block in DOM!');
+  }
+  
   document.querySelectorAll('#canvas .program-block').forEach(b => {
     const bid = parseInt(b.dataset.id);
     const shouldSelect = selectedIds.has(bid);
