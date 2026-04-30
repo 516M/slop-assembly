@@ -198,11 +198,6 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
 #code-status{position:absolute;bottom:20px;left:20px;font-size:11px;color:var(--dim)}
 .program-block.modified{filter:grayscale(0.7)brightness(1.1)}
 .program-block.modified .block-name{color:var(--warn)}
-#canvas-bottom-toolbar{position:absolute;bottom:12px;right:16px;display:flex;align-items:center;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:4px;z-index:10}
-#canvas-bottom-toolbar .toolbar-btn{width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:none;border:none;color:var(--dim);cursor:pointer;border-radius:4px;font-size:13px;transition:all .15s}
-#canvas-bottom-toolbar .toolbar-btn:hover{background:var(--bg3);color:var(--text)}
-#canvas-bottom-toolbar .toolbar-btn:active{transform:scale(.95)}
-#canvas-bottom-toolbar .toolbar-sep{width:1px;height:18px;background:var(--border);margin:0 2px}
 
 .palette-block-btn{display:flex;align-items:center;gap:6px;width:100%;padding:5px 10px;text-align:left;background:none;border:none;color:var(--text);cursor:grab;font-family:inherit;font-size:11px;transition:background .1s,transform .1s;border-radius:4px;margin-bottom:2px}
 .palette-block-btn:hover{background:var(--bg3);transform:translateX(2px)}
@@ -597,16 +592,6 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
     <div class="cpu-item"><span class="cpu-name">AMD Ryzen 9 9950X</span><span class="cpu-arrow">←</span>Zen 5 (2024)</div>
   </div>
 </div>
-    </div>
-    <div id="canvas-bottom-toolbar">
-      <button class="toolbar-btn" onclick="undo()" title="Undo (Ctrl+Z)">↶</button>
-      <button class="toolbar-btn" onclick="redo()" title="Redo (Ctrl+Shift+Z)">↷</button>
-      <div class="toolbar-sep"></div>
-      <button class="toolbar-btn" onclick="cutSelected()" title="Cut (Ctrl+X)">✂</button>
-      <button class="toolbar-btn" onclick="copySelected()" title="Copy (Ctrl+C)">⧉</button>
-      <button class="toolbar-btn" onclick="doPaste()" title="Paste (Ctrl+V)">⧈</button>
-      <div class="toolbar-sep"></div>
-      <button class="toolbar-btn" onclick="clearAll()" title="Clear all blocks">✕</button>
     </div>
     <div id="graph-zoom-controls" style="display:none">
       <button onclick="graphZoom(0.1)" title="Zoom in">+</button>
