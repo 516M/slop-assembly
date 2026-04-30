@@ -3249,8 +3249,23 @@ function blockClick(e, id) {
     }
   }
   
+  console.log('Multi-select: selectedIds =', [...selectedIds]);
+  
   render();
-  updateSelectionVisuals();
+  
+  // Force update selection visuals
+  const blocks = document.querySelectorAll('#canvas .program-block');
+  console.log('Found', blocks.length, 'blocks in DOM');
+  blocks.forEach(b => {
+    const bid = parseInt(b.dataset.id);
+    const isSelected = selectedIds.has(bid);
+    b.classList.toggle('selected', isSelected);
+    if (isSelected) {
+      b.style.border = '5px solid #fff';
+    }
+    console.log('Block', bid, 'selected:', isSelected);
+  });
+  
   updateEditMenuItems();
 }
 
