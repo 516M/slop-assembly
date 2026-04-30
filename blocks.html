@@ -3249,6 +3249,7 @@ function blockClick(e, id) {
     }
     selectedIds.clear();
     document.querySelectorAll('#canvas .program-block.selected').forEach(b => b.classList.remove('selected'));
+    selectedIds.add(id);
   } else {
     pushUndo();
     if (selectedIds.has(id)) {
