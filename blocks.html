@@ -4764,27 +4764,19 @@ function showToast(msg, type) {
 
 // Test function - call from console: testSelection()
 function testSelection() {
-  console.log('Testing selection...');
-  console.log('program.length:', program.length);
-  console.log('selectedIds:', [...selectedIds]);
-  
-  // Select first block
   if (program.length > 0) {
     selectedIds.clear();
     selectedIds.add(program[0].id);
-    console.log('After adding first block to selection:', [...selectedIds]);
     render();
-    
-    // Check if style is applied
-    const block = document.querySelector('#canvas .program-block');
-    if (block) {
-      console.log('First block style:', block.style.cssText);
-      console.log('First block className:', block.className);
-      // Force yellow border
-      block.style.border = '10px solid yellow';
-      block.style.background = 'orange';
-      showToast('Test: Block should be orange with yellow border!', 'success');
-    }
+    setTimeout(() => {
+      const block = document.querySelector('#canvas .program-block');
+      if (block) {
+        block.classList.add('selected');
+        block.style.border = '10px solid yellow';
+        block.style.background = 'orange';
+        showToast('Test: Block should be orange with yellow border!', 'success');
+      }
+    }, 0);
   }
 }
 </script>
