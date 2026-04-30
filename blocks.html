@@ -1035,11 +1035,7 @@ function redo() {
 function updateSelectionVisuals() {
   document.querySelectorAll('#canvas .program-block').forEach(b => {
     const id = parseInt(b.dataset.id);
-    if (selectedIds.has(id)) {
-      b.classList.add('selected');
-    } else {
-      b.classList.remove('selected');
-    }
+    b.classList.toggle('selected', selectedIds.has(id));
   });
 }
 
@@ -3234,25 +3230,14 @@ function render() {
 }
 
 function blockClick(e, id) {
-  console.log('blockClick called', {id, target: e.target.tagName, className: e.target.className});
-  if (e.target.closest('select, input, button')) { console.log('Early return: select/input/button'); return; }
-  if (e.target.closest('.corner-actions')) { console.log('Early return: corner-actions'); return; }
+  if (e.target.closest('select, input, button')) return;
+  if (e.target.closest('.corner-actions')) return;
   
   const idx = program.findIndex(b => b.id === id);
-  console.log('Processing click for block', id, 'at index', idx);
-  
-  if (e.shiftKey) {
-    e.preventDefault();
-    pushUndo();
-    const rangeStart = lastClickedIdx >= 0 ? lastClickedIdx : idx;
-    selectRangeFromStart(rangeStart, idx);
-    return;
-  }
   
   if (!e.ctrlKey && !e.metaKey) {
     pushUndo();
     selectedIds.clear();
-    document.querySelectorAll('#canvas .program-block.selected').forEach(b => b.classList.remove('selected'));
     selectedIds.add(id);
   } else {
     pushUndo();
@@ -3263,35 +3248,8 @@ function blockClick(e, id) {
     }
   }
   
-  lastClickedIdx = idx;
-  rangeStartIdx = idx;
-  
-  console.log('selectedIds after click:', [...selectedIds]);
-  
-  // Debug: directly add selected class to clicked block
-  const clickedBlock = document.querySelector(`#canvas .program-block[data-id="${id}"]`);
-  if (clickedBlock) {
-    console.log('Found block in DOM, adding selected class');
-    clickedBlock.classList.add('selected');
-    // Also try inline style
-    clickedBlock.style.border = '5px solid #fff';
-    clickedBlock.style.background = '#ff0000'; // Red to test
-    console.log('Block className after adding selected:', clickedBlock.className);
-    console.log('Block style:', clickedBlock.style.cssText);
-  } else {
-    console.log('Could not find block in DOM!');
-  }
-  
-  document.querySelectorAll('#canvas .program-block').forEach(b => {
-    const bid = parseInt(b.dataset.id);
-    const shouldSelect = selectedIds.has(bid);
-    console.log('Block', bid, 'should be selected:', shouldSelect);
-    if (shouldSelect) {
-      b.classList.add('selected');
-    } else {
-      b.classList.remove('selected');
-    }
-  });
+  render();
+  updateSelectionVisuals();
   updateEditMenuItems();
 }
 
