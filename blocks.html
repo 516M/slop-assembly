@@ -1007,6 +1007,7 @@ function undo() {
   updateUndoButtons();
   saveProgram();
   render();
+  updateSelectionVisuals();
   assemble();
 }
 
@@ -1021,7 +1022,19 @@ function redo() {
   updateUndoButtons();
   saveProgram();
   render();
+  updateSelectionVisuals();
   assemble();
+}
+
+function updateSelectionVisuals() {
+  document.querySelectorAll('#canvas .program-block').forEach(b => {
+    const id = parseInt(b.dataset.id);
+    if (selectedIds.has(id)) {
+      b.classList.add('selected');
+    } else {
+      b.classList.remove('selected');
+    }
+  });
 }
 
 function updateUndoButtons() {
