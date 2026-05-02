@@ -404,6 +404,23 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
 .palette-block-btn .size{color:var(--dim);font-size:10px;margin-left:auto}
 .palette-drag-ghost{position:fixed;pointer-events:none;z-index:9999;opacity:.8;background:var(--bg2);border:1px solid var(--blue);border-radius:4px;padding:4px 10px;font-size:12px;color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,.4)}
 #canvas.drag-over{border:2px dashed var(--blue);outline:4px solid rgba(88,166,255,.15);outline-offset:0;border-radius:8px}
+#code-toolbar{display:flex;align-items:center;gap:12px;padding:4px 8px;background:var(--bg3);border-radius:4px}
+#code-status-bar{font-size:11px;color:var(--dim)}
+#code-zoom-controls{display:flex;gap:2px}
+.code-zoom-btn{width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:none;border:1px solid var(--border);color:var(--dim);cursor:pointer;border-radius:4px;font-size:12px;font-weight:600}
+.code-zoom-btn:hover{background:var(--bg2);color:var(--text);border-color:var(--blue)}
+#code-editor-container{display:flex;flex:1;overflow:hidden;border:1px solid var(--border);border-radius:6px;background:var(--bg2)}
+#line-numbers{flex-shrink:0;padding:12px 4px;background:var(--bg3);color:var(--dim);font-family:'SFMono-Regular','Consolas',monospace;font-size:12px;text-align:right;user-select:none;border-right:1px solid var(--border);line-height:1.5;min-width:36px;white-space:pre;overflow:hidden}
+#code-editor-wrapper{flex:1;position:relative;overflow:auto}
+#code-highlight{position:absolute;top:0;left:0;right:0;bottom:0;padding:12px;pointer-events:none;font-family:'SFMono-Regular','Consolas',monospace;font-size:12px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word;color:var(--text)}
+#code-editor{width:100%;height:100%;background:transparent;border:none;color:transparent;caret-color:var(--text);font-family:'SFMono-Regular','Consolas',monospace;font-size:12px;padding:12px;resize:none;outline:none;line-height:1.5;position:relative;z-index:1}
+#code-editor:focus{border-color:var(--blue)}
+.syntax-keyword{color:var(--purple)}
+.syntax-register{color:var(--green)}
+.syntax-number{color:var(--orange)}
+.syntax-comment{color:var(--dim);font-style:italic}
+.syntax-label{color:var(--cyan)}
+.syntax-directive{color:var(--pink)}
 </style>
 </head>
 <body>
@@ -555,6 +572,13 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
             Code
           </button>
         </div>
+        <div id="code-toolbar" style="display:none">
+          <div id="code-status-bar">Press Ctrl+Enter to apply changes</div>
+          <div id="code-zoom-controls">
+            <button class="code-zoom-btn" onclick="codeZoom(-1)" title="Decrease font size">A-</button>
+            <button class="code-zoom-btn" onclick="codeZoom(1)" title="Increase font size">A+</button>
+          </div>
+        </div>
       </div>
       <div id="canvas">
 <div class="empty-state">
@@ -599,8 +623,13 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
       <button onclick="graphResetZoom()" title="Reset view">⌂</button>
     </div>
     <div id="code-view">
-      <textarea id="code-editor" placeholder="Assembly code will appear here..." spellcheck="false"></textarea>
-      <div id="code-status">Press Ctrl+Enter to apply changes</div>
+      <div id="code-editor-container">
+        <div id="line-numbers">1</div>
+        <div id="code-editor-wrapper">
+          <div id="code-highlight"></div>
+          <textarea id="code-editor" placeholder="Assembly code will appear here..." spellcheck="false"></textarea>
+        </div>
+      </div>
     </div>
     <div id="graph-viewport" style="display:none">
       <div id="graph-canvas"></div>
@@ -4237,9 +4266,11 @@ function setViewMode(mode) {
     graphViewport.style.display = 'none';
     codeView.style.display = 'none';
     zoomControls.style.display = 'none';
+    document.getElementById('code-toolbar').style.display = 'none';
   } else if (mode === 'graph') {
     canvas.style.display = 'none';
     graphViewport.style.display = 'block';
+    document.getElementById('code-toolbar').style.display = 'none';
     codeView.style.display = 'none';
     zoomControls.style.display = 'flex';
     renderGraphView();
@@ -4249,17 +4280,21 @@ function setViewMode(mode) {
     graphViewport.style.display = 'none';
     codeView.style.display = 'flex';
     zoomControls.style.display = 'none';
+    document.getElementById('code-toolbar').style.display = 'flex';
     renderCodeView();
+    applyCodeFontSize();
   }
 }
 
 function renderCodeView() {
   const editor = document.getElementById('code-editor');
-  const codeView = document.getElementById('code-view');
+  const highlight = document.getElementById('code-highlight');
   if (!editor) return;
   
   if (program.length === 0) {
     editor.value = '; No blocks yet\n; Add blocks from the palette to see assembly code';
+    updateLineNumbers();
+    updateCodeHighlight();
     return;
   }
   
@@ -4273,6 +4308,8 @@ function renderCodeView() {
   });
   
   editor.value = code;
+  updateLineNumbers();
+  updateCodeHighlight();
 }
 
 function applyCodeChanges() {
@@ -4507,6 +4544,118 @@ function graphResetZoom() {
   }
 }
 
+let codeFontSize = 12;
+
+function codeZoom(delta) {
+  codeFontSize = Math.max(8, Math.min(24, codeFontSize + delta));
+  applyCodeFontSize();
+  updateLineNumbers();
+}
+
+function applyCodeFontSize() {
+  const editor = document.getElementById('code-editor');
+  const lineNums = document.getElementById('line-numbers');
+  if (editor) {
+    editor.style.fontSize = codeFontSize + 'px';
+    editor.style.lineHeight = (codeFontSize * 1.5) + 'px';
+  }
+  if (lineNums) {
+    lineNums.style.fontSize = codeFontSize + 'px';
+    lineNums.style.lineHeight = (codeFontSize * 1.5) + 'px';
+  }
+}
+
+function updateLineNumbers() {
+  const editor = document.getElementById('code-editor');
+  const lineNums = document.getElementById('line-numbers');
+  const wrapper = document.getElementById('code-editor-wrapper');
+  if (!editor || !lineNums) return;
+  const lines = editor.value.split('\n').length;
+  let nums = '';
+  for (let i = 1; i <= lines; i++) {
+    nums += i + '\n';
+  }
+  lineNums.textContent = nums;
+  
+  editor.addEventListener('scroll', () => {
+    lineNums.scrollTop = editor.scrollTop;
+  });
+}
+
+function updateCodeHighlight() {
+  const editor = document.getElementById('code-editor');
+  const highlight = document.getElementById('code-highlight');
+  if (!editor || !highlight) return;
+  highlight.innerHTML = highlightSyntax(editor.value);
+  highlight.style.fontSize = codeFontSize + 'px';
+  highlight.style.lineHeight = (codeFontSize * 1.5) + 'px';
+}
+
+function highlightSyntax(text) {
+  const keywords = /\b(mov|add|sub|mul|div|inc|dec|xor|and|or|not|shl|shr|push|pop|call|ret|jmp|je|jne|jg|jge|jl|jle|ja|jae|jb|jbe|cmp|test|lea|syscall|nop|hlt|int|loop|loope|loopne|bswap|xchg|cbw|cwde|cdq|idiv|movzx|movsx)\b/gi;
+  const registers = /\b(rax|rbx|rcx|rdx|rsp|rbp|rsi|rdi|r8|r9|r10|r11|r12|r13|r14|r15|eax|ebx|ecx|edx|esp|ebp|esi|edi|r8d|r9d|r10d|r11d|r12d|r13d|r14d|r15d|ax|bx|cx|dx|sp|bp|si|di|cs|ds|es|fs|gs|ss|al|bl|cl|dl|ah|bh|ch|dh|spl|bpl|sil|dil)\b/gi;
+  const numbers = /\b(0x[0-9a-fA-F]+|\d+)\b/g;
+  const comments = /;.*/g;
+  const labels = /^\s*[\w.]+:/gm;
+  const directives = /\b(db|dw|dd|dq|equ|times|resb|resw|resd|resq)\b/gi;
+  
+  let result = text;
+  const spans = [];
+  
+  comments.lastIndex = 0;
+  let match;
+  while ((match = comments.exec(text)) !== null) {
+    spans.push({start: match.index, end: match.index + match[0].length, type: 'comment', text: match[0]});
+  }
+  
+  keywords.lastIndex = 0;
+  while ((match = keywords.exec(text)) !== null) {
+    if (!spans.some(s => match.index >= s.start && match.index < s.end)) {
+      spans.push({start: match.index, end: match.index + match[0].length, type: 'keyword', text: match[0]});
+    }
+  }
+  
+  registers.lastIndex = 0;
+  while ((match = registers.exec(text)) !== null) {
+    if (!spans.some(s => match.index >= s.start && match.index < s.end)) {
+      spans.push({start: match.index, end: match.index + match[0].length, type: 'register', text: match[0]});
+    }
+  }
+  
+  numbers.lastIndex = 0;
+  while ((match = numbers.exec(text)) !== null) {
+    if (!spans.some(s => match.index >= s.start && match.index < s.end)) {
+      spans.push({start: match.index, end: match.index + match[0].length, type: 'number', text: match[0]});
+    }
+  }
+  
+  directives.lastIndex = 0;
+  while ((match = directives.exec(text)) !== null) {
+    if (!spans.some(s => match.index >= s.start && match.index < s.end)) {
+      spans.push({start: match.index, end: match.index + match[0].length, type: 'directive', text: match[0]});
+    }
+  }
+  
+  spans.sort((a, b) => a.start - b.start);
+  
+  let highlighted = '';
+  let lastEnd = 0;
+  for (const span of spans) {
+    if (span.start >= lastEnd) {
+      highlighted += escapeHtml(text.slice(lastEnd, span.start));
+      highlighted += `<span class="syntax-${span.type}">${escapeHtml(span.text)}</span>`;
+      lastEnd = span.end;
+    }
+  }
+  highlighted += escapeHtml(text.slice(lastEnd));
+  
+  return highlighted;
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function initGraphPan() {
   const viewport = document.getElementById('graph-viewport');
   if (!viewport) return;
@@ -4557,9 +4706,9 @@ document.addEventListener('DOMContentLoaded', () => {
     editor.addEventListener('input', () => {
       if (!codeModified) {
         codeModified = true;
-        document.getElementById('code-status').textContent = 'Modified - Press Ctrl+Enter to apply';
-        document.getElementById('code-status').style.color = 'var(--warn)';
       }
+      updateLineNumbers();
+      updateCodeHighlight();
     });
     
     editor.addEventListener('keydown', (e) => {
