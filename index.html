@@ -102,20 +102,15 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
 .output-search input{width:100%;font-family:inherit;font-size:12px;padding:5px 8px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;outline:none}
 .output-search input:focus{border-color:var(--blue)}
 .output-search input::placeholder{color:var(--dim);opacity:0.7}
-#palette h3.cat-custom{border-left-color:var(--green);color:var(--green)}
-.badge-custom{background:#23863633;color:var(--green)}
-.modal .block-list{max-height:200px;overflow-y:auto;margin:8px 0;border:1px solid var(--border);border-radius:4px;padding:4px}
-.modal .block-list label{display:flex;align-items:center;gap:6px;padding:4px 8px;cursor:pointer;font-size:12px}
-.modal .block-list label:hover{background:var(--bg3)}
-.modal .block-list input[type="checkbox"]{margin:0}
-#palette h3.cat-sys{border-left-color:var(--blue);color:var(--blue)}
-#palette h3.cat-reg{border-left-color:var(--green);color:var(--green)}
-#palette h3.cat-arith{border-left-color:var(--orange);color:var(--orange)}
-#palette h3.cat-cmp{border-left-color:var(--purple);color:var(--purple)}
-#palette h3.cat-flow{border-left-color:var(--red);color:var(--red)}
-#palette h3.cat-data{border-left-color:var(--cyan);color:var(--cyan)}
-#palette h3.cat-comp{border-left-color:var(--pink);color:var(--pink)}
-#palette h3.cat-mem{border-left-color:var(--sienna);color:var(--sienna)}
+#palette h3.cat-custom{border-left-color:#22c55e;color:#15803d}
+#palette h3.cat-sys{border-left-color:#3b82f6;color:#1d4ed8}
+#palette h3.cat-reg{border-left-color:#22c55e;color:#15803d}
+#palette h3.cat-arith{border-left-color:#eab308;color:#a16207}
+#palette h3.cat-cmp{border-left-color:#a855f7;color:#7e22ce}
+#palette h3.cat-flow{border-left-color:#ef4444;color:#b91c1c}
+#palette h3.cat-data{border-left-color:#14b8a6;color:#0f766e}
+#palette h3.cat-comp{border-left-color:#f59e0b;color:#b45309}
+#palette h3.cat-mem{border-left-color:#f97316;color:#c2410c}
 .block-btn{display:flex;align-items:center;gap:8px;width:100%;padding:6px 12px;text-align:left;background:none;border:none;color:var(--text);cursor:pointer;font-family:inherit;font-size:12px;transition:background .15s}
 .block-btn:hover{background:var(--bg3)}
 .block-btn .badge{font-size:10px;padding:1px 5px;border-radius:3px;font-weight:600;white-space:nowrap}
@@ -259,11 +254,15 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
 .empty-state{background:var(--bg);border:2px dashed var(--border);border-radius:12px;padding:60px 40px}
 
 #output{width:380px;min-width:380px;overflow-y:auto;overflow-x:hidden;background:var(--bg2);display:flex;flex-direction:column;position:relative}
-.output-section{padding:8px 12px;border-bottom:1px solid var(--border)}
-.output-section h3{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:6px}
+.output-section{padding:8px 12px;border-bottom:1px solid var(--border);border-left:3px solid var(--dim)}
+.output-section h3{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text);margin-bottom:6px}
+.output-section.info{border-left-color:var(--blue)}
+.output-section.hex{border-left-color:var(--cyan)}
+.output-section.disasm{border-left-color:var(--purple)}
+.output-section.validation{border-left-color:var(--green)}
 .info-grid{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:11px}
-.info-grid dt{color:var(--dim)}
-.info-grid dd{color:var(--text)}
+.info-grid dt{color:#6b7280}
+.info-grid dd{color:var(--text);font-weight:500}
 #binary-name-input{background:transparent;border:none;color:var(--text);font-family:inherit;font-size:11px;width:100%;padding:0;outline:none}
 #binary-name-input:focus{border-bottom:1px solid var(--blue)}
 .hex-dump{font-size:10px;line-height:1.5;color:var(--text);white-space:pre;overflow-x:auto}
@@ -278,30 +277,30 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
 
 .statusbar{background:var(--bg2);border-top:1px solid var(--border);padding:4px 16px;font-size:10px;color:var(--dim);display:flex;justify-content:space-between}
 
-.toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:6px;font-size:12px;z-index:999;transition:opacity .3s;pointer-events:none}
-.toast.success{background:var(--green);color:#000}
-.toast.error{background:var(--red);color:#fff}
-.toast.warning{background:var(--warn);color:#000}
+.toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:8px;font-size:13px;z-index:9999;transition:opacity .3s;pointer-events:none;font-weight:500}
+.toast.success{background:#22c55e;color:#fff}
+.toast.error{background:#ef4444;color:#fff}
+.toast.warning{background:#eab308;color:#000}
 
-.validation-panel{padding:8px 12px;border-bottom:1px solid var(--border)}
-.validation-panel.has-errors{background:var(--red);color:#fff}
-.validation-panel.has-errors h3{color:#fff}
-.validation-panel.has-errors .validation-error{color:#fff;font-weight:600}
-.validation-panel.has-errors .validation-warning{color:#ffd700}
-.validation-panel.has-errors .block-ref{color:#ffcccc}
-.validation-panel.has-warnings{background:#9e6a03;color:#fff}
-.validation-panel.has-warnings h3{color:#fff}
-.validation-panel.has-warnings .validation-warning{color:#fff;font-weight:600}
-.validation-panel.has-warnings .block-ref{color:#ffe8b0}
-.validation-panel h3{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:6px}
+.validation-panel{padding:8px 12px;border-bottom:1px solid var(--border);border-left:3px solid var(--green)}
+.validation-panel.has-errors{background:#fef2f2;border-left-color:var(--red)}
+.validation-panel.has-errors h3{color:var(--red)}
+.validation-panel.has-errors .validation-error{color:var(--red);font-weight:600}
+.validation-panel.has-errors .validation-warning{color:#b45309}
+.validation-panel.has-errors .block-ref{color:#991b1b;font-size:10px}
+.validation-panel.has-warnings{background:#fffbeb;border-left-color:#b45309}
+.validation-panel.has-warnings h3{color:#b45309}
+.validation-panel.has-warnings .validation-warning{color:#b45309;font-weight:600}
+.validation-panel.has-warnings .block-ref{color:#92400e;font-size:10px}
+.validation-panel h3{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text);margin-bottom:6px}
 .validation-list{font-size:11px;line-height:1.5;max-height:150px;overflow-y:auto}
 .validation-item{padding:2px 0}
 .validation-error{color:var(--red)}
-.validation-warning{color:var(--warn)}
+.validation-warning{color:#b45309}
 .validation-success{color:var(--green)}
 .validation-item .block-ref{color:var(--dim);font-size:10px}
 
-.block-detail-panel{padding:8px 12px;border-bottom:1px solid var(--border);display:none}
+.block-detail-panel{padding:8px 12px;border-bottom:1px solid var(--border);display:none;border-left:3px solid var(--accent)}
 .block-detail-panel.visible{display:block}
 .block-detail-panel h3{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:6px}
 .block-detail-section{margin-bottom:8px}
@@ -888,7 +887,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
       <h3>Block Details</h3>
       <div id="block-detail-content"></div>
     </div>
-    <div class="output-section">
+    <div class="output-section info">
       <h3>Binary Info</h3>
       <dl class="info-grid" id="bin-info">
         <dt>Name</dt><dd id="info-name"><input type="text" id="binary-name-input" style="background:transparent;border:none;color:var(--text);font-family:inherit;font-size:11px;width:100%;padding:0"></dd>
@@ -900,11 +899,11 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
         <dt>Buffer</dt><dd id="info-buf">none</dd>
       </dl>
     </div>
-    <div class="output-section" style="flex:1;overflow-y:auto">
+    <div class="output-section hex" style="flex:1;overflow-y:auto">
       <h3>Hex Dump</h3>
       <div class="hex-dump" id="hex-dump">Add blocks to generate binary</div>
     </div>
-    <div class="output-section">
+    <div class="output-section disasm">
       <h3>Disassembly</h3>
       <div id="disasm" style="font-size:10px;color:var(--dim);white-space:pre-wrap">&mdash;</div>
     </div>
