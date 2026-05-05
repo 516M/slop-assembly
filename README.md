@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="icon.svg" alt="slop-assembly" width="120" height="120">
+  <img src="icon.svg" alt="slop-blocks-assembly" width="120" height="120">
 </p>
 
-<h1 align="center">slop-assembly</h1>
+<h1 align="center">slop-blocks-assembly</h1>
 
 <p align="center">
   Block-based x86_64 ELF assembler — in your browser.<br>

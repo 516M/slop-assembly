@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<title>slop-assembly — x86_64 ELF Block Editor</title>
+<title>slop-blocks-assembly — x86_64 ELF Block Editor</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--border:#30363d;--text:#e6edf3;--dim:#8b949e;--accent:#58a6ff;--green:#3fb950;--red:#f85149;--orange:#d29922;--purple:#bc8cff;--cyan:#39d2c0;--blue:#58a6ff;--pink:#f778ba;--sienna:#c5855a;--sel:#1f6feb;--warn:#d29922}
@@ -670,9 +670,9 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
 
 <header>
   <div class="menu-bar">
-    <div class="logo" onclick="showAbout()" title="About slop-assembly">
-      <img src="icon.svg" alt="slop-assembly">
-      <h1>slop-assembly</h1>
+    <div class="logo" onclick="showAbout()" title="About slop-blocks-assembly">
+      <img src="icon.svg" alt="slop-blocks-assembly">
+      <h1>slop-blocks-assembly</h1>
     </div>
     <div class="menu-items">
       <div class="menu-item">
@@ -749,9 +749,9 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;pos
               <div class="menu-dropdown-item" onclick="window.open('https://learn.microsoft.com/en-us/windows-hardware/drivers/developer/arm64-architecture','_blank');closeMenus()">ARM64 Windows</div>
             </div>
           </div>
-          <div class="menu-dropdown-item" onclick="window.open('https://github.com/516M/slop-assembly/blob/master/README.md','_blank');closeMenus()">Block Reference</div>
+          <div class="menu-dropdown-item" onclick="window.open('https://github.com/516M/slop-blocks-assembly/blob/master/README.md','_blank');closeMenus()">Block Reference</div>
           <div class="menu-dropdown-divider"></div>
-          <div class="menu-dropdown-item" onclick="showAbout();closeMenus()">About slop-assembly</div>
+          <div class="menu-dropdown-item" onclick="showAbout();closeMenus()">About slop-blocks-assembly</div>
         </div>
       </div>
     </div>
@@ -1022,12 +1022,12 @@ let undoStack = [];
 let redoStack = [];
 const MAX_HISTORY = Infinity;
 
-const PROGRAM_KEY = 'slop-assembly-v4-program';
-const BLOCKID_KEY = 'slop-assembly-v4-blockid';
-const UI_STATE_KEY = 'slop-assembly-ui-state';
-const BINARY_NAME_KEY = 'slop-assembly-binary-name';
-const UNDO_HISTORY_KEY = 'slop-assembly-undo-history';
-const REDO_HISTORY_KEY = 'slop-assembly-redo-history';
+const PROGRAM_KEY = 'slop-blocks-assembly-v4-program';
+const BLOCKID_KEY = 'slop-blocks-assembly-v4-blockid';
+const UI_STATE_KEY = 'slop-blocks-assembly-ui-state';
+const BINARY_NAME_KEY = 'slop-blocks-assembly-binary-name';
+const UNDO_HISTORY_KEY = 'slop-blocks-assembly-undo-history';
+const REDO_HISTORY_KEY = 'slop-blocks-assembly-redo-history';
 
 function saveHistory() {
   try {
@@ -1223,7 +1223,7 @@ function exportProgram() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'slop-assembly-program.json';
+  a.download = 'slop-blocks-assembly-program.json';
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -3152,7 +3152,7 @@ function showProperties() {
   document.body.appendChild(overlay);
 }
 
-const SETTINGS_KEY = 'slop-assembly-settings';
+const SETTINGS_KEY = 'slop-blocks-assembly-settings';
 const DEFAULT_SETTINGS = {
   autoSave: true,
   showByteOffsets: true,
@@ -3296,8 +3296,8 @@ function showAbout() {
   overlay.id = 'about-modal';
   overlay.innerHTML = `<div class="modal" style="max-width:420px">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-      <img src="icon.svg" alt="slop-assembly" width="32" height="32">
-      <h3 style="margin:0">slop-assembly</h3>
+      <img src="icon.svg" alt="slop-blocks-assembly" width="32" height="32">
+      <h3 style="margin:0">slop-blocks-assembly</h3>
     </div>
     <p style="font-size:11px;color:var(--dim);line-height:1.6;margin-bottom:12px">
       Block-based visual assembler for x86_64 Linux ELF. Build standalone binaries by snapping together blocks — no compiler or linker required.
@@ -4025,7 +4025,7 @@ function copyPrintf() {
 }
 
 // Custom blocks management
-const CUSTOM_BLOCKS_KEY = 'slop-assembly-custom-blocks';
+const CUSTOM_BLOCKS_KEY = 'slop-blocks-assembly-custom-blocks';
 
 function getCustomBlocks() {
   try {

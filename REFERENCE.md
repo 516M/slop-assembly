@@ -1,10 +1,10 @@
 # x86_64 ELF Reference
 
-Byte-level specification of the ELF format, instruction encodings, and conventions used by slop-assembly to produce valid x86_64 Linux executables.
+Byte-level specification of the ELF format, instruction encodings, and conventions used by slop-blocks-assembly to produce valid x86_64 Linux executables.
 
 ## ELF Binary Structure
 
-slop-assembly produces minimal executables with no section headers. The binary consists of:
+slop-blocks-assembly produces minimal executables with no section headers. The binary consists of:
 
 1. **120-byte header** — 64-byte ELF header + 56-byte program header
 2. **Code + data** — machine code blocks concatenated sequentially
